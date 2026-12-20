@@ -1,0 +1,71 @@
+fileFormatVersion: 2
+guid: 4c94d5033a20bad41a526d2f62180630
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: 715df9372183c47e389bb6e19fbc3b52, type: 3}
+  editorImportSettings:
+    generateSecondaryUVSet: 0
+  importSettings:
+    nodeNameMethod: 1
+    animationMethod: 2
+    generateMipMaps: 1
+    texturesReadable: 0
+    defaultMinFilterMode: 9729
+    defaultMagFilterMode: 9729
+    anisotropicFilterLevel: 1
+  instantiationSettings:
+    mask: -1
+    layer: 0
+    skinUpdateWhenOffscreen: 1
+    lightIntensityFactor: 1
+    sceneObjectCreation: 2
+  assetDependencies:
+  - type: 0
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\scene.bin
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\scene.bin
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Wermarcht_baseColor.jpeg
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Wermarcht_baseColor.jpeg
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Wermarcht_metallicRoughness.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Wermarcht_metallicRoughness.png
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Wermarcht_normal.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Wermarcht_normal.png
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Gear_baseColor.jpeg
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Gear_baseColor.jpeg
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Gear_metallicRoughness.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Gear_metallicRoughness.png
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Gear_normal.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Gear_normal.png
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Skin_baseColor.jpeg
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Skin_baseColor.jpeg
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Skin_metallicRoughness.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Skin_metallicRoughness.png
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Skin_normal.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\Skin_normal.png
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\material_baseColor.jpeg
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\material_baseColor.jpeg
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\material_metallicRoughness.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\material_metallicRoughness.png
+  - type: 1
+    originalUri: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\material_normal.png
+    assetPath: Assets\Assets lots of assets\Characters\ww2_german_wehrmacht_soldier\textures\material_normal.png
+  reportItems:
+  - type: 2
+    code: 20
+    messages:
+    - KHR_materials_specular
