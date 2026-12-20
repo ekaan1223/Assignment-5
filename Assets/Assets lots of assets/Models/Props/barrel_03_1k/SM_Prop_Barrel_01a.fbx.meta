@@ -1,9 +1,14 @@
 fileFormatVersion: 2
-guid: 8c28326f079bd234a998bafb994ef0e8
+guid: ef28c7401a7cf674ba4a43a422de169b
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: barrel_03_diff_1k
+    second: {fileID: 2800000, guid: 1fb67dc721a7b2a4091ccbc6df5cc71e, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

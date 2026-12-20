@@ -1,9 +1,19 @@
 fileFormatVersion: 2
-guid: bcf6ba033c7ec514d954e46e50f684df
+guid: 426d69eee10e2594b932325f23163e59
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: eik_flate_512qd_B
+    second: {fileID: 2800000, guid: 45e6d2391d5c7a0469361d09bba810be, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: eik_flate_512qd_C
+    second: {fileID: 2800000, guid: 1b5a20f2b938c8543b92ff65b8c2133c, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

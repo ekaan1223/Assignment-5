@@ -3,7 +3,12 @@ guid: 78f15e1d30182c94896557ecbba4eedf
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: rock_face_01_diff_1k
+    second: {fileID: 2800000, guid: 084fa613c19589c4c8c8b1af351bc102, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

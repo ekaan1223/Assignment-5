@@ -1,9 +1,19 @@
 fileFormatVersion: 2
-guid: ef28c7401a7cf674ba4a43a422de169b
+guid: bcf6ba033c7ec514d954e46e50f684df
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: bark09
+    second: {fileID: 2800000, guid: 9ea5a22ab3231474192411a05101529e, type: 3}
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: pine branch
+    second: {fileID: 2800000, guid: c1272000a0ca4ac4abeeb14b6cbdb20c, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

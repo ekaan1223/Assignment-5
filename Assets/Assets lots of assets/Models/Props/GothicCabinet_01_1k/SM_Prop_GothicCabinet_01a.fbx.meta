@@ -1,9 +1,14 @@
 fileFormatVersion: 2
-guid: e44580a08db900c4e80a6fb4296c5de2
+guid: a3e8f649f910c02478a77c6d517a6eeb
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: GothicCabinet_01_diff_1k
+    second: {fileID: 2800000, guid: 4e13d4bcb5e2b514380ed4f9a5620b00, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0

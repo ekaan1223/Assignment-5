@@ -1,9 +1,14 @@
 fileFormatVersion: 2
-guid: a3e8f649f910c02478a77c6d517a6eeb
+guid: e44580a08db900c4e80a6fb4296c5de2
 ModelImporter:
   serializedVersion: 24200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Texture2D
+      assembly: UnityEngine.CoreModule
+      name: painted_wooden_chair_02_diff_1k
+    second: {fileID: 2800000, guid: c57b55a2755b634449cbf9e099e2b6a9, type: 3}
   materials:
     materialImportMode: 2
     materialName: 0
