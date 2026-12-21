@@ -46,10 +46,12 @@ public class PlayerInteraction : MonoBehaviour
     public LayerMask aimLayers = ~0;
 
     [Header("Auto setup")]
-    [Tooltip("Adı bununla başlayan objeler oyun başında saklanma noktası olur.")]
-    public string hideNamePrefix = "HidableSpot";
-    [Tooltip("Adı bununla başlayan objeler oyun başında tutunma noktası olur.")]
-    public string hangNamePrefix = "Holding Point";
+    [Tooltip("Adında bu kelime geçen (Collider'lı) objeler oyun başında saklanma noktası olur. Büyük/küçük harf ve boşluk önemsiz. Ör. SM_Blockout_HidingSpot_01a.")]
+    [UnityEngine.Serialization.FormerlySerializedAs("hideNamePrefix")]
+    public string hideNameKey = "HidingSpot";
+    [Tooltip("Adında bu kelime geçen (Collider'lı) objeler oyun başında tutunma noktası olur. Büyük/küçük harf ve boşluk önemsiz. Ör. SM_Blockout_HoldingPoint_01a.")]
+    [UnityEngine.Serialization.FormerlySerializedAs("hangNamePrefix")]
+    public string hangNameKey = "HoldingPoint";
 
     [Header("Hide")]
     [Tooltip("Kutuya atılma süresi (saniye).")]
@@ -169,8 +171,8 @@ public class PlayerInteraction : MonoBehaviour
         {
             if (col.GetComponent<InteractionSpot>() != null) continue;
 
-            bool isHide = hideNamePrefix != "" && col.name.StartsWith(hideNamePrefix);
-            bool isHang = hangNamePrefix != "" && col.name.StartsWith(hangNamePrefix);
+            bool isHide = NameHas(col.name, hideNameKey);
+            bool isHang = !isHide && NameHas(col.name, hangNameKey);
             if (!isHide && !isHang) continue;
 
             InteractionSpot spot = col.gameObject.AddComponent<InteractionSpot>();
@@ -196,6 +198,15 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         spots.AddRange(FindObjectsByType<InteractionSpot>(FindObjectsSortMode.None));
+    }
+
+    // True when the object's name contains the key, ignoring case and spaces
+    // ("SM_Blockout_HoldingPoint_01a" and "Holding Point (3)" both contain "HoldingPoint").
+    public static bool NameHas(string objectName, string key)
+    {
+        if (string.IsNullOrEmpty(key)) return false;
+        string name = objectName.Replace(" ", "");
+        return name.IndexOf(key.Replace(" ", ""), System.StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private void CreateRope()

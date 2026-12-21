@@ -698,7 +698,7 @@ GameObject:
   - component: {fileID: 8473517}
   - component: {fileID: 8473516}
   m_Layer: 0
-  m_Name: HidableSpot (52)
+  m_Name: SM_Blockout_HidingSpot_53a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1054,7 +1054,7 @@ GameObject:
   - component: {fileID: 9134310}
   - component: {fileID: 9134309}
   m_Layer: 0
-  m_Name: Holding Point (13)
+  m_Name: SM_Blockout_HoldingPoint_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1766,7 +1766,7 @@ GameObject:
   - component: {fileID: 14079414}
   - component: {fileID: 14079413}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2300,7 +2300,7 @@ GameObject:
   - component: {fileID: 23206223}
   - component: {fileID: 23206222}
   m_Layer: 0
-  m_Name: Stairs (9)
+  m_Name: SM_Castle_StairStep_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2656,7 +2656,7 @@ GameObject:
   - component: {fileID: 24963768}
   - component: {fileID: 24963767}
   m_Layer: 0
-  m_Name: Stairs (6)
+  m_Name: SM_Castle_StairStep_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3463,7 +3463,7 @@ GameObject:
   - component: {fileID: 36731670}
   - component: {fileID: 36731669}
   m_Layer: 0
-  m_Name: Cube (2)
+  m_Name: SM_Jungle_Ground_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4047,7 +4047,7 @@ GameObject:
   - component: {fileID: 49489062}
   - component: {fileID: 49489061}
   m_Layer: 0
-  m_Name: Wall_Outer (18)
+  m_Name: SM_Castle_WallOuter_19a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4584,7 +4584,7 @@ GameObject:
   - component: {fileID: 52196803}
   - component: {fileID: 52196802}
   m_Layer: 0
-  m_Name: Enemy (32)
+  m_Name: SM_Blockout_Enemy_33a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5398,7 +5398,7 @@ GameObject:
   - component: {fileID: 54875784}
   - component: {fileID: 54875783}
   m_Layer: 0
-  m_Name: Vision (34)
+  m_Name: SM_Blockout_Vision_35a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5754,7 +5754,7 @@ GameObject:
   - component: {fileID: 55628963}
   - component: {fileID: 55628962}
   m_Layer: 0
-  m_Name: HidableSpot (15)
+  m_Name: SM_Blockout_HidingSpot_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6353,7 +6353,7 @@ GameObject:
   - component: {fileID: 58154289}
   - component: {fileID: 58154288}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6709,7 +6709,7 @@ GameObject:
   - component: {fileID: 61683938}
   - component: {fileID: 61683937}
   m_Layer: 0
-  m_Name: Stairs (10)
+  m_Name: SM_Castle_StairStep_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7065,7 +7065,7 @@ GameObject:
   - component: {fileID: 68611614}
   - component: {fileID: 68611613}
   m_Layer: 0
-  m_Name: GroundOfCastle
+  m_Name: SM_Castle_Ground_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7422,7 +7422,7 @@ GameObject:
   - component: {fileID: 76917467}
   - component: {fileID: 76917466}
   m_Layer: 0
-  m_Name: Wall_Outer (28)
+  m_Name: SM_Castle_WallOuter_29a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7779,7 +7779,7 @@ GameObject:
   - component: {fileID: 83855447}
   - component: {fileID: 83855446}
   m_Layer: 0
-  m_Name: Valuable Info
+  m_Name: SM_Blockout_ValuableInfo_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8381,7 +8381,7 @@ GameObject:
   - component: {fileID: 83937188}
   - component: {fileID: 83937187}
   m_Layer: 0
-  m_Name: Wall_Outer (10)
+  m_Name: SM_Castle_WallOuter_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -9306,7 +9306,7 @@ GameObject:
   - component: {fileID: 85933450}
   - component: {fileID: 85933449}
   m_Layer: 0
-  m_Name: HidableSpot (31)
+  m_Name: SM_Blockout_HidingSpot_32a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10086,7 +10086,7 @@ GameObject:
   - component: {fileID: 95943414}
   - component: {fileID: 95943413}
   m_Layer: 0
-  m_Name: Holding Point (31)
+  m_Name: SM_Blockout_HoldingPoint_33a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10442,7 +10442,7 @@ GameObject:
   - component: {fileID: 100605894}
   - component: {fileID: 100605893}
   m_Layer: 0
-  m_Name: One sided secret door
+  m_Name: SM_SecretTunnel_OneWayDoor_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10976,7 +10976,7 @@ GameObject:
   - component: {fileID: 103364816}
   - component: {fileID: 103364815}
   m_Layer: 0
-  m_Name: Stairs (8)
+  m_Name: SM_Castle_StairStep_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11332,7 +11332,7 @@ GameObject:
   - component: {fileID: 109409352}
   - component: {fileID: 109409351}
   m_Layer: 0
-  m_Name: Wall_Outer (27)
+  m_Name: SM_Castle_WallOuter_28a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -11863,7 +11863,7 @@ GameObject:
   - component: {fileID: 118947242}
   - component: {fileID: 118947241}
   m_Layer: 0
-  m_Name: HidePoint
+  m_Name: HidePoint_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -12484,7 +12484,7 @@ GameObject:
   - component: {fileID: 124774992}
   - component: {fileID: 124774991}
   m_Layer: 0
-  m_Name: Vision (32)
+  m_Name: SM_Blockout_Vision_33a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -13261,7 +13261,7 @@ GameObject:
   - component: {fileID: 126497258}
   - component: {fileID: 126497257}
   m_Layer: 0
-  m_Name: Enemy (19)
+  m_Name: SM_Blockout_Enemy_20a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14056,7 +14056,7 @@ GameObject:
   - component: {fileID: 127545330}
   - component: {fileID: 127545329}
   m_Layer: 0
-  m_Name: Wall_Outer (50)
+  m_Name: SM_Castle_WallOuter_51a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14414,7 +14414,7 @@ GameObject:
   - component: {fileID: 128082105}
   - component: {fileID: 128082104}
   m_Layer: 0
-  m_Name: HidableSpot (25)
+  m_Name: SM_Blockout_HidingSpot_26a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -14769,7 +14769,7 @@ GameObject:
   - component: {fileID: 129505119}
   - component: {fileID: 129505118}
   m_Layer: 0
-  m_Name: Floor_Wood_02a
+  m_Name: SM_Castle_FloorWood_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15101,7 +15101,7 @@ GameObject:
   - component: {fileID: 130770308}
   - component: {fileID: 130770307}
   m_Layer: 0
-  m_Name: Wall_Outer
+  m_Name: SM_Castle_WallOuter_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15458,7 +15458,7 @@ GameObject:
   - component: {fileID: 139862853}
   - component: {fileID: 139862852}
   m_Layer: 0
-  m_Name: Stairs (13)
+  m_Name: SM_Castle_StairStep_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -15814,7 +15814,7 @@ GameObject:
   - component: {fileID: 140500722}
   - component: {fileID: 140500721}
   m_Layer: 0
-  m_Name: Wall_Outer (13)
+  m_Name: SM_Castle_WallOuter_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -16171,7 +16171,7 @@ GameObject:
   - component: {fileID: 140603752}
   - component: {fileID: 140603751}
   m_Layer: 0
-  m_Name: Wall_Outer (23)
+  m_Name: SM_Castle_WallOuter_24a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -17224,7 +17224,7 @@ GameObject:
   - component: {fileID: 152295202}
   - component: {fileID: 152295201}
   m_Layer: 0
-  m_Name: Enemy (27)
+  m_Name: SM_Blockout_Enemy_28a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18004,7 +18004,7 @@ GameObject:
   - component: {fileID: 159862063}
   - component: {fileID: 159862062}
   m_Layer: 0
-  m_Name: HidableSpot (5)
+  m_Name: SM_Blockout_HidingSpot_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18360,7 +18360,7 @@ GameObject:
   - component: {fileID: 165025185}
   - component: {fileID: 165025184}
   m_Layer: 0
-  m_Name: Stairs (1)
+  m_Name: SM_Castle_StairStep_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -18750,7 +18750,7 @@ GameObject:
   - component: {fileID: 180509494}
   - component: {fileID: 180509493}
   m_Layer: 0
-  m_Name: Stairs (9)
+  m_Name: SM_Castle_StairStep_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19106,7 +19106,7 @@ GameObject:
   - component: {fileID: 182508763}
   - component: {fileID: 182508762}
   m_Layer: 0
-  m_Name: HidableSpot (36)
+  m_Name: SM_Blockout_HidingSpot_37a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -19945,7 +19945,7 @@ GameObject:
   - component: {fileID: 187954163}
   - component: {fileID: 187954162}
   m_Layer: 0
-  m_Name: Hostage (5)
+  m_Name: SM_Blockout_Hostage_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -20547,7 +20547,7 @@ GameObject:
   - component: {fileID: 189254736}
   - component: {fileID: 189254735}
   m_Layer: 0
-  m_Name: Holding Point (37)
+  m_Name: SM_Blockout_HoldingPoint_39a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -21096,7 +21096,7 @@ GameObject:
   - component: {fileID: 191635370}
   - component: {fileID: 191635369}
   m_Layer: 0
-  m_Name: Stairs (10)
+  m_Name: SM_Castle_StairStep_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22062,7 +22062,7 @@ GameObject:
   - component: {fileID: 200831647}
   - component: {fileID: 200831646}
   m_Layer: 0
-  m_Name: Floor_Wood_04a
+  m_Name: SM_Castle_FloorWood_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22394,7 +22394,7 @@ GameObject:
   - component: {fileID: 204162942}
   - component: {fileID: 204162941}
   m_Layer: 0
-  m_Name: Wall_Outer (51)
+  m_Name: SM_Castle_WallOuter_52a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -22945,7 +22945,7 @@ GameObject:
   - component: {fileID: 209355048}
   - component: {fileID: 209355047}
   m_Layer: 0
-  m_Name: Enemy (23)
+  m_Name: SM_Blockout_Enemy_24a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -23725,7 +23725,7 @@ GameObject:
   - component: {fileID: 210186536}
   - component: {fileID: 210186535}
   m_Layer: 0
-  m_Name: Valuable Info
+  m_Name: SM_Blockout_ValuableInfo_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24327,7 +24327,7 @@ GameObject:
   - component: {fileID: 217445288}
   - component: {fileID: 217445287}
   m_Layer: 0
-  m_Name: Enemy (8)
+  m_Name: SM_Blockout_Enemy_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -24929,7 +24929,7 @@ GameObject:
   - component: {fileID: 222300918}
   - component: {fileID: 222300917}
   m_Layer: 0
-  m_Name: Holding Point (28)
+  m_Name: SM_Blockout_HoldingPoint_30a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25285,7 +25285,7 @@ GameObject:
   - component: {fileID: 224191171}
   - component: {fileID: 224191170}
   m_Layer: 0
-  m_Name: Wall_Outer (55)
+  m_Name: SM_Castle_WallOuter_56a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25643,7 +25643,7 @@ GameObject:
   - component: {fileID: 224912046}
   - component: {fileID: 224912045}
   m_Layer: 0
-  m_Name: Enemy (33)
+  m_Name: SM_Blockout_Enemy_34a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26245,7 +26245,7 @@ GameObject:
   - component: {fileID: 225109152}
   - component: {fileID: 225109151}
   m_Layer: 0
-  m_Name: Vision (23)
+  m_Name: SM_Blockout_Vision_24a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -26684,7 +26684,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 2cc723224f7b8e44f8ebe5136e3f97e6, type: 2}
     - target: {fileID: 919132149155446097, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_Name
-      value: Lock (3)
+      value: SM_Prop_Lock_01a
       objectReference: {fileID: 0}
     - target: {fileID: 4083501151425157549, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_LocalScale.x
@@ -63776,7 +63776,7 @@ GameObject:
   - component: {fileID: 227448277}
   - component: {fileID: 227448276}
   m_Layer: 0
-  m_Name: Vision (30)
+  m_Name: SM_Blockout_Vision_31a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64310,7 +64310,7 @@ GameObject:
   - component: {fileID: 232203534}
   - component: {fileID: 232203533}
   m_Layer: 0
-  m_Name: HidableSpot (17)
+  m_Name: SM_Blockout_HidingSpot_18a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -64936,7 +64936,7 @@ GameObject:
   - component: {fileID: 237278295}
   - component: {fileID: 237278294}
   m_Layer: 0
-  m_Name: Valuable Info (25)
+  m_Name: SM_Blockout_ValuableInfo_28a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -66199,7 +66199,7 @@ GameObject:
   - component: {fileID: 246091017}
   - component: {fileID: 246091016}
   m_Layer: 0
-  m_Name: Stairs (16)
+  m_Name: SM_Castle_StairStep_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67119,7 +67119,7 @@ GameObject:
   - component: {fileID: 252052765}
   - component: {fileID: 252052764}
   m_Layer: 0
-  m_Name: HidableSpot (9)
+  m_Name: SM_Blockout_HidingSpot_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -67475,7 +67475,7 @@ GameObject:
   - component: {fileID: 252172872}
   - component: {fileID: 252172871}
   m_Layer: 0
-  m_Name: Vision (25)
+  m_Name: SM_Blockout_Vision_26a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68039,7 +68039,7 @@ GameObject:
   - component: {fileID: 257887214}
   - component: {fileID: 257887213}
   m_Layer: 0
-  m_Name: Hostage (7)
+  m_Name: SM_Blockout_Hostage_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -68819,7 +68819,7 @@ GameObject:
   - component: {fileID: 265849056}
   - component: {fileID: 265849055}
   m_Layer: 0
-  m_Name: Holding Point (11)
+  m_Name: SM_Blockout_HoldingPoint_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69209,7 +69209,7 @@ GameObject:
   - component: {fileID: 272020777}
   - component: {fileID: 272020776}
   m_Layer: 0
-  m_Name: Enemy (22)
+  m_Name: SM_Blockout_Enemy_23a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69839,7 +69839,7 @@ GameObject:
   m_Component:
   - component: {fileID: 272938544}
   m_Layer: 0
-  m_Name: Stairs (4)
+  m_Name: Stairs_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -69891,7 +69891,7 @@ GameObject:
   - component: {fileID: 273588031}
   - component: {fileID: 273588030}
   m_Layer: 0
-  m_Name: Wall_Outer (63)
+  m_Name: SM_Castle_WallOuter_64a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70249,7 +70249,7 @@ GameObject:
   - component: {fileID: 278818861}
   - component: {fileID: 278818860}
   m_Layer: 0
-  m_Name: Enemy (30)
+  m_Name: SM_Blockout_Enemy_31a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -70851,7 +70851,7 @@ GameObject:
   - component: {fileID: 280589227}
   - component: {fileID: 280589226}
   m_Layer: 0
-  m_Name: HidableSpot (24)
+  m_Name: SM_Blockout_HidingSpot_25a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -71563,7 +71563,7 @@ GameObject:
   - component: {fileID: 285424619}
   - component: {fileID: 285424618}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairStep_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72224,7 +72224,7 @@ GameObject:
   - component: {fileID: 288085439}
   - component: {fileID: 288085438}
   m_Layer: 0
-  m_Name: Wall_Outer (56)
+  m_Name: SM_Castle_WallOuter_57a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -72790,7 +72790,7 @@ GameObject:
   - component: {fileID: 291024231}
   - component: {fileID: 291024230}
   m_Layer: 0
-  m_Name: Stairs (13)
+  m_Name: SM_Castle_StairStep_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73208,7 +73208,7 @@ GameObject:
   - component: {fileID: 296104135}
   - component: {fileID: 296104134}
   m_Layer: 0
-  m_Name: Wall_Outer (6)
+  m_Name: SM_Castle_WallOuter_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -73599,7 +73599,7 @@ GameObject:
   - component: {fileID: 298931905}
   - component: {fileID: 298931904}
   m_Layer: 0
-  m_Name: Stairs (4)
+  m_Name: SM_Castle_StairStep_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74133,7 +74133,7 @@ GameObject:
   - component: {fileID: 303029698}
   - component: {fileID: 303029697}
   m_Layer: 0
-  m_Name: Wall_Outer (32)
+  m_Name: SM_Castle_WallOuter_33a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -74668,7 +74668,7 @@ GameObject:
   - component: {fileID: 306764531}
   - component: {fileID: 306764530}
   m_Layer: 0
-  m_Name: Stairs (8)
+  m_Name: SM_Castle_StairStep_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75202,7 +75202,7 @@ GameObject:
   - component: {fileID: 309007440}
   - component: {fileID: 309007439}
   m_Layer: 0
-  m_Name: HidableSpot (62)
+  m_Name: SM_Blockout_HidingSpot_63a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75620,7 +75620,7 @@ GameObject:
   - component: {fileID: 317340186}
   - component: {fileID: 317340185}
   m_Layer: 0
-  m_Name: Stairs (5)
+  m_Name: SM_Castle_StairStep_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76038,7 +76038,7 @@ GameObject:
   - component: {fileID: 318995014}
   - component: {fileID: 318995013}
   m_Layer: 0
-  m_Name: Cube (5)
+  m_Name: SM_SecretTunnel_Segment_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76395,7 +76395,7 @@ GameObject:
   - component: {fileID: 323596544}
   - component: {fileID: 323596543}
   m_Layer: 0
-  m_Name: HidableSpot (32)
+  m_Name: SM_Blockout_HidingSpot_33a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -76751,7 +76751,7 @@ GameObject:
   - component: {fileID: 324060808}
   - component: {fileID: 324060807}
   m_Layer: 0
-  m_Name: HidableSpot (65)
+  m_Name: SM_Blockout_HidingSpot_66a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77107,7 +77107,7 @@ GameObject:
   - component: {fileID: 324835762}
   - component: {fileID: 324835761}
   m_Layer: 0
-  m_Name: Valuable Info (12)
+  m_Name: SM_Blockout_ValuableInfo_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -77709,7 +77709,7 @@ GameObject:
   - component: {fileID: 324963304}
   - component: {fileID: 324963303}
   m_Layer: 0
-  m_Name: Vision (4)
+  m_Name: SM_Blockout_Vision_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -78791,7 +78791,7 @@ GameObject:
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
   m_Layer: 0
-  m_Name: Main Camera
+  m_Name: MainCamera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79198,7 +79198,7 @@ GameObject:
   - component: {fileID: 345058576}
   - component: {fileID: 345058575}
   m_Layer: 0
-  m_Name: Valuable Info (19)
+  m_Name: SM_Blockout_ValuableInfo_22a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -79800,7 +79800,7 @@ GameObject:
   - component: {fileID: 345934259}
   - component: {fileID: 345934258}
   m_Layer: 0
-  m_Name: Stairs (12)
+  m_Name: SM_Castle_StairStep_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -80705,7 +80705,7 @@ GameObject:
   - component: {fileID: 353092263}
   - component: {fileID: 353092262}
   m_Layer: 0
-  m_Name: HidableSpot (2)
+  m_Name: SM_Blockout_HidingSpot_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81061,7 +81061,7 @@ GameObject:
   - component: {fileID: 353394899}
   - component: {fileID: 353394898}
   m_Layer: 0
-  m_Name: Stairs (16)
+  m_Name: SM_Castle_StairStep_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81590,7 +81590,7 @@ GameObject:
   m_Component:
   - component: {fileID: 357428798}
   m_Layer: 0
-  m_Name: Stairs (5)
+  m_Name: Stairs_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81997,7 +81997,7 @@ GameObject:
   - component: {fileID: 367760453}
   - component: {fileID: 367760452}
   m_Layer: 0
-  m_Name: Holding Point (29)
+  m_Name: SM_Blockout_HoldingPoint_31a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82353,7 +82353,7 @@ GameObject:
   - component: {fileID: 367847547}
   - component: {fileID: 367847546}
   m_Layer: 0
-  m_Name: Holding Point (2)
+  m_Name: SM_Blockout_HoldingPoint_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -82709,7 +82709,7 @@ GameObject:
   - component: {fileID: 369042235}
   - component: {fileID: 369042234}
   m_Layer: 0
-  m_Name: Stairs (9)
+  m_Name: SM_Castle_StairStep_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83065,7 +83065,7 @@ GameObject:
   - component: {fileID: 369273414}
   - component: {fileID: 369273413}
   m_Layer: 0
-  m_Name: Stairs (2)
+  m_Name: SM_Castle_StairStep_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -83421,7 +83421,7 @@ GameObject:
   - component: {fileID: 370014263}
   - component: {fileID: 370014262}
   m_Layer: 0
-  m_Name: Stairs (11)
+  m_Name: SM_Castle_StairStep_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84017,7 +84017,7 @@ GameObject:
   - component: {fileID: 373507386}
   - component: {fileID: 373507385}
   m_Layer: 0
-  m_Name: Stairs (16)
+  m_Name: SM_Castle_StairStep_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -84373,7 +84373,7 @@ GameObject:
   - component: {fileID: 373518085}
   - component: {fileID: 373518084}
   m_Layer: 0
-  m_Name: Enemy (17)
+  m_Name: SM_Blockout_Enemy_18a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85153,7 +85153,7 @@ GameObject:
   - component: {fileID: 374067484}
   - component: {fileID: 374067483}
   m_Layer: 0
-  m_Name: Stairs (4)
+  m_Name: SM_Castle_StairStep_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -85687,7 +85687,7 @@ GameObject:
   - component: {fileID: 379760580}
   - component: {fileID: 379760579}
   m_Layer: 0
-  m_Name: Stairs (11)
+  m_Name: SM_Castle_StairStep_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86043,7 +86043,7 @@ GameObject:
   - component: {fileID: 381567137}
   - component: {fileID: 381567136}
   m_Layer: 0
-  m_Name: HidableSpot (34)
+  m_Name: SM_Blockout_HidingSpot_35a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86399,7 +86399,7 @@ GameObject:
   - component: {fileID: 381693896}
   - component: {fileID: 381693895}
   m_Layer: 0
-  m_Name: Stairs (3)
+  m_Name: SM_Castle_StairStep_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -86820,7 +86820,7 @@ GameObject:
   - component: {fileID: 385036933}
   - component: {fileID: 385036932}
   m_Layer: 0
-  m_Name: Stairs (11)
+  m_Name: SM_Castle_StairStep_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -87532,7 +87532,7 @@ GameObject:
   - component: {fileID: 388035152}
   - component: {fileID: 388035151}
   m_Layer: 0
-  m_Name: Holding Point (23)
+  m_Name: SM_Blockout_HoldingPoint_25a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88066,7 +88066,7 @@ GameObject:
   - component: {fileID: 391411855}
   - component: {fileID: 391411854}
   m_Layer: 0
-  m_Name: Wall_Outer (36)
+  m_Name: SM_Castle_WallOuter_37a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -88423,7 +88423,7 @@ GameObject:
   - component: {fileID: 391848293}
   - component: {fileID: 391848292}
   m_Layer: 0
-  m_Name: Hostage (1)
+  m_Name: SM_Blockout_Hostage_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89025,7 +89025,7 @@ GameObject:
   - component: {fileID: 394937676}
   - component: {fileID: 394937675}
   m_Layer: 0
-  m_Name: Cube (1)
+  m_Name: SM_SecretTunnel_Segment_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -89382,7 +89382,7 @@ GameObject:
   - component: {fileID: 397823547}
   - component: {fileID: 397823546}
   m_Layer: 0
-  m_Name: Enemy (10)
+  m_Name: SM_Blockout_Enemy_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90046,7 +90046,7 @@ GameObject:
   - component: {fileID: 399691417}
   - component: {fileID: 399691416}
   m_Layer: 0
-  m_Name: Wall_Outer (15)
+  m_Name: SM_Castle_WallOuter_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -90773,7 +90773,7 @@ GameObject:
   - component: {fileID: 404410860}
   - component: {fileID: 404410859}
   m_Layer: 0
-  m_Name: HidableSpot (29)
+  m_Name: SM_Blockout_HidingSpot_30a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91485,7 +91485,7 @@ GameObject:
   - component: {fileID: 408711452}
   - component: {fileID: 408711451}
   m_Layer: 0
-  m_Name: Wall_Outer (16)
+  m_Name: SM_Castle_WallOuter_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -91841,7 +91841,7 @@ GameObject:
   - component: {fileID: 410087040}
   - component: {fileID: 410087042}
   m_Layer: 0
-  m_Name: Directional Light
+  m_Name: DirectionalLight
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92149,7 +92149,7 @@ GameObject:
   - component: {fileID: 411775509}
   - component: {fileID: 411775508}
   m_Layer: 0
-  m_Name: Vision (7)
+  m_Name: SM_Blockout_Vision_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92505,7 +92505,7 @@ GameObject:
   - component: {fileID: 411922548}
   - component: {fileID: 411922547}
   m_Layer: 0
-  m_Name: Wall_Outer (52)
+  m_Name: SM_Castle_WallOuter_53a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -92862,7 +92862,7 @@ GameObject:
   - component: {fileID: 416788830}
   - component: {fileID: 416788829}
   m_Layer: 0
-  m_Name: HidableSpot (11)
+  m_Name: SM_Blockout_HidingSpot_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -93252,7 +93252,7 @@ GameObject:
   - component: {fileID: 419835374}
   - component: {fileID: 419835373}
   m_Layer: 0
-  m_Name: Stairs (14)
+  m_Name: SM_Castle_StairStep_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -94498,7 +94498,7 @@ GameObject:
   - component: {fileID: 431351741}
   - component: {fileID: 431351740}
   m_Layer: 0
-  m_Name: Bush
+  m_Name: SM_Blockout_Bush_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95566,7 +95566,7 @@ GameObject:
   - component: {fileID: 451214307}
   - component: {fileID: 451214306}
   m_Layer: 0
-  m_Name: Wall_Outer (45)
+  m_Name: SM_Castle_WallOuter_46a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -95924,7 +95924,7 @@ GameObject:
   - component: {fileID: 457734793}
   - component: {fileID: 457734792}
   m_Layer: 0
-  m_Name: Enemy (25)
+  m_Name: SM_Blockout_Enemy_26a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -96897,7 +96897,7 @@ GameObject:
   - component: {fileID: 463174560}
   - component: {fileID: 463174559}
   m_Layer: 0
-  m_Name: Holding Point (21)
+  m_Name: SM_Blockout_HoldingPoint_23a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -97639,7 +97639,7 @@ GameObject:
   - component: {fileID: 471482966}
   - component: {fileID: 471482965}
   m_Layer: 0
-  m_Name: Wall_Outer (57)
+  m_Name: SM_Castle_WallOuter_58a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -97997,7 +97997,7 @@ GameObject:
   - component: {fileID: 472119458}
   - component: {fileID: 472119457}
   m_Layer: 0
-  m_Name: Wall_Outer (20)
+  m_Name: SM_Castle_WallOuter_21a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -98903,7 +98903,7 @@ GameObject:
   - component: {fileID: 478335557}
   - component: {fileID: 478335556}
   m_Layer: 0
-  m_Name: Wall_Outer (58)
+  m_Name: SM_Castle_WallOuter_59a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -99260,7 +99260,7 @@ GameObject:
   - component: {fileID: 481380343}
   - component: {fileID: 481380342}
   m_Layer: 0
-  m_Name: Wall_Outer (35)
+  m_Name: SM_Castle_WallOuter_36a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -100342,7 +100342,7 @@ GameObject:
   - component: {fileID: 489128760}
   - component: {fileID: 489128759}
   m_Layer: 0
-  m_Name: HidableSpot (14)
+  m_Name: SM_Blockout_HidingSpot_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101292,7 +101292,7 @@ GameObject:
   - component: {fileID: 498460989}
   - component: {fileID: 498460988}
   m_Layer: 0
-  m_Name: Vision (27)
+  m_Name: SM_Blockout_Vision_28a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -101648,7 +101648,7 @@ GameObject:
   - component: {fileID: 499565411}
   - component: {fileID: 499565410}
   m_Layer: 0
-  m_Name: Enemy (35)
+  m_Name: SM_Blockout_Enemy_36a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -102250,7 +102250,7 @@ GameObject:
   - component: {fileID: 500278549}
   - component: {fileID: 500278548}
   m_Layer: 0
-  m_Name: Vision (33)
+  m_Name: SM_Blockout_Vision_34a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -102606,7 +102606,7 @@ GameObject:
   - component: {fileID: 505802841}
   - component: {fileID: 505802840}
   m_Layer: 0
-  m_Name: Enemy (31)
+  m_Name: SM_Blockout_Enemy_32a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -103208,7 +103208,7 @@ GameObject:
   - component: {fileID: 507548094}
   - component: {fileID: 507548093}
   m_Layer: 0
-  m_Name: HidableSpot (47)
+  m_Name: SM_Blockout_HidingSpot_48a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -104675,7 +104675,7 @@ GameObject:
   - component: {fileID: 531825233}
   - component: {fileID: 531825232}
   m_Layer: 0
-  m_Name: Stairs (3)
+  m_Name: SM_Castle_StairStep_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105031,7 +105031,7 @@ GameObject:
   - component: {fileID: 533042760}
   - component: {fileID: 533042759}
   m_Layer: 0
-  m_Name: HidableSpot (55)
+  m_Name: SM_Blockout_HidingSpot_56a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105387,7 +105387,7 @@ GameObject:
   - component: {fileID: 533140817}
   - component: {fileID: 533140816}
   m_Layer: 0
-  m_Name: Wall_Outer (2)
+  m_Name: SM_Castle_WallOuter_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -105744,7 +105744,7 @@ GameObject:
   - component: {fileID: 533322543}
   - component: {fileID: 533322542}
   m_Layer: 0
-  m_Name: HidableSpot (46)
+  m_Name: SM_Blockout_HidingSpot_47a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -106634,7 +106634,7 @@ GameObject:
   - component: {fileID: 540582550}
   - component: {fileID: 540582549}
   m_Layer: 0
-  m_Name: Holding Point (30)
+  m_Name: SM_Blockout_HoldingPoint_32a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -107346,7 +107346,7 @@ GameObject:
   - component: {fileID: 547976778}
   - component: {fileID: 547976777}
   m_Layer: 0
-  m_Name: HidableSpot (37)
+  m_Name: SM_Blockout_HidingSpot_38a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -107880,7 +107880,7 @@ GameObject:
   - component: {fileID: 550142043}
   - component: {fileID: 550142042}
   m_Layer: 0
-  m_Name: Vision
+  m_Name: SM_Blockout_Vision_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -108236,7 +108236,7 @@ GameObject:
   - component: {fileID: 552489428}
   - component: {fileID: 552489427}
   m_Layer: 0
-  m_Name: CheckPoint (1)
+  m_Name: SM_Blockout_CheckPoint_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -109559,7 +109559,7 @@ GameObject:
   - component: {fileID: 557613931}
   - component: {fileID: 557613930}
   m_Layer: 0
-  m_Name: Stairs (3)
+  m_Name: SM_Castle_StairStep_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111577,7 +111577,7 @@ GameObject:
   - component: {fileID: 577669884}
   - component: {fileID: 577669883}
   m_Layer: 0
-  m_Name: Cube (2)
+  m_Name: SM_SecretTunnel_Segment_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -111934,7 +111934,7 @@ GameObject:
   - component: {fileID: 578036195}
   - component: {fileID: 578036194}
   m_Layer: 0
-  m_Name: Holding Point (3)
+  m_Name: SM_Blockout_HoldingPoint_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112290,7 +112290,7 @@ GameObject:
   - component: {fileID: 581266840}
   - component: {fileID: 581266839}
   m_Layer: 0
-  m_Name: Hostage (4)
+  m_Name: SM_Blockout_Hostage_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -112892,7 +112892,7 @@ GameObject:
   - component: {fileID: 581537638}
   - component: {fileID: 581537637}
   m_Layer: 0
-  m_Name: Enemy (6)
+  m_Name: SM_Blockout_Enemy_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -113494,7 +113494,7 @@ GameObject:
   - component: {fileID: 581551142}
   - component: {fileID: 581551141}
   m_Layer: 0
-  m_Name: Valuable Info (4)
+  m_Name: SM_Blockout_ValuableInfo_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -114808,7 +114808,7 @@ GameObject:
   - component: {fileID: 592624789}
   - component: {fileID: 592624788}
   m_Layer: 0
-  m_Name: CheckPoint
+  m_Name: SM_Blockout_CheckPoint_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116549,7 +116549,7 @@ GameObject:
   - component: {fileID: 608420268}
   - component: {fileID: 608420267}
   m_Layer: 0
-  m_Name: Hostage (3)
+  m_Name: SM_Blockout_Hostage_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -117569,7 +117569,7 @@ GameObject:
   - component: {fileID: 620238444}
   - component: {fileID: 620238443}
   m_Layer: 0
-  m_Name: DropPoint
+  m_Name: SM_Blockout_DropPoint_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -118892,7 +118892,7 @@ GameObject:
   - component: {fileID: 620648478}
   - component: {fileID: 620648477}
   m_Layer: 0
-  m_Name: HidableSpot (58)
+  m_Name: SM_Blockout_HidingSpot_59a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119243,7 +119243,7 @@ GameObject:
   m_Component:
   - component: {fileID: 620652271}
   m_Layer: 0
-  m_Name: Stairs (1)
+  m_Name: Stairs_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119298,7 +119298,7 @@ GameObject:
   - component: {fileID: 622207336}
   - component: {fileID: 622207335}
   m_Layer: 0
-  m_Name: Holding Point (24)
+  m_Name: SM_Blockout_HoldingPoint_26a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -119896,7 +119896,7 @@ GameObject:
   - component: {fileID: 633988035}
   - component: {fileID: 633988034}
   m_Layer: 0
-  m_Name: Enemy (9)
+  m_Name: SM_Blockout_Enemy_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -120560,7 +120560,7 @@ GameObject:
   - component: {fileID: 638010810}
   - component: {fileID: 638010809}
   m_Layer: 0
-  m_Name: Stairs (8)
+  m_Name: SM_Castle_StairStep_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121109,7 +121109,7 @@ GameObject:
   - component: {fileID: 642291465}
   - component: {fileID: 642291464}
   m_Layer: 0
-  m_Name: HidableSpot (7)
+  m_Name: SM_Blockout_HidingSpot_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121465,7 +121465,7 @@ GameObject:
   - component: {fileID: 644352081}
   - component: {fileID: 644352080}
   m_Layer: 0
-  m_Name: Holding Point (34)
+  m_Name: SM_Blockout_HoldingPoint_36a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -121821,7 +121821,7 @@ GameObject:
   - component: {fileID: 644827464}
   - component: {fileID: 644827463}
   m_Layer: 0
-  m_Name: Vision (21)
+  m_Name: SM_Blockout_Vision_22a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122177,7 +122177,7 @@ GameObject:
   - component: {fileID: 645095158}
   - component: {fileID: 645095157}
   m_Layer: 0
-  m_Name: HidableSpot (27)
+  m_Name: SM_Blockout_HidingSpot_28a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -122533,7 +122533,7 @@ GameObject:
   - component: {fileID: 645645291}
   - component: {fileID: 645645290}
   m_Layer: 0
-  m_Name: Stairs (6)
+  m_Name: SM_Castle_StairStep_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123245,7 +123245,7 @@ GameObject:
   - component: {fileID: 652726777}
   - component: {fileID: 652726776}
   m_Layer: 0
-  m_Name: GroundOfCastle (2)
+  m_Name: SM_Castle_Ground_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123602,7 +123602,7 @@ GameObject:
   - component: {fileID: 653894088}
   - component: {fileID: 653894087}
   m_Layer: 0
-  m_Name: HidableSpot (59)
+  m_Name: SM_Blockout_HidingSpot_60a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -123958,7 +123958,7 @@ GameObject:
   - component: {fileID: 656672539}
   - component: {fileID: 656672538}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -125426,7 +125426,7 @@ GameObject:
   - component: {fileID: 668335323}
   - component: {fileID: 668335322}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -125975,7 +125975,7 @@ GameObject:
   - component: {fileID: 672751222}
   - component: {fileID: 672751221}
   m_Layer: 0
-  m_Name: Wall_Outer (65)
+  m_Name: SM_Castle_WallOuter_66a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126328,7 +126328,7 @@ GameObject:
   m_Component:
   - component: {fileID: 682325991}
   m_Layer: 0
-  m_Name: Secret Tunnel
+  m_Name: SecretTunnel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -126974,7 +126974,7 @@ GameObject:
   - component: {fileID: 692854083}
   - component: {fileID: 692854082}
   m_Layer: 0
-  m_Name: HidableSpot (57)
+  m_Name: SM_Blockout_HidingSpot_58a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -127944,7 +127944,7 @@ GameObject:
   - component: {fileID: 703841202}
   - component: {fileID: 703841201}
   m_Layer: 0
-  m_Name: Stairs (2)
+  m_Name: SM_Castle_StairStep_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -128300,7 +128300,7 @@ GameObject:
   - component: {fileID: 705986805}
   - component: {fileID: 705986804}
   m_Layer: 0
-  m_Name: Ammo
+  m_Name: SM_Blockout_Ammo_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -128902,7 +128902,7 @@ GameObject:
   - component: {fileID: 708161810}
   - component: {fileID: 708161809}
   m_Layer: 0
-  m_Name: Holding Point (17)
+  m_Name: SM_Blockout_HoldingPoint_19a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -129436,7 +129436,7 @@ GameObject:
   - component: {fileID: 717706333}
   - component: {fileID: 717706332}
   m_Layer: 0
-  m_Name: Valuable Info (27)
+  m_Name: SM_Blockout_ValuableInfo_30a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -130250,7 +130250,7 @@ GameObject:
   - component: {fileID: 727944061}
   - component: {fileID: 727944060}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairStep_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -131174,7 +131174,7 @@ GameObject:
   - component: {fileID: 738066731}
   - component: {fileID: 738066730}
   m_Layer: 0
-  m_Name: Valuable Info (14)
+  m_Name: SM_Blockout_ValuableInfo_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -132132,7 +132132,7 @@ GameObject:
   - component: {fileID: 743725866}
   - component: {fileID: 743725865}
   m_Layer: 0
-  m_Name: Valuable Info (11)
+  m_Name: SM_Blockout_ValuableInfo_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -133105,7 +133105,7 @@ GameObject:
   - component: {fileID: 752887352}
   - component: {fileID: 752887351}
   m_Layer: 0
-  m_Name: Stairs (15)
+  m_Name: SM_Castle_StairStep_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -133461,7 +133461,7 @@ GameObject:
   - component: {fileID: 752996360}
   - component: {fileID: 752996359}
   m_Layer: 0
-  m_Name: Cube (1)
+  m_Name: SM_Jungle_Ground_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -133818,7 +133818,7 @@ GameObject:
   - component: {fileID: 753799072}
   - component: {fileID: 753799071}
   m_Layer: 0
-  m_Name: Stairs (14)
+  m_Name: SM_Castle_StairStep_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -134416,7 +134416,7 @@ GameObject:
   - component: {fileID: 756502636}
   - component: {fileID: 756502635}
   m_Layer: 0
-  m_Name: Stairs (1)
+  m_Name: SM_Castle_StairStep_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -134772,7 +134772,7 @@ GameObject:
   - component: {fileID: 757210652}
   - component: {fileID: 757210651}
   m_Layer: 0
-  m_Name: Vision (20)
+  m_Name: SM_Blockout_Vision_21a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -135533,7 +135533,7 @@ GameObject:
   - component: {fileID: 765405632}
   - component: {fileID: 765405631}
   m_Layer: 0
-  m_Name: Ammo
+  m_Name: SM_Blockout_Ammo_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -136328,7 +136328,7 @@ GameObject:
   - component: {fileID: 768058687}
   - component: {fileID: 768058686}
   m_Layer: 0
-  m_Name: Valuable Info (8)
+  m_Name: SM_Blockout_ValuableInfo_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -137464,7 +137464,7 @@ GameObject:
   - component: {fileID: 773551067}
   - component: {fileID: 773551066}
   m_Layer: 0
-  m_Name: Stairs (5)
+  m_Name: SM_Castle_StairStep_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -137820,7 +137820,7 @@ GameObject:
   - component: {fileID: 776099973}
   - component: {fileID: 776099972}
   m_Layer: 0
-  m_Name: Wall_Outer (48)
+  m_Name: SM_Castle_WallOuter_49a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -138178,7 +138178,7 @@ GameObject:
   - component: {fileID: 780037682}
   - component: {fileID: 780037681}
   m_Layer: 0
-  m_Name: Vision (14)
+  m_Name: SM_Blockout_Vision_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -138596,7 +138596,7 @@ GameObject:
   - component: {fileID: 786049273}
   - component: {fileID: 786049272}
   m_Layer: 0
-  m_Name: Stairs (8)
+  m_Name: SM_Castle_StairStep_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -138947,7 +138947,7 @@ GameObject:
   m_Component:
   - component: {fileID: 786953430}
   m_Layer: 0
-  m_Name: Stairs (3)
+  m_Name: Stairs_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -139002,7 +139002,7 @@ GameObject:
   - component: {fileID: 790370144}
   - component: {fileID: 790370143}
   m_Layer: 0
-  m_Name: Wall_Outer (24)
+  m_Name: SM_Castle_WallOuter_25a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -139360,7 +139360,7 @@ GameObject:
   - component: {fileID: 791555258}
   - component: {fileID: 791555257}
   m_Layer: 0
-  m_Name: Holding Point (7)
+  m_Name: SM_Blockout_HoldingPoint_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -140487,7 +140487,7 @@ GameObject:
   - component: {fileID: 805156150}
   - component: {fileID: 805156149}
   m_Layer: 0
-  m_Name: Enemy (34)
+  m_Name: SM_Blockout_Enemy_35a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -141445,7 +141445,7 @@ GameObject:
   - component: {fileID: 814173291}
   - component: {fileID: 814173290}
   m_Layer: 0
-  m_Name: Enemy (20)
+  m_Name: SM_Blockout_Enemy_21a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -142468,7 +142468,7 @@ GameObject:
   - component: {fileID: 817381570}
   - component: {fileID: 817381569}
   m_Layer: 0
-  m_Name: HidableSpot (40)
+  m_Name: SM_Blockout_HidingSpot_41a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -142824,7 +142824,7 @@ GameObject:
   - component: {fileID: 824295072}
   - component: {fileID: 824295071}
   m_Layer: 0
-  m_Name: Enemy (15)
+  m_Name: SM_Blockout_Enemy_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -143634,7 +143634,7 @@ GameObject:
   - component: {fileID: 830904115}
   - component: {fileID: 830904114}
   m_Layer: 0
-  m_Name: HidableSpot (61)
+  m_Name: SM_Blockout_HidingSpot_62a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -144048,7 +144048,7 @@ GameObject:
   - component: {fileID: 832575519}
   - component: {fileID: 832575518}
   m_Layer: 0
-  m_Name: Global Volume
+  m_Name: PP_GlobalVolume_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -144101,7 +144101,7 @@ GameObject:
   - component: {fileID: 835629943}
   - component: {fileID: 835629942}
   m_Layer: 0
-  m_Name: Wall_Outer (49)
+  m_Name: SM_Castle_WallOuter_50a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -144459,7 +144459,7 @@ GameObject:
   - component: {fileID: 842036255}
   - component: {fileID: 842036254}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairStep_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -144815,7 +144815,7 @@ GameObject:
   - component: {fileID: 842735529}
   - component: {fileID: 842735528}
   m_Layer: 0
-  m_Name: HidableSpot (39)
+  m_Name: SM_Blockout_HidingSpot_40a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -145705,7 +145705,7 @@ GameObject:
   - component: {fileID: 846538886}
   - component: {fileID: 846538885}
   m_Layer: 0
-  m_Name: Valuable Info (16)
+  m_Name: SM_Blockout_ValuableInfo_19a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146307,7 +146307,7 @@ GameObject:
   - component: {fileID: 846619329}
   - component: {fileID: 846619328}
   m_Layer: 0
-  m_Name: Stairs (3)
+  m_Name: SM_Castle_StairStep_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -146663,7 +146663,7 @@ GameObject:
   - component: {fileID: 848577671}
   - component: {fileID: 848577670}
   m_Layer: 0
-  m_Name: Valuable Info (22)
+  m_Name: SM_Blockout_ValuableInfo_25a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -147265,7 +147265,7 @@ GameObject:
   - component: {fileID: 855670625}
   - component: {fileID: 855670624}
   m_Layer: 0
-  m_Name: Stairs (8)
+  m_Name: SM_Castle_StairStep_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -147621,7 +147621,7 @@ GameObject:
   - component: {fileID: 857936584}
   - component: {fileID: 857936583}
   m_Layer: 0
-  m_Name: Wall_Outer (26)
+  m_Name: SM_Castle_WallOuter_27a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -147978,7 +147978,7 @@ GameObject:
   - component: {fileID: 858829521}
   - component: {fileID: 858829520}
   m_Layer: 0
-  m_Name: Wall_Outer (14)
+  m_Name: SM_Castle_WallOuter_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -148335,7 +148335,7 @@ GameObject:
   - component: {fileID: 859556611}
   - component: {fileID: 859556610}
   m_Layer: 0
-  m_Name: Holding Point (15)
+  m_Name: SM_Blockout_HoldingPoint_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -148756,7 +148756,7 @@ GameObject:
   - component: {fileID: 862319481}
   - component: {fileID: 862319480}
   m_Layer: 0
-  m_Name: Enemy (14)
+  m_Name: SM_Blockout_Enemy_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -149358,7 +149358,7 @@ GameObject:
   - component: {fileID: 862751733}
   - component: {fileID: 862751732}
   m_Layer: 0
-  m_Name: Stairs (4)
+  m_Name: SM_Castle_StairStep_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -149714,7 +149714,7 @@ GameObject:
   - component: {fileID: 867322732}
   - component: {fileID: 867322731}
   m_Layer: 0
-  m_Name: Vision (28)
+  m_Name: SM_Blockout_Vision_29a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -150070,7 +150070,7 @@ GameObject:
   - component: {fileID: 869659992}
   - component: {fileID: 869659991}
   m_Layer: 0
-  m_Name: Stairs (16)
+  m_Name: SM_Castle_StairStep_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -150426,7 +150426,7 @@ GameObject:
   - component: {fileID: 870283627}
   - component: {fileID: 870283626}
   m_Layer: 0
-  m_Name: Vision (5)
+  m_Name: SM_Blockout_Vision_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -150782,7 +150782,7 @@ GameObject:
   - component: {fileID: 877865204}
   - component: {fileID: 877865203}
   m_Layer: 0
-  m_Name: HidableSpot (22)
+  m_Name: SM_Blockout_HidingSpot_23a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -151559,7 +151559,7 @@ GameObject:
   - component: {fileID: 888035970}
   - component: {fileID: 888035969}
   m_Layer: 0
-  m_Name: Holding Point (18)
+  m_Name: SM_Blockout_HoldingPoint_20a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -152155,7 +152155,7 @@ GameObject:
   - component: {fileID: 891573010}
   - component: {fileID: 891573009}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -152789,7 +152789,7 @@ GameObject:
   - component: {fileID: 902932282}
   - component: {fileID: 902932281}
   m_Layer: 0
-  m_Name: Holding Point (6)
+  m_Name: SM_Blockout_HoldingPoint_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -153323,7 +153323,7 @@ GameObject:
   - component: {fileID: 905425005}
   - component: {fileID: 905425004}
   m_Layer: 0
-  m_Name: Wall_Outer (41)
+  m_Name: SM_Castle_WallOuter_42a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -153682,7 +153682,7 @@ GameObject:
   - component: {fileID: 905793902}
   - component: {fileID: 905793901}
   m_Layer: 0
-  m_Name: Stairs (4)
+  m_Name: SM_Castle_StairStep_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -154216,7 +154216,7 @@ GameObject:
   - component: {fileID: 908562370}
   - component: {fileID: 908562369}
   m_Layer: 0
-  m_Name: Stairs (14)
+  m_Name: SM_Castle_StairStep_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -154572,7 +154572,7 @@ GameObject:
   - component: {fileID: 911827791}
   - component: {fileID: 911827790}
   m_Layer: 0
-  m_Name: Valuable Info (17)
+  m_Name: SM_Blockout_ValuableInfo_20a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -155174,7 +155174,7 @@ GameObject:
   - component: {fileID: 914091640}
   - component: {fileID: 914091639}
   m_Layer: 0
-  m_Name: Enemy (2)
+  m_Name: SM_Blockout_Enemy_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -155776,7 +155776,7 @@ GameObject:
   - component: {fileID: 914573999}
   - component: {fileID: 914573998}
   m_Layer: 0
-  m_Name: HidableSpot (28)
+  m_Name: SM_Blockout_HidingSpot_29a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -157149,7 +157149,7 @@ GameObject:
   - component: {fileID: 935881172}
   - component: {fileID: 935881171}
   m_Layer: 0
-  m_Name: Wall_Outer (19)
+  m_Name: SM_Castle_WallOuter_20a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -157746,7 +157746,7 @@ GameObject:
   - component: {fileID: 944632543}
   - component: {fileID: 944632542}
   m_Layer: 0
-  m_Name: HidableSpot (23)
+  m_Name: SM_Blockout_HidingSpot_24a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -158102,7 +158102,7 @@ GameObject:
   - component: {fileID: 946834731}
   - component: {fileID: 946834730}
   m_Layer: 0
-  m_Name: Stairs (7)
+  m_Name: SM_Castle_StairStep_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -158458,7 +158458,7 @@ GameObject:
   - component: {fileID: 947742039}
   - component: {fileID: 947742038}
   m_Layer: 0
-  m_Name: HidableSpot (20)
+  m_Name: SM_Blockout_HidingSpot_21a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -159022,7 +159022,7 @@ GameObject:
   - component: {fileID: 954612272}
   - component: {fileID: 954612271}
   m_Layer: 0
-  m_Name: Stairs (15)
+  m_Name: SM_Castle_StairStep_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -159556,7 +159556,7 @@ GameObject:
   - component: {fileID: 958457662}
   - component: {fileID: 958457661}
   m_Layer: 0
-  m_Name: Stairs (10)
+  m_Name: SM_Castle_StairStep_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -160090,7 +160090,7 @@ GameObject:
   - component: {fileID: 964883258}
   - component: {fileID: 964883257}
   m_Layer: 0
-  m_Name: Holding Point (33)
+  m_Name: SM_Blockout_HoldingPoint_35a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -160679,7 +160679,7 @@ GameObject:
   - component: {fileID: 975240609}
   - component: {fileID: 975240608}
   m_Layer: 0
-  m_Name: Wall_Outer (11)
+  m_Name: SM_Castle_WallOuter_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -161036,7 +161036,7 @@ GameObject:
   - component: {fileID: 976574928}
   - component: {fileID: 976574927}
   m_Layer: 0
-  m_Name: Wall_Outer (54)
+  m_Name: SM_Castle_WallOuter_55a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -161394,7 +161394,7 @@ GameObject:
   - component: {fileID: 977418865}
   - component: {fileID: 977418864}
   m_Layer: 0
-  m_Name: Vision (19)
+  m_Name: SM_Blockout_Vision_20a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -161750,7 +161750,7 @@ GameObject:
   - component: {fileID: 977675802}
   - component: {fileID: 977675801}
   m_Layer: 0
-  m_Name: Cube (8)
+  m_Name: SM_SecretTunnel_Segment_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -162464,7 +162464,7 @@ GameObject:
   - component: {fileID: 988275623}
   - component: {fileID: 988275622}
   m_Layer: 0
-  m_Name: Valuable Info (13)
+  m_Name: SM_Blockout_ValuableInfo_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -163306,7 +163306,7 @@ GameObject:
   - component: {fileID: 993031889}
   - component: {fileID: 993031888}
   m_Layer: 0
-  m_Name: Valuable Info (9)
+  m_Name: SM_Blockout_ValuableInfo_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -163908,7 +163908,7 @@ GameObject:
   - component: {fileID: 993178424}
   - component: {fileID: 993178423}
   m_Layer: 0
-  m_Name: HidableSpot (26)
+  m_Name: SM_Blockout_HidingSpot_27a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -164264,7 +164264,7 @@ GameObject:
   - component: {fileID: 995507621}
   - component: {fileID: 995507620}
   m_Layer: 0
-  m_Name: Stairs (5)
+  m_Name: SM_Castle_StairStep_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -164620,7 +164620,7 @@ GameObject:
   - component: {fileID: 996706984}
   - component: {fileID: 996706983}
   m_Layer: 0
-  m_Name: Vision (16)
+  m_Name: SM_Blockout_Vision_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -165510,7 +165510,7 @@ GameObject:
   - component: {fileID: 1004347909}
   - component: {fileID: 1004347908}
   m_Layer: 0
-  m_Name: HidableSpot
+  m_Name: SM_Blockout_HidingSpot_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -166109,7 +166109,7 @@ GameObject:
   - component: {fileID: 1012105246}
   - component: {fileID: 1012105245}
   m_Layer: 0
-  m_Name: Wall_Outer (5)
+  m_Name: SM_Castle_WallOuter_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -166466,7 +166466,7 @@ GameObject:
   - component: {fileID: 1014518225}
   - component: {fileID: 1014518224}
   m_Layer: 0
-  m_Name: Stairs (7)
+  m_Name: SM_Castle_StairStep_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -167000,7 +167000,7 @@ GameObject:
   - component: {fileID: 1014908435}
   - component: {fileID: 1014908434}
   m_Layer: 0
-  m_Name: Wall_Outer (17)
+  m_Name: SM_Castle_WallOuter_18a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -167357,7 +167357,7 @@ GameObject:
   - component: {fileID: 1019424630}
   - component: {fileID: 1019424629}
   m_Layer: 0
-  m_Name: Wall_Outer (37)
+  m_Name: SM_Castle_WallOuter_38a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -168249,7 +168249,7 @@ GameObject:
   - component: {fileID: 1038603074}
   - component: {fileID: 1038603073}
   m_Layer: 0
-  m_Name: Stairs (6)
+  m_Name: SM_Castle_StairStep_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -168848,7 +168848,7 @@ GameObject:
   - component: {fileID: 1050682303}
   - component: {fileID: 1050682302}
   m_Layer: 0
-  m_Name: Stairs (6)
+  m_Name: SM_Castle_StairStep_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -169204,7 +169204,7 @@ GameObject:
   - component: {fileID: 1050839391}
   - component: {fileID: 1050839390}
   m_Layer: 0
-  m_Name: Valuable Info (7)
+  m_Name: SM_Blockout_ValuableInfo_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -169806,7 +169806,7 @@ GameObject:
   - component: {fileID: 1051972816}
   - component: {fileID: 1051972815}
   m_Layer: 0
-  m_Name: Enemy
+  m_Name: SM_Blockout_Enemy_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -170828,7 +170828,7 @@ GameObject:
   - component: {fileID: 1054873483}
   - component: {fileID: 1054873482}
   m_Layer: 0
-  m_Name: Enemy (4)
+  m_Name: SM_Blockout_Enemy_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -171638,7 +171638,7 @@ GameObject:
   - component: {fileID: 1058029283}
   - component: {fileID: 1058029282}
   m_Layer: 0
-  m_Name: HidableSpot (54)
+  m_Name: SM_Blockout_HidingSpot_55a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -171994,7 +171994,7 @@ GameObject:
   - component: {fileID: 1058296911}
   - component: {fileID: 1058296910}
   m_Layer: 0
-  m_Name: Holding Point (5)
+  m_Name: SM_Blockout_HoldingPoint_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -172412,7 +172412,7 @@ GameObject:
   - component: {fileID: 1064925983}
   - component: {fileID: 1064925982}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -172946,7 +172946,7 @@ GameObject:
   - component: {fileID: 1070071664}
   - component: {fileID: 1070071663}
   m_Layer: 0
-  m_Name: HidableSpot (63)
+  m_Name: SM_Blockout_HidingSpot_64a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -173836,7 +173836,7 @@ GameObject:
   - component: {fileID: 1078054286}
   - component: {fileID: 1078054285}
   m_Layer: 0
-  m_Name: Valuable Info (6)
+  m_Name: SM_Blockout_ValuableInfo_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -174438,7 +174438,7 @@ GameObject:
   - component: {fileID: 1078101183}
   - component: {fileID: 1078101182}
   m_Layer: 0
-  m_Name: Vision (9)
+  m_Name: SM_Blockout_Vision_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -174794,7 +174794,7 @@ GameObject:
   - component: {fileID: 1078932831}
   - component: {fileID: 1078932830}
   m_Layer: 0
-  m_Name: Valuable Info (5)
+  m_Name: SM_Blockout_ValuableInfo_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -175396,7 +175396,7 @@ GameObject:
   - component: {fileID: 1079171440}
   - component: {fileID: 1079171439}
   m_Layer: 0
-  m_Name: Wall_Outer (39)
+  m_Name: SM_Castle_WallOuter_40a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -175932,7 +175932,7 @@ GameObject:
   - component: {fileID: 1082181684}
   - component: {fileID: 1082181683}
   m_Layer: 0
-  m_Name: Valuable Info
+  m_Name: SM_Blockout_ValuableInfo_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -176534,7 +176534,7 @@ GameObject:
   - component: {fileID: 1083677087}
   - component: {fileID: 1083677086}
   m_Layer: 0
-  m_Name: Holding Point (35)
+  m_Name: SM_Blockout_HoldingPoint_37a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -177246,7 +177246,7 @@ GameObject:
   - component: {fileID: 1097198642}
   - component: {fileID: 1097198641}
   m_Layer: 0
-  m_Name: DropPoint (1)
+  m_Name: SM_Blockout_DropPoint_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -178777,7 +178777,7 @@ GameObject:
   - component: {fileID: 1100596636}
   - component: {fileID: 1100596635}
   m_Layer: 0
-  m_Name: Valuable Info (23)
+  m_Name: SM_Blockout_ValuableInfo_26a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -179557,7 +179557,7 @@ GameObject:
   - component: {fileID: 1105722079}
   - component: {fileID: 1105722078}
   m_Layer: 0
-  m_Name: Vision (29)
+  m_Name: SM_Blockout_Vision_30a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -179913,7 +179913,7 @@ GameObject:
   - component: {fileID: 1106130044}
   - component: {fileID: 1106130043}
   m_Layer: 0
-  m_Name: Holding Point (26)
+  m_Name: SM_Blockout_HoldingPoint_28a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -180269,7 +180269,7 @@ GameObject:
   - component: {fileID: 1107792620}
   - component: {fileID: 1107792619}
   m_Layer: 0
-  m_Name: Vision (22)
+  m_Name: SM_Blockout_Vision_23a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -180981,7 +180981,7 @@ GameObject:
   - component: {fileID: 1115595005}
   - component: {fileID: 1115595004}
   m_Layer: 0
-  m_Name: Wall_Outer (62)
+  m_Name: SM_Castle_WallOuter_63a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -181339,7 +181339,7 @@ GameObject:
   - component: {fileID: 1117528930}
   - component: {fileID: 1117528929}
   m_Layer: 0
-  m_Name: Valuable Info (2)
+  m_Name: SM_Blockout_ValuableInfo_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -181941,7 +181941,7 @@ GameObject:
   - component: {fileID: 1120095446}
   - component: {fileID: 1120095445}
   m_Layer: 0
-  m_Name: Holding Point (39)
+  m_Name: SM_Blockout_HoldingPoint_41a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -182715,7 +182715,7 @@ GameObject:
   - component: {fileID: 1123762244}
   - component: {fileID: 1123762243}
   m_Layer: 0
-  m_Name: Enemy (26)
+  m_Name: SM_Blockout_Enemy_27a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -183317,7 +183317,7 @@ GameObject:
   - component: {fileID: 1123922852}
   - component: {fileID: 1123922851}
   m_Layer: 0
-  m_Name: HidableSpot (8)
+  m_Name: SM_Blockout_HidingSpot_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -183673,7 +183673,7 @@ GameObject:
   - component: {fileID: 1125904797}
   - component: {fileID: 1125904796}
   m_Layer: 0
-  m_Name: Stairs (7)
+  m_Name: SM_Castle_StairStep_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -184029,7 +184029,7 @@ GameObject:
   - component: {fileID: 1128861522}
   - component: {fileID: 1128861521}
   m_Layer: 0
-  m_Name: HidableSpot (43)
+  m_Name: SM_Blockout_HidingSpot_44a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -184385,7 +184385,7 @@ GameObject:
   - component: {fileID: 1129701368}
   - component: {fileID: 1129701367}
   m_Layer: 0
-  m_Name: Hostage (2)
+  m_Name: SM_Blockout_Hostage_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -185555,7 +185555,7 @@ GameObject:
   - component: {fileID: 1137671740}
   - component: {fileID: 1137671739}
   m_Layer: 0
-  m_Name: Holding Point (25)
+  m_Name: SM_Blockout_HoldingPoint_27a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -186089,7 +186089,7 @@ GameObject:
   - component: {fileID: 1143568149}
   - component: {fileID: 1143568148}
   m_Layer: 0
-  m_Name: Wall_Outer (42)
+  m_Name: SM_Castle_WallOuter_43a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -187174,7 +187174,7 @@ GameObject:
   - component: {fileID: 1150426210}
   - component: {fileID: 1150426209}
   m_Layer: 0
-  m_Name: Vision (10)
+  m_Name: SM_Blockout_Vision_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -187886,7 +187886,7 @@ GameObject:
   - component: {fileID: 1154118763}
   - component: {fileID: 1154118762}
   m_Layer: 0
-  m_Name: Holding Point (19)
+  m_Name: SM_Blockout_HoldingPoint_21a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -188598,7 +188598,7 @@ GameObject:
   - component: {fileID: 1156749334}
   - component: {fileID: 1156749333}
   m_Layer: 0
-  m_Name: Enemy (24)
+  m_Name: SM_Blockout_Enemy_25a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -189449,7 +189449,7 @@ GameObject:
   - component: {fileID: 1158938548}
   - component: {fileID: 1158938547}
   m_Layer: 0
-  m_Name: Stairs (16)
+  m_Name: SM_Castle_StairStep_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -189983,7 +189983,7 @@ GameObject:
   - component: {fileID: 1160038927}
   - component: {fileID: 1160038926}
   m_Layer: 0
-  m_Name: HidableSpot (16)
+  m_Name: SM_Blockout_HidingSpot_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -190532,7 +190532,7 @@ GameObject:
   - component: {fileID: 1162412827}
   - component: {fileID: 1162412826}
   m_Layer: 0
-  m_Name: Holding Point (32)
+  m_Name: SM_Blockout_HoldingPoint_34a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -190950,7 +190950,7 @@ GameObject:
   - component: {fileID: 1164970371}
   - component: {fileID: 1164970370}
   m_Layer: 0
-  m_Name: Stairs (13)
+  m_Name: SM_Castle_StairStep_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -191306,7 +191306,7 @@ GameObject:
   - component: {fileID: 1167346682}
   - component: {fileID: 1167346681}
   m_Layer: 0
-  m_Name: HidableSpot (4)
+  m_Name: SM_Blockout_HidingSpot_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -191662,7 +191662,7 @@ GameObject:
   - component: {fileID: 1168015804}
   - component: {fileID: 1168015803}
   m_Layer: 0
-  m_Name: Cube (4)
+  m_Name: SM_SecretTunnel_Segment_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -192198,7 +192198,7 @@ GameObject:
   - component: {fileID: 1179239462}
   - component: {fileID: 1179239461}
   m_Layer: 0
-  m_Name: Stairs (9)
+  m_Name: SM_Castle_StairStep_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -192554,7 +192554,7 @@ GameObject:
   - component: {fileID: 1179917606}
   - component: {fileID: 1179917605}
   m_Layer: 0
-  m_Name: Stairs (9)
+  m_Name: SM_Castle_StairStep_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -192972,7 +192972,7 @@ GameObject:
   - component: {fileID: 1180927349}
   - component: {fileID: 1180927348}
   m_Layer: 0
-  m_Name: HidableSpot (60)
+  m_Name: SM_Blockout_HidingSpot_61a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -193328,7 +193328,7 @@ GameObject:
   - component: {fileID: 1183916794}
   - component: {fileID: 1183916793}
   m_Layer: 0
-  m_Name: Holding Point (14)
+  m_Name: SM_Blockout_HoldingPoint_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -193684,7 +193684,7 @@ GameObject:
   - component: {fileID: 1184643967}
   - component: {fileID: 1184643966}
   m_Layer: 0
-  m_Name: Vision (17)
+  m_Name: SM_Blockout_Vision_18a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -194204,7 +194204,7 @@ GameObject:
   - component: {fileID: 1203994986}
   - component: {fileID: 1203994985}
   m_Layer: 0
-  m_Name: Cube (6)
+  m_Name: SM_SecretTunnel_Segment_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -195095,7 +195095,7 @@ GameObject:
   - component: {fileID: 1209838013}
   - component: {fileID: 1209838012}
   m_Layer: 0
-  m_Name: Wall_Outer (8)
+  m_Name: SM_Castle_WallOuter_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -196224,7 +196224,7 @@ GameObject:
   - component: {fileID: 1217566143}
   - component: {fileID: 1217566142}
   m_Layer: 0
-  m_Name: Stairs (2)
+  m_Name: SM_Castle_StairStep_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -197259,7 +197259,7 @@ GameObject:
   - component: {fileID: 1228409078}
   - component: {fileID: 1228409077}
   m_Layer: 0
-  m_Name: Wall_Outer (12)
+  m_Name: SM_Castle_WallOuter_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -198212,7 +198212,7 @@ GameObject:
   - component: {fileID: 1239608481}
   - component: {fileID: 1239608480}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -198568,7 +198568,7 @@ GameObject:
   - component: {fileID: 1243920233}
   - component: {fileID: 1243920232}
   m_Layer: 0
-  m_Name: Stairs (5)
+  m_Name: SM_Castle_StairStep_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -199102,7 +199102,7 @@ GameObject:
   - component: {fileID: 1253612541}
   - component: {fileID: 1253612540}
   m_Layer: 0
-  m_Name: Stairs (3)
+  m_Name: SM_Castle_StairStep_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -199651,7 +199651,7 @@ GameObject:
   - component: {fileID: 1254928660}
   - component: {fileID: 1254928659}
   m_Layer: 0
-  m_Name: Stairs (13)
+  m_Name: SM_Castle_StairStep_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -200185,7 +200185,7 @@ GameObject:
   - component: {fileID: 1256489781}
   - component: {fileID: 1256489780}
   m_Layer: 0
-  m_Name: Vision (8)
+  m_Name: SM_Blockout_Vision_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -200541,7 +200541,7 @@ GameObject:
   - component: {fileID: 1257964911}
   - component: {fileID: 1257964910}
   m_Layer: 0
-  m_Name: Enemy (28)
+  m_Name: SM_Blockout_Enemy_29a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -201143,7 +201143,7 @@ GameObject:
   - component: {fileID: 1260540634}
   - component: {fileID: 1260540633}
   m_Layer: 0
-  m_Name: Wall_Outer (9)
+  m_Name: SM_Castle_WallOuter_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -202004,7 +202004,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 2cc723224f7b8e44f8ebe5136e3f97e6, type: 2}
     - target: {fileID: 919132149155446097, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_Name
-      value: Lock (1)
+      value: SM_Prop_Lock_01a
       objectReference: {fileID: 0}
     - target: {fileID: 4083501151425157549, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_LocalScale.x
@@ -238918,7 +238918,7 @@ GameObject:
   - component: {fileID: 1263531164}
   - component: {fileID: 1263531163}
   m_Layer: 0
-  m_Name: Holding Point (27)
+  m_Name: SM_Blockout_HoldingPoint_29a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -239269,7 +239269,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1266185676}
   m_Layer: 0
-  m_Name: Hiding Spots
+  m_Name: HidingSpots
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -239373,7 +239373,7 @@ GameObject:
   - component: {fileID: 1271219925}
   - component: {fileID: 1271219924}
   m_Layer: 0
-  m_Name: HidableSpot (18)
+  m_Name: SM_Blockout_HidingSpot_19a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -240536,7 +240536,7 @@ GameObject:
   - component: {fileID: 1294750381}
   - component: {fileID: 1294750380}
   m_Layer: 0
-  m_Name: Wall_Outer (43)
+  m_Name: SM_Castle_WallOuter_44a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -240894,7 +240894,7 @@ GameObject:
   - component: {fileID: 1295563267}
   - component: {fileID: 1295563266}
   m_Layer: 0
-  m_Name: Wall_Outer (21)
+  m_Name: SM_Castle_WallOuter_22a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -241285,7 +241285,7 @@ GameObject:
   - component: {fileID: 1301756876}
   - component: {fileID: 1301756875}
   m_Layer: 0
-  m_Name: Enemy (12)
+  m_Name: SM_Blockout_Enemy_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -241952,7 +241952,7 @@ GameObject:
   - component: {fileID: 1302641609}
   - component: {fileID: 1302641608}
   m_Layer: 0
-  m_Name: Stairs (15)
+  m_Name: SM_Castle_StairStep_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -242308,7 +242308,7 @@ GameObject:
   - component: {fileID: 1304120869}
   - component: {fileID: 1304120868}
   m_Layer: 0
-  m_Name: Enemy (36)
+  m_Name: SM_Blockout_Enemy_37a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -242910,7 +242910,7 @@ GameObject:
   - component: {fileID: 1305157600}
   - component: {fileID: 1305157599}
   m_Layer: 0
-  m_Name: Stairs (14)
+  m_Name: SM_Castle_StairStep_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -243444,7 +243444,7 @@ GameObject:
   - component: {fileID: 1312477259}
   - component: {fileID: 1312477258}
   m_Layer: 0
-  m_Name: Stairs (1)
+  m_Name: SM_Castle_StairStep_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -244071,7 +244071,7 @@ GameObject:
   - component: {fileID: 1320236222}
   - component: {fileID: 1320236221}
   m_Layer: 0
-  m_Name: HidableSpot (48)
+  m_Name: SM_Blockout_HidingSpot_49a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -244783,7 +244783,7 @@ GameObject:
   - component: {fileID: 1325880750}
   - component: {fileID: 1325880749}
   m_Layer: 0
-  m_Name: HidableSpot (50)
+  m_Name: SM_Blockout_HidingSpot_51a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -245139,7 +245139,7 @@ GameObject:
   - component: {fileID: 1328293614}
   - component: {fileID: 1328293613}
   m_Layer: 0
-  m_Name: Vision (31)
+  m_Name: SM_Blockout_Vision_32a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -245495,7 +245495,7 @@ GameObject:
   - component: {fileID: 1329996964}
   - component: {fileID: 1329996963}
   m_Layer: 0
-  m_Name: Key For Tunnel
+  m_Name: SM_Blockout_TunnelKey_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -246097,7 +246097,7 @@ GameObject:
   - component: {fileID: 1334286754}
   - component: {fileID: 1334286753}
   m_Layer: 0
-  m_Name: HidableSpot (21)
+  m_Name: SM_Blockout_HidingSpot_22a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -247257,7 +247257,7 @@ GameObject:
   - component: {fileID: 1344487844}
   - component: {fileID: 1344487843}
   m_Layer: 0
-  m_Name: Holding Point (16)
+  m_Name: SM_Blockout_HoldingPoint_18a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -247969,7 +247969,7 @@ GameObject:
   - component: {fileID: 1352337019}
   - component: {fileID: 1352337018}
   m_Layer: 0
-  m_Name: Stairs (9)
+  m_Name: SM_Castle_StairStep_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -248595,7 +248595,7 @@ GameObject:
   - component: {fileID: 1355463904}
   - component: {fileID: 1355463903}
   m_Layer: 0
-  m_Name: HidableSpot (30)
+  m_Name: SM_Blockout_HidingSpot_31a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -249307,7 +249307,7 @@ GameObject:
   - component: {fileID: 1365791713}
   - component: {fileID: 1365791712}
   m_Layer: 0
-  m_Name: Stairs (6)
+  m_Name: SM_Castle_StairStep_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -249856,7 +249856,7 @@ GameObject:
   - component: {fileID: 1370596299}
   - component: {fileID: 1370596298}
   m_Layer: 0
-  m_Name: Stairs (14)
+  m_Name: SM_Castle_StairStep_15a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -250761,7 +250761,7 @@ GameObject:
   - component: {fileID: 1374469511}
   - component: {fileID: 1374469510}
   m_Layer: 0
-  m_Name: Wall_Outer (38)
+  m_Name: SM_Castle_WallOuter_39a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -251119,7 +251119,7 @@ GameObject:
   - component: {fileID: 1375016086}
   - component: {fileID: 1375016085}
   m_Layer: 0
-  m_Name: Stairs (6)
+  m_Name: SM_Castle_StairStep_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -252074,7 +252074,7 @@ GameObject:
   - component: {fileID: 1386739839}
   - component: {fileID: 1386739838}
   m_Layer: 0
-  m_Name: Holding Point (22)
+  m_Name: SM_Blockout_HoldingPoint_24a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -252608,7 +252608,7 @@ GameObject:
   - component: {fileID: 1395792119}
   - component: {fileID: 1395792118}
   m_Layer: 0
-  m_Name: Vision (18)
+  m_Name: SM_Blockout_Vision_19a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -253676,7 +253676,7 @@ GameObject:
   - component: {fileID: 1399912225}
   - component: {fileID: 1399912224}
   m_Layer: 0
-  m_Name: Stairs (12)
+  m_Name: SM_Castle_StairStep_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -254115,7 +254115,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: cb4f0739bf352a84dbd3c5ae9598bdd5, type: 2}
     - target: {fileID: 919132149155446097, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_Name
-      value: Lock
+      value: SM_Prop_Lock_01a
       objectReference: {fileID: 0}
     - target: {fileID: 4083501151425157549, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_LocalScale.x
@@ -292011,7 +292011,7 @@ GameObject:
   - component: {fileID: 1418685888}
   - component: {fileID: 1418685887}
   m_Layer: 0
-  m_Name: Holding Point (4)
+  m_Name: SM_Blockout_HoldingPoint_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -292545,7 +292545,7 @@ GameObject:
   - component: {fileID: 1421414154}
   - component: {fileID: 1421414153}
   m_Layer: 0
-  m_Name: Stairs (2)
+  m_Name: SM_Castle_StairStep_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -293144,7 +293144,7 @@ GameObject:
   - component: {fileID: 1421764286}
   - component: {fileID: 1421764285}
   m_Layer: 0
-  m_Name: Enemy (3)
+  m_Name: SM_Blockout_Enemy_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -293746,7 +293746,7 @@ GameObject:
   - component: {fileID: 1422975674}
   - component: {fileID: 1422975673}
   m_Layer: 0
-  m_Name: Wall_Outer (66)
+  m_Name: SM_Castle_WallOuter_67a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -294104,7 +294104,7 @@ GameObject:
   - component: {fileID: 1423420845}
   - component: {fileID: 1423420844}
   m_Layer: 0
-  m_Name: Valuable Info (26)
+  m_Name: SM_Blockout_ValuableInfo_29a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -294706,7 +294706,7 @@ GameObject:
   - component: {fileID: 1424402397}
   - component: {fileID: 1424402396}
   m_Layer: 0
-  m_Name: Enemy (1)
+  m_Name: SM_Blockout_Enemy_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -295342,7 +295342,7 @@ GameObject:
   - component: {fileID: 1427515933}
   - component: {fileID: 1427515932}
   m_Layer: 0
-  m_Name: Wall_Outer (60)
+  m_Name: SM_Castle_WallOuter_61a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -295699,7 +295699,7 @@ GameObject:
   - component: {fileID: 1431740263}
   - component: {fileID: 1431740262}
   m_Layer: 0
-  m_Name: Wall_Outer (30)
+  m_Name: SM_Castle_WallOuter_31a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -296477,7 +296477,7 @@ GameObject:
   - component: {fileID: 1438385661}
   - component: {fileID: 1438385660}
   m_Layer: 0
-  m_Name: Wall_Outer (53)
+  m_Name: SM_Castle_WallOuter_54a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -297191,7 +297191,7 @@ GameObject:
   - component: {fileID: 1440947322}
   - component: {fileID: 1440947321}
   m_Layer: 0
-  m_Name: HidableSpot (42)
+  m_Name: SM_Blockout_HidingSpot_43a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -297725,7 +297725,7 @@ GameObject:
   - component: {fileID: 1446121947}
   - component: {fileID: 1446121946}
   m_Layer: 0
-  m_Name: HidableSpot (56)
+  m_Name: SM_Blockout_HidingSpot_57a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -298259,7 +298259,7 @@ GameObject:
   - component: {fileID: 1449986562}
   - component: {fileID: 1449986561}
   m_Layer: 0
-  m_Name: Stairs (1)
+  m_Name: SM_Castle_StairStep_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -298615,7 +298615,7 @@ GameObject:
   - component: {fileID: 1450537067}
   - component: {fileID: 1450537066}
   m_Layer: 0
-  m_Name: Stairs (7)
+  m_Name: SM_Castle_StairStep_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -298971,7 +298971,7 @@ GameObject:
   - component: {fileID: 1452585359}
   - component: {fileID: 1452585358}
   m_Layer: 0
-  m_Name: Enemy (7)
+  m_Name: SM_Blockout_Enemy_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -299846,7 +299846,7 @@ GameObject:
   - component: {fileID: 1457564869}
   - component: {fileID: 1457564868}
   m_Layer: 0
-  m_Name: Stairs (8)
+  m_Name: SM_Castle_StairStep_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -300350,7 +300350,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 2cc723224f7b8e44f8ebe5136e3f97e6, type: 2}
     - target: {fileID: 919132149155446097, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_Name
-      value: Lock (2)
+      value: SM_Prop_Lock_01a
       objectReference: {fileID: 0}
     - target: {fileID: 4083501151425157549, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_LocalScale.x
@@ -337620,7 +337620,7 @@ GameObject:
   - component: {fileID: 1476244183}
   - component: {fileID: 1476244182}
   m_Layer: 0
-  m_Name: Stairs (11)
+  m_Name: SM_Castle_StairStep_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -338154,7 +338154,7 @@ GameObject:
   - component: {fileID: 1477819036}
   - component: {fileID: 1477819035}
   m_Layer: 0
-  m_Name: Enemy (11)
+  m_Name: SM_Blockout_Enemy_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -338751,7 +338751,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1487900554}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: Stairs_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -338967,7 +338967,7 @@ GameObject:
   - component: {fileID: 1493610225}
   - component: {fileID: 1493610224}
   m_Layer: 0
-  m_Name: Vision (3)
+  m_Name: SM_Blockout_Vision_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -339679,7 +339679,7 @@ GameObject:
   - component: {fileID: 1496313894}
   - component: {fileID: 1496313893}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairStep_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -340213,7 +340213,7 @@ GameObject:
   - component: {fileID: 1508322602}
   - component: {fileID: 1508322601}
   m_Layer: 0
-  m_Name: Holding Point (20)
+  m_Name: SM_Blockout_HoldingPoint_22a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -340569,7 +340569,7 @@ GameObject:
   - component: {fileID: 1508407300}
   - component: {fileID: 1508407299}
   m_Layer: 0
-  m_Name: Vision (15)
+  m_Name: SM_Blockout_Vision_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -340987,7 +340987,7 @@ GameObject:
   - component: {fileID: 1515374644}
   - component: {fileID: 1515374643}
   m_Layer: 0
-  m_Name: Vision (35)
+  m_Name: SM_Blockout_Vision_36a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -341342,7 +341342,7 @@ GameObject:
   - component: {fileID: 1515605177}
   - component: {fileID: 1515605176}
   m_Layer: 0
-  m_Name: Floor_Wood_01a
+  m_Name: SM_Castle_FloorWood_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -341736,7 +341736,7 @@ GameObject:
   - component: {fileID: 1519646076}
   - component: {fileID: 1519646075}
   m_Layer: 0
-  m_Name: Stairs (15)
+  m_Name: SM_Castle_StairStep_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -342092,7 +342092,7 @@ GameObject:
   - component: {fileID: 1520482828}
   - component: {fileID: 1520482827}
   m_Layer: 0
-  m_Name: Stairs (12)
+  m_Name: SM_Castle_StairStep_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -342834,7 +342834,7 @@ GameObject:
   - component: {fileID: 1526023286}
   - component: {fileID: 1526023285}
   m_Layer: 0
-  m_Name: Stairs (5)
+  m_Name: SM_Castle_StairStep_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -343190,7 +343190,7 @@ GameObject:
   - component: {fileID: 1528456778}
   - component: {fileID: 1528456777}
   m_Layer: 0
-  m_Name: Wall_Outer (47)
+  m_Name: SM_Castle_WallOuter_48a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -343791,7 +343791,7 @@ GameObject:
   - component: {fileID: 1538184264}
   - component: {fileID: 1538184263}
   m_Layer: 0
-  m_Name: Enemy (18)
+  m_Name: SM_Blockout_Enemy_19a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -344393,7 +344393,7 @@ GameObject:
   - component: {fileID: 1544521174}
   - component: {fileID: 1544521173}
   m_Layer: 0
-  m_Name: Enemy (16)
+  m_Name: SM_Blockout_Enemy_17a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -346286,7 +346286,7 @@ GameObject:
   - component: {fileID: 1567933807}
   - component: {fileID: 1567933806}
   m_Layer: 0
-  m_Name: HidableSpot (35)
+  m_Name: SM_Blockout_HidingSpot_36a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -346885,7 +346885,7 @@ GameObject:
   - component: {fileID: 1579556987}
   - component: {fileID: 1579556986}
   m_Layer: 0
-  m_Name: Wall_Outer (7)
+  m_Name: SM_Castle_WallOuter_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -347598,7 +347598,7 @@ GameObject:
   - component: {fileID: 1583596558}
   - component: {fileID: 1583596557}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -348081,7 +348081,7 @@ GameObject:
   - component: {fileID: 1588739152}
   - component: {fileID: 1588739151}
   m_Layer: 0
-  m_Name: Holding Point (10)
+  m_Name: SM_Blockout_HoldingPoint_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -348437,7 +348437,7 @@ GameObject:
   - component: {fileID: 1589572403}
   - component: {fileID: 1589572402}
   m_Layer: 0
-  m_Name: Wall_Outer (29)
+  m_Name: SM_Castle_WallOuter_30a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -348794,7 +348794,7 @@ GameObject:
   - component: {fileID: 1589890166}
   - component: {fileID: 1589890165}
   m_Layer: 0
-  m_Name: Stairs (12)
+  m_Name: SM_Castle_StairStep_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -349150,7 +349150,7 @@ GameObject:
   - component: {fileID: 1590928931}
   - component: {fileID: 1590928930}
   m_Layer: 0
-  m_Name: HidableSpot (19)
+  m_Name: SM_Blockout_HidingSpot_20a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -349684,7 +349684,7 @@ GameObject:
   - component: {fileID: 1598902480}
   - component: {fileID: 1598902479}
   m_Layer: 0
-  m_Name: Valuable Info (15)
+  m_Name: SM_Blockout_ValuableInfo_18a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -351109,7 +351109,7 @@ GameObject:
   - component: {fileID: 1607905541}
   - component: {fileID: 1607905540}
   m_Layer: 0
-  m_Name: Vision (12)
+  m_Name: SM_Blockout_Vision_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -351675,7 +351675,7 @@ GameObject:
   - component: {fileID: 1616527770}
   - component: {fileID: 1616527769}
   m_Layer: 0
-  m_Name: Cube (7)
+  m_Name: SM_SecretTunnel_Segment_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -352211,7 +352211,7 @@ GameObject:
   - component: {fileID: 1623655969}
   - component: {fileID: 1623655968}
   m_Layer: 0
-  m_Name: HidableSpot (12)
+  m_Name: SM_Blockout_HidingSpot_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -352745,7 +352745,7 @@ GameObject:
   - component: {fileID: 1631308169}
   - component: {fileID: 1631308168}
   m_Layer: 0
-  m_Name: Stairs (4)
+  m_Name: SM_Castle_StairStep_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -353279,7 +353279,7 @@ GameObject:
   - component: {fileID: 1631780259}
   - component: {fileID: 1631780258}
   m_Layer: 0
-  m_Name: Wall_Outer (59)
+  m_Name: SM_Castle_WallOuter_60a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -354007,7 +354007,7 @@ GameObject:
   - component: {fileID: 1635510054}
   - component: {fileID: 1635510053}
   m_Layer: 0
-  m_Name: HidableSpot (3)
+  m_Name: SM_Blockout_HidingSpot_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -354363,7 +354363,7 @@ GameObject:
   - component: {fileID: 1636007976}
   - component: {fileID: 1636007975}
   m_Layer: 0
-  m_Name: Valuable Info (20)
+  m_Name: SM_Blockout_ValuableInfo_23a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -355722,7 +355722,7 @@ GameObject:
   - component: {fileID: 1644142098}
   - component: {fileID: 1644142097}
   m_Layer: 0
-  m_Name: Holding Point (38)
+  m_Name: SM_Blockout_HoldingPoint_40a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -356078,7 +356078,7 @@ GameObject:
   - component: {fileID: 1646970723}
   - component: {fileID: 1646970722}
   m_Layer: 0
-  m_Name: HidableSpot (38)
+  m_Name: SM_Blockout_HidingSpot_39a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -356612,7 +356612,7 @@ GameObject:
   - component: {fileID: 1648912367}
   - component: {fileID: 1648912366}
   m_Layer: 0
-  m_Name: Stairs (10)
+  m_Name: SM_Castle_StairStep_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -356968,7 +356968,7 @@ GameObject:
   - component: {fileID: 1655774571}
   - component: {fileID: 1655774570}
   m_Layer: 0
-  m_Name: Vision (1)
+  m_Name: SM_Blockout_Vision_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -357725,7 +357725,7 @@ GameObject:
   - component: {fileID: 1660259895}
   - component: {fileID: 1660259894}
   m_Layer: 0
-  m_Name: Wall_Outer (1)
+  m_Name: SM_Castle_WallOuter_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -358082,7 +358082,7 @@ GameObject:
   - component: {fileID: 1660522348}
   - component: {fileID: 1660522347}
   m_Layer: 0
-  m_Name: HidableSpot (66)
+  m_Name: SM_Blockout_HidingSpot_67a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -358438,7 +358438,7 @@ GameObject:
   - component: {fileID: 1663405480}
   - component: {fileID: 1663405479}
   m_Layer: 0
-  m_Name: Valuable Info (1)
+  m_Name: SM_Blockout_ValuableInfo_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -359767,7 +359767,7 @@ GameObject:
   - component: {fileID: 1674614665}
   - component: {fileID: 1674614664}
   m_Layer: 0
-  m_Name: Wall_Outer (25)
+  m_Name: SM_Castle_WallOuter_26a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -360481,7 +360481,7 @@ GameObject:
   - component: {fileID: 1682260250}
   - component: {fileID: 1682260249}
   m_Layer: 0
-  m_Name: Stairs (3)
+  m_Name: SM_Castle_StairStep_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -360871,7 +360871,7 @@ GameObject:
   - component: {fileID: 1684797490}
   - component: {fileID: 1684797489}
   m_Layer: 0
-  m_Name: HidableSpot (45)
+  m_Name: SM_Blockout_HidingSpot_46a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -361405,7 +361405,7 @@ GameObject:
   - component: {fileID: 1690059026}
   - component: {fileID: 1690059025}
   m_Layer: 0
-  m_Name: GroundOfCastle (3)
+  m_Name: SM_Castle_Ground_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -361955,7 +361955,7 @@ GameObject:
   - component: {fileID: 1693430630}
   - component: {fileID: 1693430629}
   m_Layer: 0
-  m_Name: Wall_Outer (44)
+  m_Name: SM_Castle_WallOuter_45a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -362347,7 +362347,7 @@ GameObject:
   - component: {fileID: 1697627200}
   - component: {fileID: 1697627199}
   m_Layer: 0
-  m_Name: Stairs (12)
+  m_Name: SM_Castle_StairStep_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -363059,7 +363059,7 @@ GameObject:
   - component: {fileID: 1704240665}
   - component: {fileID: 1704240664}
   m_Layer: 0
-  m_Name: Wall_Outer (31)
+  m_Name: SM_Castle_WallOuter_32a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -363899,7 +363899,7 @@ GameObject:
   - component: {fileID: 1710229885}
   - component: {fileID: 1710229884}
   m_Layer: 0
-  m_Name: Enemy (5)
+  m_Name: SM_Blockout_Enemy_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -364501,7 +364501,7 @@ GameObject:
   - component: {fileID: 1713044385}
   - component: {fileID: 1713044384}
   m_Layer: 0
-  m_Name: HidableSpot (1)
+  m_Name: SM_Blockout_HidingSpot_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -365452,7 +365452,7 @@ GameObject:
   - component: {fileID: 1721631211}
   - component: {fileID: 1721631210}
   m_Layer: 0
-  m_Name: Floor_Wood_03a
+  m_Name: SM_Castle_FloorWood_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -365784,7 +365784,7 @@ GameObject:
   - component: {fileID: 1721731353}
   - component: {fileID: 1721731352}
   m_Layer: 0
-  m_Name: Wall_Outer (4)
+  m_Name: SM_Castle_WallOuter_05a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -366206,7 +366206,7 @@ GameObject:
   - component: {fileID: 1724846235}
   - component: {fileID: 1724846234}
   m_Layer: 0
-  m_Name: Wall_Outer (61)
+  m_Name: SM_Castle_WallOuter_62a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -367128,7 +367128,7 @@ GameObject:
   - component: {fileID: 1730630335}
   - component: {fileID: 1730630334}
   m_Layer: 0
-  m_Name: Stairs (5)
+  m_Name: SM_Castle_StairStep_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -367484,7 +367484,7 @@ GameObject:
   - component: {fileID: 1731196630}
   - component: {fileID: 1731196629}
   m_Layer: 0
-  m_Name: Stairs (2)
+  m_Name: SM_Castle_StairStep_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -367930,7 +367930,7 @@ GameObject:
   - component: {fileID: 1737746577}
   - component: {fileID: 1737746576}
   m_Layer: 0
-  m_Name: Stairs (15)
+  m_Name: SM_Castle_StairStep_16a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -368286,7 +368286,7 @@ GameObject:
   - component: {fileID: 1738623531}
   - component: {fileID: 1738623530}
   m_Layer: 0
-  m_Name: Wall_Outer (34)
+  m_Name: SM_Castle_WallOuter_35a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -368999,7 +368999,7 @@ GameObject:
   - component: {fileID: 1743788101}
   - component: {fileID: 1743788100}
   m_Layer: 0
-  m_Name: Vision (36)
+  m_Name: SM_Blockout_Vision_37a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -369567,7 +369567,7 @@ GameObject:
   - component: {fileID: 1749186241}
   - component: {fileID: 1749186240}
   m_Layer: 0
-  m_Name: Vision (13)
+  m_Name: SM_Blockout_Vision_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -369923,7 +369923,7 @@ GameObject:
   - component: {fileID: 1752559880}
   - component: {fileID: 1752559879}
   m_Layer: 0
-  m_Name: Wall_Outer (3)
+  m_Name: SM_Castle_WallOuter_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -371942,7 +371942,7 @@ GameObject:
   - component: {fileID: 1772536368}
   - component: {fileID: 1772536367}
   m_Layer: 0
-  m_Name: Stairs (1)
+  m_Name: SM_Castle_StairStep_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -372298,7 +372298,7 @@ GameObject:
   - component: {fileID: 1775825062}
   - component: {fileID: 1775825061}
   m_Layer: 0
-  m_Name: HidableSpot (41)
+  m_Name: SM_Blockout_HidingSpot_42a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -372924,7 +372924,7 @@ GameObject:
   - component: {fileID: 1789331993}
   - component: {fileID: 1789331992}
   m_Layer: 0
-  m_Name: Stairs (6)
+  m_Name: SM_SecretTunnel_Stairs_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -374128,7 +374128,7 @@ GameObject:
   - component: {fileID: 1790296646}
   - component: {fileID: 1790296645}
   m_Layer: 0
-  m_Name: GroundOfCastle (1)
+  m_Name: SM_Castle_Ground_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -374550,7 +374550,7 @@ GameObject:
   - component: {fileID: 1791609007}
   - component: {fileID: 1791609006}
   m_Layer: 0
-  m_Name: Vision (24)
+  m_Name: SM_Blockout_Vision_25a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -375109,7 +375109,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1792833524}
   m_Layer: 0
-  m_Name: Stairs (2)
+  m_Name: Stairs_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -375342,7 +375342,7 @@ GameObject:
   - component: {fileID: 1794302372}
   - component: {fileID: 1794302371}
   m_Layer: 0
-  m_Name: Stairs (4)
+  m_Name: SM_Castle_StairStep_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -375698,7 +375698,7 @@ GameObject:
   - component: {fileID: 1795875569}
   - component: {fileID: 1795875568}
   m_Layer: 0
-  m_Name: Stairs (7)
+  m_Name: SM_Castle_StairStep_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -376054,7 +376054,7 @@ GameObject:
   - component: {fileID: 1797207512}
   - component: {fileID: 1797207511}
   m_Layer: 0
-  m_Name: HidableSpot (49)
+  m_Name: SM_Blockout_HidingSpot_50a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -376588,7 +376588,7 @@ GameObject:
   - component: {fileID: 1801511038}
   - component: {fileID: 1801511037}
   m_Layer: 0
-  m_Name: Vision (2)
+  m_Name: SM_Blockout_Vision_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -377009,7 +377009,7 @@ GameObject:
   - component: {fileID: 1803258694}
   - component: {fileID: 1803258693}
   m_Layer: 0
-  m_Name: HidableSpot (10)
+  m_Name: SM_Blockout_HidingSpot_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -377365,7 +377365,7 @@ GameObject:
   - component: {fileID: 1803427369}
   - component: {fileID: 1803427368}
   m_Layer: 0
-  m_Name: Stairs (13)
+  m_Name: SM_Castle_StairStep_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -378285,7 +378285,7 @@ GameObject:
   - component: {fileID: 1810146863}
   - component: {fileID: 1810146862}
   m_Layer: 0
-  m_Name: Valuable Info (3)
+  m_Name: SM_Blockout_ValuableInfo_06a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -378921,7 +378921,7 @@ GameObject:
   - component: {fileID: 1811766488}
   - component: {fileID: 1811766487}
   m_Layer: 0
-  m_Name: Stairs (7)
+  m_Name: SM_Castle_StairStep_08a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -380746,7 +380746,7 @@ GameObject:
   - component: {fileID: 1823237548}
   - component: {fileID: 1823237547}
   m_Layer: 0
-  m_Name: Wall_Outer (22)
+  m_Name: SM_Castle_WallOuter_23a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -381283,7 +381283,7 @@ GameObject:
   - component: {fileID: 1832556353}
   - component: {fileID: 1832556352}
   m_Layer: 0
-  m_Name: Wall_Outer (46)
+  m_Name: SM_Castle_WallOuter_47a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -381641,7 +381641,7 @@ GameObject:
   - component: {fileID: 1834025340}
   - component: {fileID: 1834025339}
   m_Layer: 0
-  m_Name: Holding Point (1)
+  m_Name: SM_Blockout_HoldingPoint_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -382240,7 +382240,7 @@ GameObject:
   - component: {fileID: 1841387929}
   - component: {fileID: 1841387928}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -383130,7 +383130,7 @@ GameObject:
   - component: {fileID: 1854195793}
   - component: {fileID: 1854195792}
   m_Layer: 0
-  m_Name: HidableSpot (53)
+  m_Name: SM_Blockout_HidingSpot_54a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -383664,7 +383664,7 @@ GameObject:
   - component: {fileID: 1867154682}
   - component: {fileID: 1867154681}
   m_Layer: 0
-  m_Name: Wall_Outer (33)
+  m_Name: SM_Castle_WallOuter_34a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -384439,7 +384439,7 @@ GameObject:
   - component: {fileID: 1876654655}
   - component: {fileID: 1876654654}
   m_Layer: 0
-  m_Name: Stairs (11)
+  m_Name: SM_Castle_StairStep_09a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -384795,7 +384795,7 @@ GameObject:
   - component: {fileID: 1878400054}
   - component: {fileID: 1878400053}
   m_Layer: 0
-  m_Name: Vision (26)
+  m_Name: SM_Blockout_Vision_27a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -385329,7 +385329,7 @@ GameObject:
   - component: {fileID: 1880133711}
   - component: {fileID: 1880133710}
   m_Layer: 0
-  m_Name: Holding Point (36)
+  m_Name: SM_Blockout_HoldingPoint_38a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -385685,7 +385685,7 @@ GameObject:
   - component: {fileID: 1880507756}
   - component: {fileID: 1880507755}
   m_Layer: 0
-  m_Name: Holding Point (8)
+  m_Name: SM_Blockout_HoldingPoint_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -386041,7 +386041,7 @@ GameObject:
   - component: {fileID: 1885165101}
   - component: {fileID: 1885165100}
   m_Layer: 0
-  m_Name: Holding Point (12)
+  m_Name: SM_Blockout_HoldingPoint_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -386462,7 +386462,7 @@ GameObject:
   - component: {fileID: 1889178008}
   - component: {fileID: 1889178007}
   m_Layer: 0
-  m_Name: HidableSpot (13)
+  m_Name: SM_Blockout_HidingSpot_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -386818,7 +386818,7 @@ GameObject:
   - component: {fileID: 1893366189}
   - component: {fileID: 1893366188}
   m_Layer: 0
-  m_Name: Stairs (12)
+  m_Name: SM_Castle_StairStep_10a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -387174,7 +387174,7 @@ GameObject:
   - component: {fileID: 1897223571}
   - component: {fileID: 1897223570}
   m_Layer: 0
-  m_Name: Valuable Info (21)
+  m_Name: SM_Blockout_ValuableInfo_24a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -387776,7 +387776,7 @@ GameObject:
   - component: {fileID: 1897781048}
   - component: {fileID: 1897781047}
   m_Layer: 0
-  m_Name: Ammo
+  m_Name: SM_Blockout_Ammo_03a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -388556,7 +388556,7 @@ GameObject:
   - component: {fileID: 1902605679}
   - component: {fileID: 1902605678}
   m_Layer: 0
-  m_Name: Hostage
+  m_Name: SM_Blockout_Hostage_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -389220,7 +389220,7 @@ GameObject:
   - component: {fileID: 1911847050}
   - component: {fileID: 1911847049}
   m_Layer: 0
-  m_Name: Holding Point (9)
+  m_Name: SM_Blockout_HoldingPoint_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -390093,7 +390093,7 @@ GameObject:
   - component: {fileID: 1917395698}
   - component: {fileID: 1917395697}
   m_Layer: 0
-  m_Name: Cube (3)
+  m_Name: SM_Jungle_WoodPlatform_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -390963,7 +390963,7 @@ GameObject:
   - component: {fileID: 1925174249}
   - component: {fileID: 1925174248}
   m_Layer: 0
-  m_Name: Vision (6)
+  m_Name: SM_Blockout_Vision_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -391319,7 +391319,7 @@ GameObject:
   - component: {fileID: 1925623252}
   - component: {fileID: 1925623251}
   m_Layer: 0
-  m_Name: Wall_Outer (64)
+  m_Name: SM_Castle_WallOuter_65a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -392502,7 +392502,7 @@ GameObject:
   - component: {fileID: 1952681355}
   - component: {fileID: 1952681354}
   m_Layer: 0
-  m_Name: Stairs (10)
+  m_Name: SM_Castle_StairStep_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -393134,7 +393134,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: cb4f0739bf352a84dbd3c5ae9598bdd5, type: 2}
     - target: {fileID: 919132149155446097, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_Name
-      value: Lock (4)
+      value: SM_Prop_Lock_01a
       objectReference: {fileID: 0}
     - target: {fileID: 4083501151425157549, guid: dd50b629057a5f24fb4d843e51a19a7f, type: 3}
       propertyPath: m_LocalScale.x
@@ -430284,7 +430284,7 @@ GameObject:
   - component: {fileID: 1973987965}
   - component: {fileID: 1973987964}
   m_Layer: 0
-  m_Name: Enemy (13)
+  m_Name: SM_Blockout_Enemy_14a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -432389,7 +432389,7 @@ GameObject:
   - component: {fileID: 1989343799}
   - component: {fileID: 1989343798}
   m_Layer: 0
-  m_Name: Holding Point
+  m_Name: SM_Blockout_HoldingPoint_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -434006,7 +434006,7 @@ GameObject:
   - component: {fileID: 2009374976}
   - component: {fileID: 2009374975}
   m_Layer: 0
-  m_Name: HidableSpot (44)
+  m_Name: SM_Blockout_HidingSpot_45a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -434617,7 +434617,7 @@ GameObject:
   - component: {fileID: 2025380602}
   - component: {fileID: 2025380601}
   m_Layer: 0
-  m_Name: Hostage (6)
+  m_Name: SM_Blockout_Hostage_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -435219,7 +435219,7 @@ GameObject:
   - component: {fileID: 2025717323}
   - component: {fileID: 2025717322}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -435996,7 +435996,7 @@ GameObject:
   - component: {fileID: 2035332883}
   - component: {fileID: 2035332882}
   m_Layer: 0
-  m_Name: Cube (3)
+  m_Name: SM_SecretTunnel_Segment_04a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -436531,7 +436531,7 @@ GameObject:
   - component: {fileID: 2038250395}
   - component: {fileID: 2038250394}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -437065,7 +437065,7 @@ GameObject:
   - component: {fileID: 2039532111}
   - component: {fileID: 2039532110}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairRail_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -438133,7 +438133,7 @@ GameObject:
   - component: {fileID: 2049869072}
   - component: {fileID: 2049869071}
   m_Layer: 0
-  m_Name: Valuable Info (10)
+  m_Name: SM_Blockout_ValuableInfo_13a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -438735,7 +438735,7 @@ GameObject:
   - component: {fileID: 2050764179}
   - component: {fileID: 2050764178}
   m_Layer: 0
-  m_Name: HidableSpot (33)
+  m_Name: SM_Blockout_HidingSpot_34a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -439091,7 +439091,7 @@ GameObject:
   - component: {fileID: 2051976298}
   - component: {fileID: 2051976297}
   m_Layer: 0
-  m_Name: Holding Point
+  m_Name: SM_Blockout_HoldingPoint_02a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -440193,7 +440193,7 @@ GameObject:
   - component: {fileID: 2066031998}
   - component: {fileID: 2066031997}
   m_Layer: 0
-  m_Name: Stairs (11)
+  m_Name: SM_Castle_StairStep_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -441114,7 +441114,7 @@ GameObject:
   - component: {fileID: 2090361266}
   - component: {fileID: 2090361265}
   m_Layer: 0
-  m_Name: Vision (11)
+  m_Name: SM_Blockout_Vision_12a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -441532,7 +441532,7 @@ GameObject:
   - component: {fileID: 2096499095}
   - component: {fileID: 2096499094}
   m_Layer: 0
-  m_Name: Enemy (29)
+  m_Name: SM_Blockout_Enemy_30a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -443104,7 +443104,7 @@ GameObject:
   - component: {fileID: 2106558220}
   - component: {fileID: 2106558219}
   m_Layer: 0
-  m_Name: HidableSpot (51)
+  m_Name: SM_Blockout_HidingSpot_52a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -443460,7 +443460,7 @@ GameObject:
   - component: {fileID: 2107001667}
   - component: {fileID: 2107001666}
   m_Layer: 0
-  m_Name: Stairs
+  m_Name: SM_Castle_StairStep_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -443994,7 +443994,7 @@ GameObject:
   - component: {fileID: 2112636886}
   - component: {fileID: 2112636885}
   m_Layer: 0
-  m_Name: HidableSpot (6)
+  m_Name: SM_Blockout_HidingSpot_07a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -444528,7 +444528,7 @@ GameObject:
   - component: {fileID: 2117126400}
   - component: {fileID: 2117126399}
   m_Layer: 0
-  m_Name: Wall_Outer (40)
+  m_Name: SM_Castle_WallOuter_41a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -444885,7 +444885,7 @@ GameObject:
   - component: {fileID: 2118381668}
   - component: {fileID: 2118381667}
   m_Layer: 0
-  m_Name: Valuable Info (24)
+  m_Name: SM_Blockout_ValuableInfo_27a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -445665,7 +445665,7 @@ GameObject:
   - component: {fileID: 2120092665}
   - component: {fileID: 2120092664}
   m_Layer: 0
-  m_Name: Valuable Info (18)
+  m_Name: SM_Blockout_ValuableInfo_21a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -446718,7 +446718,7 @@ GameObject:
   - component: {fileID: 2132288220}
   - component: {fileID: 2132288219}
   m_Layer: 0
-  m_Name: Enemy (21)
+  m_Name: SM_Blockout_Enemy_22a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -447320,7 +447320,7 @@ GameObject:
   - component: {fileID: 2132738097}
   - component: {fileID: 2132738096}
   m_Layer: 0
-  m_Name: HidableSpot (64)
+  m_Name: SM_Blockout_HidingSpot_65a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -447676,7 +447676,7 @@ GameObject:
   - component: {fileID: 2133763148}
   - component: {fileID: 2133763147}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: SM_SecretTunnel_Segment_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -448033,7 +448033,7 @@ GameObject:
   - component: {fileID: 2134684856}
   - component: {fileID: 2134684855}
   m_Layer: 0
-  m_Name: Stairs (10)
+  m_Name: SM_Castle_StairStep_11a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -4,7 +4,7 @@ using UnityEngine;
 /// <summary>
 /// The place where the player crouches when hiding behind a box, or behind a group of boxes.
 /// Put it behind the cover and drag the boxes it belongs to into "Boxes": looking at any of them gives the same hide point.
-/// It can also be a child of a single HidableSpot named "HidePoint"; then Boxes can stay empty.
+/// It can also be a child of a single hiding spot box, named "HidePoint..." (e.g. HidePoint_01a); then Boxes can stay empty.
 /// The player looks from this point toward the boxes, so put it on the side away from the enemies.
 /// </summary>
 public class HidePoint : MonoBehaviour
