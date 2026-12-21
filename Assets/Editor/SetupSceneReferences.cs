@@ -1,0 +1,152 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// Editor-only setup tool (never runs in the game). Fills every empty Inspector reference of the player scripts
+/// in SampleScene once, so the game code itself never has to find anything.
+/// Menu: POW > Setup Scene References. Safe to run again: it only fills what is empty and refills the spot lists.
+/// </summary>
+public static class SetupSceneReferences
+{
+    static string scenePath = "Assets/Scenes/SampleScene.unity";
+    static string inputActionsPath = "Assets/InputSystem_Actions.inputactions";
+    static string ropeMaterialPath = "Assets/Materials/M_Prop_GrappleRope_01a.mat";
+
+    [MenuItem("POW/Setup Scene References")]
+    public static void Run()
+    {
+        // Use the open scene if it is SampleScene (keeps unsaved work), otherwise open it.
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.path != scenePath) scene = EditorSceneManager.OpenScene(scenePath);
+        List<string> report = new List<string>();
+
+        GameObject playerObject = GameObject.FindWithTag("Player");
+        GameObject cameraObject = GameObject.FindWithTag("MainCamera");
+        if (playerObject == null || cameraObject == null)
+        {
+            Debug.LogError("POW setup: Player or MainCamera tag not found, nothing changed.");
+            return;
+        }
+
+        CharacterController characterController = playerObject.GetComponent<CharacterController>();
+        Camera camera = cameraObject.GetComponent<Camera>();
+        ThirdPersonCamera cameraRig = cameraObject.GetComponent<ThirdPersonCamera>();
+        PlayerController player = playerObject.GetComponent<PlayerController>();
+
+        PlayerInteraction interaction = playerObject.GetComponent<PlayerInteraction>();
+        if (interaction == null) { interaction = Undo.AddComponent<PlayerInteraction>(playerObject); report.Add("Added PlayerInteraction to Player"); }
+        ComicWords comicWords = playerObject.GetComponent<ComicWords>();
+        if (comicWords == null) { comicWords = Undo.AddComponent<ComicWords>(playerObject); report.Add("Added ComicWords to Player"); }
+
+        // Input action references (sub-assets of the .inputactions file).
+        InputActionReference move = null, jump = null, sprint = null, look = null;
+        foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(inputActionsPath))
+        {
+            InputActionReference reference = asset as InputActionReference;
+            if (reference == null || reference.action == null || reference.action.actionMap == null) continue;
+            if (reference.action.actionMap.name != "Player") continue;
+            if (reference.action.name == "Move") move = reference;
+            if (reference.action.name == "Jump") jump = reference;
+            if (reference.action.name == "Sprint") sprint = reference;
+            if (reference.action.name == "Look") look = reference;
+        }
+
+        // PlayerController
+        if (player != null)
+        {
+            Undo.RecordObject(player, "POW setup");
+            if (player.controller == null) { player.controller = characterController; report.Add("PlayerController.controller"); }
+            if (player.moveAction == null) { player.moveAction = move; report.Add("PlayerController.moveAction"); }
+            if (player.jumpAction == null) { player.jumpAction = jump; report.Add("PlayerController.jumpAction"); }
+            if (player.sprintAction == null) { player.sprintAction = sprint; report.Add("PlayerController.sprintAction"); }
+            if (player.cameraTransform == null) { player.cameraTransform = cameraObject.transform; report.Add("PlayerController.cameraTransform"); }
+            if (player.comicWords == null) { player.comicWords = comicWords; report.Add("PlayerController.comicWords"); }
+            EditorUtility.SetDirty(player);
+        }
+
+        // ThirdPersonCamera
+        if (cameraRig != null)
+        {
+            Undo.RecordObject(cameraRig, "POW setup");
+            if (cameraRig.target == null) { cameraRig.target = playerObject.transform; report.Add("ThirdPersonCamera.target"); }
+            if (cameraRig.lookAction == null) { cameraRig.lookAction = look; report.Add("ThirdPersonCamera.lookAction"); }
+            if (cameraRig.viewCamera == null) { cameraRig.viewCamera = camera; report.Add("ThirdPersonCamera.viewCamera"); }
+            if (cameraRig.characterRenderers == null || cameraRig.characterRenderers.Length == 0)
+            {
+                List<Renderer> renderers = new List<Renderer>();
+                foreach (Renderer r in playerObject.GetComponentsInChildren<Renderer>())
+                {
+                    if (!(r is LineRenderer)) renderers.Add(r);
+                }
+                cameraRig.characterRenderers = renderers.ToArray();
+                report.Add("ThirdPersonCamera.characterRenderers (" + renderers.Count + ")");
+            }
+            EditorUtility.SetDirty(cameraRig);
+        }
+
+        // ComicWords
+        Undo.RecordObject(comicWords, "POW setup");
+        if (comicWords.viewCamera == null) { comicWords.viewCamera = camera; report.Add("ComicWords.viewCamera"); }
+        EditorUtility.SetDirty(comicWords);
+
+        // Grappling rope: a child with a Line Renderer and a simple dark material.
+        Undo.RecordObject(interaction, "POW setup");
+        if (interaction.rope == null)
+        {
+            Material ropeMaterial = AssetDatabase.LoadAssetAtPath<Material>(ropeMaterialPath);
+            if (ropeMaterial == null)
+            {
+                Shader shader = Shader.Find("Universal Render Pipeline/Unlit");
+                ropeMaterial = new Material(shader);
+                ropeMaterial.SetColor("_BaseColor", new Color(0.1f, 0.1f, 0.1f, 1f));
+                AssetDatabase.CreateAsset(ropeMaterial, ropeMaterialPath);
+                report.Add("Created " + ropeMaterialPath);
+            }
+
+            GameObject ropeObject = new GameObject("GrappleRope");
+            Undo.RegisterCreatedObjectUndo(ropeObject, "POW setup");
+            ropeObject.transform.SetParent(playerObject.transform, false);
+            LineRenderer line = ropeObject.AddComponent<LineRenderer>();
+            line.positionCount = 2;
+            line.useWorldSpace = true;
+            line.startWidth = 0.03f;
+            line.endWidth = 0.03f;
+            line.shadowCastingMode = ShadowCastingMode.Off;
+            line.sharedMaterial = ropeMaterial;
+            line.enabled = false;
+            interaction.rope = line;
+            report.Add("PlayerInteraction.rope (new child GrappleRope)");
+        }
+
+        // PlayerInteraction references
+        if (interaction.player == null) { interaction.player = player; report.Add("PlayerInteraction.player"); }
+        if (interaction.controller == null) { interaction.controller = characterController; report.Add("PlayerInteraction.controller"); }
+        if (interaction.viewCamera == null) { interaction.viewCamera = camera; report.Add("PlayerInteraction.viewCamera"); }
+        if (interaction.cameraRig == null) { interaction.cameraRig = cameraRig; report.Add("PlayerInteraction.cameraRig"); }
+        if (interaction.comicWords == null) { interaction.comicWords = comicWords; report.Add("PlayerInteraction.comicWords"); }
+
+        // Spot lists, refilled from the scene: objects whose name has HidingSpot / HoldingPoint.
+        interaction.hidingSpots = new List<Collider>();
+        interaction.holdingPoints = new List<Collider>();
+        foreach (Collider col in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
+        {
+            string name = col.name.Replace(" ", "").ToLowerInvariant();
+            if (name.Contains("hidingspot")) interaction.hidingSpots.Add(col);
+            else if (name.Contains("holdingpoint")) interaction.holdingPoints.Add(col);
+        }
+        interaction.hidePoints = new List<HidePoint>(Object.FindObjectsByType<HidePoint>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID));
+        report.Add("Lists: " + interaction.hidingSpots.Count + " hiding spots, " + interaction.holdingPoints.Count + " holding points, " + interaction.hidePoints.Count + " hide points");
+        EditorUtility.SetDirty(interaction);
+
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+        AssetDatabase.SaveAssets();
+
+        Debug.Log("POW setup done:\n" + string.Join("\n", report));
+    }
+}
