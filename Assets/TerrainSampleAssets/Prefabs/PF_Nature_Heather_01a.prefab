@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3655028092168642955}
   - component: {fileID: 8364043966977720213}
   m_Layer: 0
-  m_Name: Heather_A
+  m_Name: PF_Nature_Heather_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

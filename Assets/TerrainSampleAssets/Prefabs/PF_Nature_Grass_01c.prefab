@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 990304657814521334}
   - component: {fileID: 4027139320053055477}
   m_Layer: 0
-  m_Name: Grass_C
+  m_Name: PF_Nature_Grass_01c
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

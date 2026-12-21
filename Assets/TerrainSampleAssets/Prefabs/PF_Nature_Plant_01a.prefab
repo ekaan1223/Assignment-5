@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3905696294003748870}
   - component: {fileID: 3826201323488876390}
   m_Layer: 0
-  m_Name: Plant_A
+  m_Name: PF_Nature_Plant_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

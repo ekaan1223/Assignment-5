@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 3131475620561276270}
   - component: {fileID: 6854484122081331462}
   m_Layer: 0
-  m_Name: BushDry_A
+  m_Name: PF_Nature_BushDry_01a
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

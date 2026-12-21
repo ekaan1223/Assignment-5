@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 5908269608929075802}
   - component: {fileID: 5027213193735674214}
   m_Layer: 0
-  m_Name: Fern_C
+  m_Name: PF_Nature_Fern_01c
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
