@@ -17,15 +17,31 @@ public enum InteractionState
 /// A small circle in the middle of the screen sends a ray; when it touches a spot, "E to hide" / "E to grab" shows.
 /// E on a ground box: quick dash, crouch, low peek camera that looks forward.
 /// E on a high ledge: grappling hook rope, pull up, hang with the normal free camera. Space climbs, C drops.
-/// Put this on the Player next to PlayerController.
+/// Put this on the Player next to PlayerController. Nothing is found or added by code:
+/// every reference and every spot is assigned in the Inspector.
 /// </summary>
-[RequireComponent(typeof(PlayerController))]
 public class PlayerInteraction : MonoBehaviour
 {
-    [Header("References (boşsa kendisi bulur)")]
+    [Header("References (Inspector'dan ata)")]
     public PlayerController player;
+    [Tooltip("Player'daki Character Controller.")]
+    public CharacterController controller;
+    [Tooltip("Main Camera.")]
     public Camera viewCamera;
+    [Tooltip("Main Camera'daki Third Person Camera.")]
     public ThirdPersonCamera cameraRig;
+    [Tooltip("Çizgi roman yazıları. Boşsa yazı çıkmaz.")]
+    public ComicWords comicWords;
+    [Tooltip("Kanca ipi: Player'ın altında Line Renderer'lı bir obje. Boşsa ip görünmez.")]
+    public LineRenderer rope;
+
+    [Header("Spots (Inspector'dan ata)")]
+    [Tooltip("Saklanma kutuları. Hierarchy'de hepsini seçip bu listenin başlığına sürükleyebilirsin.")]
+    public List<Collider> hidingSpots = new List<Collider>();
+    [Tooltip("Tutunma yerleri. Hierarchy'de hepsini seçip bu listenin başlığına sürükleyebilirsin.")]
+    public List<Collider> holdingPoints = new List<Collider>();
+    [Tooltip("Arka noktalar. Bir HidePoint'in Boxes listesindeki kutulardan birine bakıp E'ye basınca karakter o noktaya gider.")]
+    public List<HidePoint> hidePoints = new List<HidePoint>();
 
     [Header("Keys")]
     public Key interactKey = Key.E;
@@ -44,14 +60,6 @@ public class PlayerInteraction : MonoBehaviour
     [Tooltip("Aim assist'in ekran ortasından ne kadar uzaktaki noktayı kabul ettiği (derece).")]
     public float aimAssistAngle = 8f;
     public LayerMask aimLayers = ~0;
-
-    [Header("Auto setup")]
-    [Tooltip("Adında bu kelime geçen (Collider'lı) objeler oyun başında saklanma noktası olur. Büyük/küçük harf ve boşluk önemsiz. Ör. SM_Blockout_HidingSpot_01a.")]
-    [UnityEngine.Serialization.FormerlySerializedAs("hideNamePrefix")]
-    public string hideNameKey = "HidingSpot";
-    [Tooltip("Adında bu kelime geçen (Collider'lı) objeler oyun başında tutunma noktası olur. Büyük/küçük harf ve boşluk önemsiz. Ör. SM_Blockout_HoldingPoint_01a.")]
-    [UnityEngine.Serialization.FormerlySerializedAs("hangNamePrefix")]
-    public string hangNameKey = "HoldingPoint";
 
     [Header("Hide")]
     [Tooltip("Kutuya atılma süresi (saniye).")]
@@ -82,8 +90,6 @@ public class PlayerInteraction : MonoBehaviour
     public float pullTime = 0.4f;
     public float ropeWidth = 0.03f;
     public Color ropeColor = new Color(0.1f, 0.1f, 0.1f, 1f);
-    [Tooltip("Boşsa basit bir materyal oluşturulur.")]
-    public Material ropeMaterial;
     [Tooltip("Açıkken tutunurken ip görünür kalır.")]
     public bool keepRopeWhileHanging = true;
 
@@ -117,11 +123,9 @@ public class PlayerInteraction : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public InteractionState state = InteractionState.Free;
-    public InteractionSpot target;
-    public InteractionSpot currentSpot;
+    public Collider target;
+    public Collider currentSpot;
 
-    private CharacterController controller;
-    private List<InteractionSpot> spots = new List<InteractionSpot>();
     private Vector3 normalScale;
 
     // Movement between two points (dash, pull, climb).
@@ -144,7 +148,6 @@ public class PlayerInteraction : MonoBehaviour
     private bool vaulting;
     private Vector3 vaultAxis;
 
-    private LineRenderer rope;
     private Vector3 ropeAnchor;
     private float ropeTimer;
 
@@ -155,78 +158,15 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Start()
     {
-        if (player == null) player = GetComponent<PlayerController>();
-        controller = GetComponent<CharacterController>();
-        if (viewCamera == null) viewCamera = Camera.main;
-        if (cameraRig == null && viewCamera != null) cameraRig = viewCamera.GetComponent<ThirdPersonCamera>();
+        if (player == null || controller == null || viewCamera == null)
+        {
+            Debug.LogError("PlayerInteraction: Player, Controller ve View Camera Inspector'dan atanmalı.", this);
+            enabled = false;
+            return;
+        }
+
         normalScale = transform.localScale;
-
-        SetUpSpots();
-        CreateRope();
-    }
-
-    private void SetUpSpots()
-    {
-        foreach (Collider col in FindObjectsByType<Collider>(FindObjectsSortMode.None))
-        {
-            if (col.GetComponent<InteractionSpot>() != null) continue;
-
-            bool isHide = NameHas(col.name, hideNameKey);
-            bool isHang = !isHide && NameHas(col.name, hangNameKey);
-            if (!isHide && !isHang) continue;
-
-            InteractionSpot spot = col.gameObject.AddComponent<InteractionSpot>();
-            spot.type = isHide ? SpotType.Hide : SpotType.Hang;
-            spot.spotCollider = col;
-        }
-
-        // Hide points with a box list: every box in the list leads to the same hide point.
-        foreach (HidePoint point in FindObjectsByType<HidePoint>(FindObjectsSortMode.None))
-        {
-            foreach (GameObject box in point.boxes)
-            {
-                if (box == null) continue;
-
-                InteractionSpot spot = box.GetComponent<InteractionSpot>();
-                if (spot == null)
-                {
-                    spot = box.AddComponent<InteractionSpot>();
-                    spot.type = SpotType.Hide;
-                }
-                spot.hidePoint = point.transform;
-            }
-        }
-
-        spots.AddRange(FindObjectsByType<InteractionSpot>(FindObjectsSortMode.None));
-    }
-
-    // True when the object's name contains the key, ignoring case and spaces
-    // ("SM_Blockout_HoldingPoint_01a" and "Holding Point (3)" both contain "HoldingPoint").
-    public static bool NameHas(string objectName, string key)
-    {
-        if (string.IsNullOrEmpty(key)) return false;
-        string name = objectName.Replace(" ", "");
-        return name.IndexOf(key.Replace(" ", ""), System.StringComparison.OrdinalIgnoreCase) >= 0;
-    }
-
-    private void CreateRope()
-    {
-        GameObject ropeObject = new GameObject("GrappleRope");
-        ropeObject.transform.SetParent(transform, false);
-        rope = ropeObject.AddComponent<LineRenderer>();
-        rope.positionCount = 2;
-        rope.useWorldSpace = true;
-        rope.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-
-        if (ropeMaterial == null)
-        {
-            Shader shader = Shader.Find("Sprites/Default");
-            if (shader == null) shader = Shader.Find("Universal Render Pipeline/Unlit");
-            ropeMaterial = new Material(shader);
-            ropeMaterial.color = ropeColor;
-        }
-        rope.material = ropeMaterial;
-        rope.enabled = false;
+        if (rope != null) rope.enabled = false;
     }
 
     private void Update()
@@ -266,15 +206,13 @@ public class PlayerInteraction : MonoBehaviour
             UpdateMove();
         }
 
-        UpdateRope();
+        if (rope != null) UpdateRope();
     }
 
     // ---------- Aiming ----------
 
-    private InteractionSpot FindTarget()
+    private Collider FindTarget()
     {
-        if (viewCamera == null) return null;
-
         Ray ray = viewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         RaycastHit[] hits;
         if (aimRadius > 0f) hits = Physics.SphereCastAll(ray, aimRadius, 200f, aimLayers, QueryTriggerInteraction.Ignore);
@@ -282,14 +220,14 @@ public class PlayerInteraction : MonoBehaviour
 
         // The first thing the ray touches (not the player). A wall in front blocks the spot behind it.
         float nearest = Mathf.Infinity;
-        InteractionSpot found = null;
+        Collider found = null;
         foreach (RaycastHit hit in hits)
         {
             if (hit.transform.IsChildOf(transform)) continue;
             if (hit.distance < nearest)
             {
                 nearest = hit.distance;
-                found = hit.collider.GetComponentInParent<InteractionSpot>();
+                found = hit.collider;
             }
         }
 
@@ -297,45 +235,72 @@ public class PlayerInteraction : MonoBehaviour
         if (!useAimAssist) return null;
 
         // Option B: the spot closest to the middle of the screen, inside a small angle, that the camera can see.
-        InteractionSpot best = null;
+        Collider best = null;
         float bestAngle = aimAssistAngle;
-        foreach (InteractionSpot spot in spots)
-        {
-            if (!IsUsable(spot)) continue;
-
-            Vector3 center = spot.spotCollider.bounds.center;
-            float angle = Vector3.Angle(ray.direction, center - ray.origin);
-            if (angle > bestAngle) continue;
-
-            RaycastHit block;
-            if (Physics.Linecast(ray.origin, center, out block, aimLayers, QueryTriggerInteraction.Ignore))
-            {
-                if (block.collider != spot.spotCollider && !block.transform.IsChildOf(transform)) continue;
-            }
-
-            best = spot;
-            bestAngle = angle;
-        }
+        foreach (Collider spot in hidingSpots) CheckAimAssist(spot, ray, ref best, ref bestAngle);
+        foreach (Collider spot in holdingPoints) CheckAimAssist(spot, ray, ref best, ref bestAngle);
 
         return best;
     }
 
-    private bool IsUsable(InteractionSpot spot)
+    private void CheckAimAssist(Collider spot, Ray ray, ref Collider best, ref float bestAngle)
     {
-        if (spot == null || spot.spotCollider == null || spot == currentSpot) return false;
-        // The other boxes of the group we are already hiding behind are not a new target.
-        if (currentSpot != null && spot.hidePoint != null && spot.hidePoint == currentSpot.hidePoint) return false;
+        if (!IsUsable(spot)) return;
 
-        float range = spot.type == SpotType.Hide ? hideRange : hangRange;
-        Vector3 closest = spot.spotCollider.bounds.ClosestPoint(transform.position);
+        Vector3 center = spot.bounds.center;
+        float angle = Vector3.Angle(ray.direction, center - ray.origin);
+        if (angle > bestAngle) return;
+
+        RaycastHit block;
+        if (Physics.Linecast(ray.origin, center, out block, aimLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (block.collider != spot && !block.transform.IsChildOf(transform)) return;
+        }
+
+        best = spot;
+        bestAngle = angle;
+    }
+
+    private bool IsHidingSpot(Collider spot)
+    {
+        return hidingSpots.Contains(spot);
+    }
+
+    // The hide point whose Boxes list has this box, or null.
+    private HidePoint GetHidePoint(Collider spot)
+    {
+        foreach (HidePoint point in hidePoints)
+        {
+            if (point != null && point.boxes.Contains(spot.gameObject)) return point;
+        }
+
+        return null;
+    }
+
+    private bool IsUsable(Collider spot)
+    {
+        if (spot == null || spot == currentSpot) return false;
+
+        bool isHide = IsHidingSpot(spot);
+        if (!isHide && !holdingPoints.Contains(spot)) return false;
+
+        // The other boxes of the group we are already hiding behind are not a new target.
+        if (isHide && currentSpot != null)
+        {
+            HidePoint point = GetHidePoint(spot);
+            if (point != null && point == GetHidePoint(currentSpot)) return false;
+        }
+
+        float range = isHide ? hideRange : hangRange;
+        Vector3 closest = spot.bounds.ClosestPoint(transform.position);
         return Vector3.Distance(transform.position, closest) <= range;
     }
 
     // ---------- Actions ----------
 
-    private void GoTo(InteractionSpot spot)
+    private void GoTo(Collider spot)
     {
-        Bounds box = spot.spotCollider.bounds;
+        Bounds box = spot.bounds;
         Vector3 from = transform.position;
 
         // Side of the spot that faces the player.
@@ -347,26 +312,27 @@ public class PlayerInteraction : MonoBehaviour
 
         player.canMove = false;
         controller.enabled = false;
-        rope.enabled = false;
+        if (rope != null) rope.enabled = false;
         currentSpot = spot;
 
         vaulting = false;
 
-        if (spot.type == SpotType.Hide)
+        if (IsHidingSpot(spot))
         {
             Vector3 end = edge + outward * (controller.radius + hideGap);
             Vector3 lookDirection = -outward;
 
-            if (spot.hidePoint != null)
+            HidePoint point = GetHidePoint(spot);
+            if (point != null)
             {
                 // Use the whole group (all boxes of the hide point) as one cover.
-                box = GetCoverBounds(spot);
+                box = GetCoverBounds(spot, point);
 
                 // Go to the chosen back point and look from it toward the box.
-                end = spot.hidePoint.position;
+                end = point.transform.position;
                 lookDirection = box.center - end;
                 lookDirection.y = 0f;
-                if (lookDirection.sqrMagnitude < 0.0001f) lookDirection = new Vector3(spot.hidePoint.forward.x, 0f, spot.hidePoint.forward.z);
+                if (lookDirection.sqrMagnitude < 0.0001f) lookDirection = new Vector3(point.transform.forward.x, 0f, point.transform.forward.z);
                 lookDirection.Normalize();
 
                 // Player is on the other side of the box (the box is between him and the back point): jump over it.
@@ -375,7 +341,7 @@ public class PlayerInteraction : MonoBehaviour
                 vaulting = Vector3.Dot(boxToPlayer, -lookDirection) < 0f;
             }
 
-            end.y = FindGround(end, box, spot.spotCollider);
+            end.y = FindGround(end, box, spot);
             coverTop = box.max.y;
 
             float time = dashTime;
@@ -392,7 +358,7 @@ public class PlayerInteraction : MonoBehaviour
             Vector3 crouched = new Vector3(normalScale.x, normalScale.y * crouchScale, normalScale.z);
             StartMove(end, Quaternion.LookRotation(lookDirection), crouched, time, arc, InteractionState.Hidden);
             state = InteractionState.Dashing;
-            ComicWords.Show(vaulting ? vaultWord : hideWord, from + Vector3.up * 1.5f);
+            Say(vaulting ? vaultWord : hideWord, from + Vector3.up * 1.5f);
         }
         else
         {
@@ -408,26 +374,30 @@ public class PlayerInteraction : MonoBehaviour
             StartMove(end, Quaternion.LookRotation(ledgeInward), normalScale, pullTime, 0f, InteractionState.Hanging);
             ropeAnchor = ledgeEdge;
             ropeTimer = 0f;
-            rope.enabled = true;
+            if (rope != null) rope.enabled = true;
             state = InteractionState.Grappling;
-            ComicWords.Show(grappleWord, from + Vector3.up * 1.8f);
+            Say(grappleWord, from + Vector3.up * 1.8f);
         }
     }
 
-    private Bounds GetCoverBounds(InteractionSpot spot)
+    private Bounds GetCoverBounds(Collider spot, HidePoint point)
     {
-        Bounds bounds = spot.spotCollider.bounds;
-        HidePoint point = spot.hidePoint.GetComponent<HidePoint>();
-        if (point == null) return bounds;
-
+        Bounds bounds = spot.bounds;
         foreach (GameObject boxObject in point.boxes)
         {
-            if (boxObject == null) continue;
-            Collider boxCollider = boxObject.GetComponent<Collider>();
-            if (boxCollider != null) bounds.Encapsulate(boxCollider.bounds);
+            // Only boxes that are also in the Hiding Spots list count, so their colliders are known.
+            foreach (Collider other in hidingSpots)
+            {
+                if (other != null && other.gameObject == boxObject) bounds.Encapsulate(other.bounds);
+            }
         }
 
         return bounds;
+    }
+
+    private void Say(string word, Vector3 position)
+    {
+        if (comicWords != null) comicWords.Show(word, position);
     }
 
     private float FindGround(Vector3 point, Bounds box, Collider spotCollider)
@@ -459,18 +429,18 @@ public class PlayerInteraction : MonoBehaviour
         Vector3 end = ledgeEdge + ledgeInward * climbForward;
         end.y = ledgeTop + 0.05f;
 
-        rope.enabled = false;
+        if (rope != null) rope.enabled = false;
         vaulting = false;
         StartMove(end, transform.rotation, normalScale, climbTime, 0.3f, InteractionState.Free);
         state = InteractionState.Climbing;
-        ComicWords.Show(climbWord, transform.position + Vector3.up * 1.8f);
+        Say(climbWord, transform.position + Vector3.up * 1.8f);
     }
 
     private void FreePlayer()
     {
         state = InteractionState.Free;
         currentSpot = null;
-        rope.enabled = false;
+        if (rope != null) rope.enabled = false;
         controller.enabled = true;
         player.canMove = true;
     }
@@ -548,7 +518,7 @@ public class PlayerInteraction : MonoBehaviour
         else if (state == InteractionState.Hanging)
         {
             // Controller stays off while hanging so gravity does not pull the player down.
-            rope.enabled = keepRopeWhileHanging;
+            if (rope != null) rope.enabled = keepRopeWhileHanging;
         }
         else
         {
@@ -575,6 +545,8 @@ public class PlayerInteraction : MonoBehaviour
 
         Vector3 start = GetRopeStart();
         float shot = ropeShootTime > 0f ? Mathf.Clamp01(ropeTimer / ropeShootTime) : 1f;
+        rope.positionCount = 2;
+        rope.useWorldSpace = true;
         rope.SetPosition(0, start);
         rope.SetPosition(1, Vector3.Lerp(start, ropeAnchor, shot));
     }
@@ -595,7 +567,7 @@ public class PlayerInteraction : MonoBehaviour
         GUI.color = Color.white;
 
         string text = "";
-        if (target != null) text = target.type == SpotType.Hide ? hidePrompt : hangPrompt;
+        if (target != null) text = IsHidingSpot(target) ? hidePrompt : hangPrompt;
         else if (state == InteractionState.Hidden) text = hiddenHint;
         else if (state == InteractionState.Hanging) text = hangingHint;
         if (text == "") return;

@@ -9,7 +9,12 @@ using UnityEngine.Serialization;
 /// </summary>
 public class ThirdPersonCamera : MonoBehaviour
 {
-    public InputActionAsset inputActions;
+    [Tooltip("InputSystem_Actions içindeki Player/Look.")]
+    public InputActionReference lookAction;
+    [Tooltip("Bu objedeki Camera (zoom için).")]
+    public Camera viewCamera;
+    [Tooltip("Karakterin Renderer'ları (bean'in Mesh Renderer'ı). Kamera yaklaşınca gizlenir, zoom'da saydamlaşır.")]
+    public Renderer[] characterRenderers;
 
     [Header("Follow")]
     public Transform target;
@@ -71,8 +76,6 @@ public class ThirdPersonCamera : MonoBehaviour
     public bool isPeeking;
     public bool isZooming;
 
-    private InputAction lookAction;
-    private Renderer[] targetRenderers;
     private float yaw;
     private float pitch = 12f;
     private float currentDistance;
@@ -82,7 +85,6 @@ public class ThirdPersonCamera : MonoBehaviour
     private float peekYaw;
     private Vector3 currentOffset;
     private float currentShoulder;
-    private Camera cam;
     private float normalFieldOfView;
     private float zoomAmount;
     private Material[][] normalMaterials;
@@ -91,25 +93,29 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void Awake()
     {
-        lookAction = inputActions.FindAction("Player/Look", true);
-        targetRenderers = target.GetComponentsInChildren<Renderer>();
+        if (target == null || lookAction == null)
+        {
+            Debug.LogError("ThirdPersonCamera: Target ve Look Action Inspector'dan atanmalı.", this);
+            enabled = false;
+            return;
+        }
+
         CreateFadeMaterials();
         yaw = target.eulerAngles.y;
         currentDistance = maxDistance;
         currentOffset = targetOffset;
-        cam = GetComponent<Camera>();
-        if (cam != null) normalFieldOfView = cam.fieldOfView;
+        if (viewCamera != null) normalFieldOfView = viewCamera.fieldOfView;
     }
 
     private void OnEnable()
     {
-        lookAction.Enable();
+        if (lookAction != null) lookAction.action.Enable();
         Cursor.lockState = CursorLockMode.Locked;
     }
 
     private void OnDisable()
     {
-        lookAction.Disable();
+        if (lookAction != null) lookAction.action.Disable();
         Cursor.lockState = CursorLockMode.None;
     }
 
@@ -131,10 +137,10 @@ public class ThirdPersonCamera : MonoBehaviour
         // Right mouse button: zoom in.
         isZooming = Mouse.current != null && Mouse.current.rightButton.isPressed;
         zoomAmount = Mathf.MoveTowards(zoomAmount, isZooming ? 1f : 0f, zoomSpeed * Time.deltaTime);
-        if (cam != null) cam.fieldOfView = Mathf.Lerp(normalFieldOfView, zoomFieldOfView, zoomAmount);
+        if (viewCamera != null) viewCamera.fieldOfView = Mathf.Lerp(normalFieldOfView, zoomFieldOfView, zoomAmount);
 
         float sensitivity = lookSensitivity * Mathf.Lerp(1f, zoomSensitivityMultiplier, zoomAmount);
-        Vector2 look = lookAction.ReadValue<Vector2>() * sensitivity;
+        Vector2 look = lookAction.action.ReadValue<Vector2>() * sensitivity;
         yaw += look.x;
         pitch -= look.y;
 
@@ -195,11 +201,11 @@ public class ThirdPersonCamera : MonoBehaviour
     private void CreateFadeMaterials()
     {
         // A transparent copy of every character material, used only while zooming.
-        normalMaterials = new Material[targetRenderers.Length][];
-        fadeMaterials = new Material[targetRenderers.Length][];
-        for (int i = 0; i < targetRenderers.Length; i++)
+        normalMaterials = new Material[characterRenderers.Length][];
+        fadeMaterials = new Material[characterRenderers.Length][];
+        for (int i = 0; i < characterRenderers.Length; i++)
         {
-            normalMaterials[i] = targetRenderers[i].sharedMaterials;
+            normalMaterials[i] = characterRenderers[i].sharedMaterials;
             fadeMaterials[i] = new Material[normalMaterials[i].Length];
             for (int j = 0; j < normalMaterials[i].Length; j++)
             {
@@ -231,9 +237,9 @@ public class ThirdPersonCamera : MonoBehaviour
         if (fade != characterFaded)
         {
             characterFaded = fade;
-            for (int i = 0; i < targetRenderers.Length; i++)
+            for (int i = 0; i < characterRenderers.Length; i++)
             {
-                targetRenderers[i].sharedMaterials = fade ? fadeMaterials[i] : normalMaterials[i];
+                characterRenderers[i].sharedMaterials = fade ? fadeMaterials[i] : normalMaterials[i];
             }
         }
 
@@ -257,7 +263,7 @@ public class ThirdPersonCamera : MonoBehaviour
         if (hidden == characterHidden) return;
 
         characterHidden = hidden;
-        foreach (Renderer targetRenderer in targetRenderers)
+        foreach (Renderer targetRenderer in characterRenderers)
         {
             // The shadow stays visible while the body is hidden.
             targetRenderer.shadowCastingMode = hidden ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;

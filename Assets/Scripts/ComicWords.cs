@@ -7,7 +7,8 @@ using UnityEngine;
 /// </summary>
 public class ComicWords : MonoBehaviour
 {
-    public static ComicWords instance;
+    [Tooltip("Main Camera. Yazılar bu kameraya göre ekrana çizilir.")]
+    public Camera viewCamera;
 
     [Header("Look")]
     [Tooltip("Boşsa Unity'nin varsayılan fontu. Kalın bir çizgi roman fontu sürükleyebilirsin.")]
@@ -39,20 +40,15 @@ public class ComicWords : MonoBehaviour
     private List<Word> words = new List<Word>();
     private GUIStyle style;
 
-    private void Awake()
+    public void Show(string text, Vector3 position)
     {
-        instance = this;
-    }
-
-    public static void Show(string text, Vector3 position)
-    {
-        if (instance == null || string.IsNullOrEmpty(text)) return;
+        if (string.IsNullOrEmpty(text)) return;
 
         Word word = new Word();
         word.text = text;
         word.position = position;
-        word.tilt = Random.Range(-instance.maxTilt, instance.maxTilt);
-        instance.words.Add(word);
+        word.tilt = Random.Range(-maxTilt, maxTilt);
+        words.Add(word);
     }
 
     private void Update()
@@ -67,7 +63,7 @@ public class ComicWords : MonoBehaviour
 
     private void OnGUI()
     {
-        Camera cam = Camera.main;
+        Camera cam = viewCamera;
         if (cam == null || words.Count == 0) return;
 
         if (style == null)

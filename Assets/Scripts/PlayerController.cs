@@ -6,7 +6,16 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     [Header("References")]
-    public InputActionAsset inputActions;
+    [Tooltip("Player'daki Character Controller.")]
+    public CharacterController controller;
+    [Tooltip("InputSystem_Actions içindeki Player/Move.")]
+    public InputActionReference moveAction;
+    [Tooltip("InputSystem_Actions içindeki Player/Jump.")]
+    public InputActionReference jumpAction;
+    [Tooltip("InputSystem_Actions içindeki Player/Sprint.")]
+    public InputActionReference sprintAction;
+    [Tooltip("Çizgi roman yazıları. Boşsa yazı çıkmaz.")]
+    public ComicWords comicWords;
     public Transform cameraTransform;
 
     [Header("Movement")]
@@ -50,45 +59,39 @@ public class PlayerController : MonoBehaviour
     public bool isCrouching;
     public float currentSpeed;
 
-    private CharacterController controller;
-    private InputAction moveAction;
-    private InputAction jumpAction;
-    private InputAction sprintAction;
     private float verticalSpeed;
     private Vector3 standScale;
 
     private void Awake()
     {
-        controller = GetComponent<CharacterController>();
-
-        // Hide/grapple/crosshair and comic words are added here, so nothing has to be added by hand in Unity.
-        if (GetComponent<PlayerInteraction>() == null) gameObject.AddComponent<PlayerInteraction>();
-        if (FindFirstObjectByType<ComicWords>() == null) gameObject.AddComponent<ComicWords>();
+        if (controller == null || moveAction == null || jumpAction == null || sprintAction == null)
+        {
+            Debug.LogError("PlayerController: Controller, Move, Jump ve Sprint Inspector'dan atanmalı.", this);
+            enabled = false;
+            return;
+        }
 
         standScale = transform.localScale;
-        moveAction = inputActions.FindAction("Player/Move", true);
-        jumpAction = inputActions.FindAction("Player/Jump", true);
-        sprintAction = inputActions.FindAction("Player/Sprint", true);
     }
 
     private void OnEnable()
     {
-        moveAction.Enable();
-        jumpAction.Enable();
-        sprintAction.Enable();
+        moveAction.action.Enable();
+        jumpAction.action.Enable();
+        sprintAction.action.Enable();
     }
 
     private void OnDisable()
     {
-        moveAction.Disable();
-        jumpAction.Disable();
-        sprintAction.Disable();
+        moveAction.action.Disable();
+        jumpAction.action.Disable();
+        sprintAction.action.Disable();
     }
 
     /// <summary>WASD input, also read by PlayerInteraction while the character is hidden.</summary>
     public Vector2 GetMoveInput()
     {
-        return Vector2.ClampMagnitude(moveAction.ReadValue<Vector2>(), 1f);
+        return Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f);
     }
 
     private void Update()
@@ -116,10 +119,10 @@ public class PlayerController : MonoBehaviour
         UpdateCrouch();
 
         // Sprint: Shift + moving, not while crouching.
-        bool sprintNow = sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && !isCrouching;
+        bool sprintNow = sprintAction.action.IsPressed() && input.sqrMagnitude > 0.01f && !isCrouching;
         if (sprintNow && !isSprinting && controller.isGrounded)
         {
-            ComicWords.Show(sprintWord, transform.position + Vector3.up * 1.6f);
+            Say(sprintWord, transform.position + Vector3.up * 1.6f);
         }
         isSprinting = sprintNow;
 
@@ -138,10 +141,10 @@ public class PlayerController : MonoBehaviour
         {
             // A small downward speed keeps the character on slopes and steps.
             verticalSpeed = -2f;
-            if (jumpAction.WasPressedThisFrame())
+            if (jumpAction.action.WasPressedThisFrame())
             {
                 verticalSpeed = Mathf.Sqrt(-2f * gravity * jumpHeight);
-                ComicWords.Show(jumpWord, transform.position + Vector3.up * 1.8f);
+                Say(jumpWord, transform.position + Vector3.up * 1.8f);
             }
         }
         else
@@ -169,6 +172,11 @@ public class PlayerController : MonoBehaviour
 
         Vector3 wanted = isCrouching ? new Vector3(standScale.x, standScale.y * crouchScale, standScale.z) : standScale;
         transform.localScale = Vector3.Lerp(transform.localScale, wanted, 1f - Mathf.Exp(-crouchBlendSpeed * Time.deltaTime));
+    }
+
+    private void Say(string word, Vector3 position)
+    {
+        if (comicWords != null) comicWords.Show(word, position);
     }
 
     private void SetDust(bool on)
