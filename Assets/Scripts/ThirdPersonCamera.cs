@@ -3,37 +3,58 @@ using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Serialization;
 
-/// <summary>Orbits the target with the mouse and moves closer when a wall is in the way.</summary>
+/// <summary>
+/// Orbits the target with the mouse and moves closer when a wall is in the way.
+/// While the player hides, PlayerInteraction switches it to a low "peek" view that looks forward over the cover.
+/// </summary>
 public class ThirdPersonCamera : MonoBehaviour
 {
-    [SerializeField] private InputActionAsset inputActions;
+    public InputActionAsset inputActions;
 
     [Header("Follow")]
-    [SerializeField] private Transform target;
-    [SerializeField] private Vector3 targetOffset = new Vector3(0f, 1.45f, 0f);
+    public Transform target;
+    [Tooltip("Kameranın baktığı noktanın karakterin ayağından yüksekliği.")]
+    public Vector3 targetOffset = new Vector3(0f, 1.45f, 0f);
+    [Tooltip("Normal ve peek görünümü arasındaki geçiş hızı. Büyük = hızlı.")]
+    public float viewBlendSpeed = 8f;
 
     [Header("Distance limits")]
     [Tooltip("Closest the camera comes to the character. Larger than the character radius (0.25) can push it into a wall.")]
-    [SerializeField] private float minDistance = 0.25f;
+    public float minDistance = 0.25f;
     [Tooltip("Distance used when nothing is in the way.")]
     [FormerlySerializedAs("distance")]
-    [SerializeField] private float maxDistance = 2.8f;
+    public float maxDistance = 2.8f;
 
     [Header("Look")]
-    [SerializeField] private float lookSensitivity = 0.12f;
-    [SerializeField] private float minPitch = -35f;
-    [SerializeField] private float maxPitch = 70f;
+    public float lookSensitivity = 0.12f;
+    public float minPitch = -35f;
+    public float maxPitch = 70f;
+
+    [Header("Peek (saklanırken)")]
+    [Tooltip("Saklanırken kameranın karaktere uzaklığı.")]
+    public float peekDistance = 1.3f;
+    [Tooltip("Kameranın sağa kayması (omuz üstü). Eksi = sol.")]
+    public float peekShoulder = 0.45f;
+    [Tooltip("Saklanırken sağa/sola en fazla kaç derece bakılabilir.")]
+    public float peekYawLimit = 60f;
+    public float peekMinPitch = -10f;
+    public float peekMaxPitch = 30f;
+    [Tooltip("Kamera peek sınırının dışındaysa sınıra dönme hızı (derece/saniye).")]
+    public float peekTurnSpeed = 240f;
 
     [Header("Collision")]
-    [SerializeField] private LayerMask collisionLayers = ~0;
+    public LayerMask collisionLayers = ~0;
     [Tooltip("Size of the sphere that keeps the camera away from walls.")]
-    [SerializeField] private float collisionRadius = 0.15f;
+    public float collisionRadius = 0.15f;
     [Tooltip("Seconds to move closer. 0 is instant; higher values can show the inside of a wall.")]
-    [SerializeField] private float moveInTime = 0f;
+    public float moveInTime = 0f;
     [Tooltip("Seconds to move back out when the way is clear.")]
-    [SerializeField] private float moveOutTime = 0.25f;
+    public float moveOutTime = 0.25f;
     [Tooltip("The character is hidden when the camera is closer than this, so it does not fill the screen.")]
-    [SerializeField] private float hideCharacterDistance = 0.7f;
+    public float hideCharacterDistance = 0.7f;
+
+    [Header("State (oyun sırasında izlemek için)")]
+    public bool isPeeking;
 
     private InputAction lookAction;
     private Renderer[] targetRenderers;
@@ -42,6 +63,10 @@ public class ThirdPersonCamera : MonoBehaviour
     private float currentDistance;
     private float distanceVelocity;
     private bool characterHidden;
+    private float peekHeight;
+    private float peekYaw;
+    private Vector3 currentOffset;
+    private float currentShoulder;
 
     private void Awake()
     {
@@ -49,6 +74,7 @@ public class ThirdPersonCamera : MonoBehaviour
         targetRenderers = target.GetComponentsInChildren<Renderer>();
         yaw = target.eulerAngles.y;
         currentDistance = maxDistance;
+        currentOffset = targetOffset;
     }
 
     private void OnEnable()
@@ -63,17 +89,49 @@ public class ThirdPersonCamera : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
     }
 
+    /// <summary>Low view behind cover. height = eye height above the feet, forwardYaw = the direction to look.</summary>
+    public void StartPeek(float height, float forwardYaw)
+    {
+        isPeeking = true;
+        peekHeight = height;
+        peekYaw = forwardYaw;
+    }
+
+    public void StopPeek()
+    {
+        isPeeking = false;
+    }
+
     private void LateUpdate()
     {
         Vector2 look = lookAction.ReadValue<Vector2>() * lookSensitivity;
         yaw += look.x;
-        pitch = Mathf.Clamp(pitch - look.y, minPitch, maxPitch);
+        pitch -= look.y;
+
+        if (isPeeking)
+        {
+            // Keep the view pointing forward over the cover; turn back to the limit smoothly instead of snapping.
+            float yawDelta = Mathf.DeltaAngle(peekYaw, yaw);
+            float clampedYaw = Mathf.Clamp(yawDelta, -peekYawLimit, peekYawLimit);
+            yaw = peekYaw + Mathf.MoveTowards(yawDelta, clampedYaw, peekTurnSpeed * Time.deltaTime);
+            pitch = Mathf.MoveTowards(pitch, Mathf.Clamp(pitch, peekMinPitch, peekMaxPitch), peekTurnSpeed * Time.deltaTime);
+        }
+        else
+        {
+            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+        }
+
+        float blend = 1f - Mathf.Exp(-viewBlendSpeed * Time.deltaTime);
+        Vector3 wantedOffset = isPeeking ? new Vector3(0f, peekHeight, 0f) : targetOffset;
+        currentOffset = Vector3.Lerp(currentOffset, wantedOffset, blend);
+        currentShoulder = Mathf.Lerp(currentShoulder, isPeeking ? peekShoulder : 0f, blend);
+        float wantedDistance = isPeeking ? peekDistance : maxDistance;
 
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 pivot = target.position + targetOffset;
+        Vector3 pivot = target.position + currentOffset + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * currentShoulder;
         Vector3 back = rotation * Vector3.back;
 
-        float freeDistance = Mathf.Max(minDistance, GetFreeDistance(pivot, back));
+        float freeDistance = Mathf.Max(minDistance, GetFreeDistance(pivot, back, wantedDistance));
         float smoothTime = freeDistance < currentDistance ? moveInTime : moveOutTime;
         if (smoothTime > 0f)
         {
@@ -89,10 +147,10 @@ public class ThirdPersonCamera : MonoBehaviour
         SetCharacterHidden(currentDistance < hideCharacterDistance);
     }
 
-    private float GetFreeDistance(Vector3 pivot, Vector3 direction)
+    private float GetFreeDistance(Vector3 pivot, Vector3 direction, float wantedDistance)
     {
-        float freeDistance = maxDistance;
-        foreach (RaycastHit hit in Physics.SphereCastAll(pivot, collisionRadius, direction, maxDistance, collisionLayers, QueryTriggerInteraction.Ignore))
+        float freeDistance = wantedDistance;
+        foreach (RaycastHit hit in Physics.SphereCastAll(pivot, collisionRadius, direction, wantedDistance, collisionLayers, QueryTriggerInteraction.Ignore))
         {
             if (!hit.transform.IsChildOf(target)) freeDistance = Mathf.Min(freeDistance, hit.distance);
         }
