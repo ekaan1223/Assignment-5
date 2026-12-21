@@ -39,6 +39,8 @@ public class ThirdPersonCamera : MonoBehaviour
     public float zoomSensitivityMultiplier = 0.5f;
     [Tooltip("Zoom'a girip çıkma hızı. Büyük = hızlı.")]
     public float zoomSpeed = 10f;
+    [Tooltip("Sağ tık basılıyken karakterin görünürlüğü. 1 = tam görünür, 0 = tamamen görünmez.")]
+    public float zoomCharacterAlpha = 0.3f;
 
     [Header("Peek (saklanırken)")]
     [Tooltip("Saklanırken kameranın karaktere uzaklığı.")]
@@ -83,11 +85,15 @@ public class ThirdPersonCamera : MonoBehaviour
     private Camera cam;
     private float normalFieldOfView;
     private float zoomAmount;
+    private Material[][] normalMaterials;
+    private Material[][] fadeMaterials;
+    private bool characterFaded;
 
     private void Awake()
     {
         lookAction = inputActions.FindAction("Player/Look", true);
         targetRenderers = target.GetComponentsInChildren<Renderer>();
+        CreateFadeMaterials();
         yaw = target.eulerAngles.y;
         currentDistance = maxDistance;
         currentOffset = targetOffset;
@@ -168,6 +174,7 @@ public class ThirdPersonCamera : MonoBehaviour
             distanceVelocity = 0f;
         }
 
+        UpdateCharacterFade();
         transform.SetPositionAndRotation(pivot + back * currentDistance, rotation);
         SetCharacterHidden(currentDistance < hideCharacterDistance);
     }
@@ -181,6 +188,68 @@ public class ThirdPersonCamera : MonoBehaviour
         }
 
         return freeDistance;
+    }
+
+    // ---------- See-through character while zooming ----------
+
+    private void CreateFadeMaterials()
+    {
+        // A transparent copy of every character material, used only while zooming.
+        normalMaterials = new Material[targetRenderers.Length][];
+        fadeMaterials = new Material[targetRenderers.Length][];
+        for (int i = 0; i < targetRenderers.Length; i++)
+        {
+            normalMaterials[i] = targetRenderers[i].sharedMaterials;
+            fadeMaterials[i] = new Material[normalMaterials[i].Length];
+            for (int j = 0; j < normalMaterials[i].Length; j++)
+            {
+                if (normalMaterials[i][j] == null) continue;
+                fadeMaterials[i][j] = new Material(normalMaterials[i][j]);
+                MakeTransparent(fadeMaterials[i][j]);
+            }
+        }
+    }
+
+    private void MakeTransparent(Material material)
+    {
+        // Same settings as choosing Surface Type = Transparent on a URP Lit material.
+        material.SetFloat("_Surface", 1f);
+        material.SetFloat("_Blend", 0f);
+        material.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        material.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        material.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+        material.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+        material.SetFloat("_ZWrite", 0f);
+        material.SetOverrideTag("RenderType", "Transparent");
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.renderQueue = (int)RenderQueue.Transparent;
+    }
+
+    private void UpdateCharacterFade()
+    {
+        bool fade = zoomAmount > 0.01f && zoomCharacterAlpha < 1f;
+        if (fade != characterFaded)
+        {
+            characterFaded = fade;
+            for (int i = 0; i < targetRenderers.Length; i++)
+            {
+                targetRenderers[i].sharedMaterials = fade ? fadeMaterials[i] : normalMaterials[i];
+            }
+        }
+
+        if (!fade) return;
+
+        float alpha = Mathf.Lerp(1f, zoomCharacterAlpha, zoomAmount);
+        foreach (Material[] materials in fadeMaterials)
+        {
+            foreach (Material material in materials)
+            {
+                if (material == null || !material.HasProperty("_BaseColor")) continue;
+                Color color = material.GetColor("_BaseColor");
+                color.a = alpha;
+                material.SetColor("_BaseColor", color);
+            }
+        }
     }
 
     private void SetCharacterHidden(bool hidden)
