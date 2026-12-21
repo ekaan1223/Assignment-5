@@ -30,12 +30,24 @@ public class ThirdPersonCamera : MonoBehaviour
     public float minPitch = -35f;
     public float maxPitch = 70f;
 
+    [Header("Zoom (sağ tık)")]
+    [Tooltip("Sağ tık basılıyken görüş açısı. Küçük = daha yakın.")]
+    public float zoomFieldOfView = 35f;
+    [Tooltip("Sağ tık basılıyken kamera uzaklığı bununla çarpılır. 1 = aynı kalır.")]
+    public float zoomDistanceMultiplier = 0.6f;
+    [Tooltip("Sağ tık basılıyken fare hassasiyeti bununla çarpılır.")]
+    public float zoomSensitivityMultiplier = 0.5f;
+    [Tooltip("Zoom'a girip çıkma hızı. Büyük = hızlı.")]
+    public float zoomSpeed = 10f;
+
     [Header("Peek (saklanırken)")]
     [Tooltip("Saklanırken kameranın karaktere uzaklığı.")]
     public float peekDistance = 1.3f;
     [Tooltip("Kameranın sağa kayması (omuz üstü). Eksi = sol.")]
     public float peekShoulder = 0.45f;
-    [Tooltip("Saklanırken sağa/sola en fazla kaç derece bakılabilir.")]
+    [Tooltip("Kapalıyken saklanırken de etrafa serbestçe bakılır. Açıkken bakış aşağıdaki sınırlarla öne kilitlenir.")]
+    public bool limitPeekLook = false;
+    [Tooltip("limitPeekLook açıkken sağa/sola en fazla kaç derece bakılabilir.")]
     public float peekYawLimit = 60f;
     public float peekMinPitch = -10f;
     public float peekMaxPitch = 30f;
@@ -55,6 +67,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool isPeeking;
+    public bool isZooming;
 
     private InputAction lookAction;
     private Renderer[] targetRenderers;
@@ -67,6 +80,9 @@ public class ThirdPersonCamera : MonoBehaviour
     private float peekYaw;
     private Vector3 currentOffset;
     private float currentShoulder;
+    private Camera cam;
+    private float normalFieldOfView;
+    private float zoomAmount;
 
     private void Awake()
     {
@@ -75,6 +91,8 @@ public class ThirdPersonCamera : MonoBehaviour
         yaw = target.eulerAngles.y;
         currentDistance = maxDistance;
         currentOffset = targetOffset;
+        cam = GetComponent<Camera>();
+        if (cam != null) normalFieldOfView = cam.fieldOfView;
     }
 
     private void OnEnable()
@@ -104,11 +122,17 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void LateUpdate()
     {
-        Vector2 look = lookAction.ReadValue<Vector2>() * lookSensitivity;
+        // Right mouse button: zoom in.
+        isZooming = Mouse.current != null && Mouse.current.rightButton.isPressed;
+        zoomAmount = Mathf.MoveTowards(zoomAmount, isZooming ? 1f : 0f, zoomSpeed * Time.deltaTime);
+        if (cam != null) cam.fieldOfView = Mathf.Lerp(normalFieldOfView, zoomFieldOfView, zoomAmount);
+
+        float sensitivity = lookSensitivity * Mathf.Lerp(1f, zoomSensitivityMultiplier, zoomAmount);
+        Vector2 look = lookAction.ReadValue<Vector2>() * sensitivity;
         yaw += look.x;
         pitch -= look.y;
 
-        if (isPeeking)
+        if (isPeeking && limitPeekLook)
         {
             // Keep the view pointing forward over the cover; turn back to the limit smoothly instead of snapping.
             float yawDelta = Mathf.DeltaAngle(peekYaw, yaw);
@@ -126,6 +150,7 @@ public class ThirdPersonCamera : MonoBehaviour
         currentOffset = Vector3.Lerp(currentOffset, wantedOffset, blend);
         currentShoulder = Mathf.Lerp(currentShoulder, isPeeking ? peekShoulder : 0f, blend);
         float wantedDistance = isPeeking ? peekDistance : maxDistance;
+        wantedDistance *= Mathf.Lerp(1f, zoomDistanceMultiplier, zoomAmount);
 
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
         Vector3 pivot = target.position + currentOffset + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * currentShoulder;

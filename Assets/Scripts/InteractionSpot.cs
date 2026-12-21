@@ -18,9 +18,24 @@ public class InteractionSpot : MonoBehaviour
     public SpotType type = SpotType.Hide;
     [Tooltip("Boşsa bu objedeki Collider kullanılır.")]
     public Collider spotCollider;
+    [Tooltip("Sadece Hide için: karakterin çömeleceği arka nokta. Boşsa çocuklarda HidePoint bileşeni ya da \"HidePoint\" adlı obje aranır. O da yoksa kutunun oyuncuya bakan yüzü kullanılır.")]
+    public Transform hidePoint;
 
     private void Awake()
     {
         if (spotCollider == null) spotCollider = GetComponent<Collider>();
+
+        if (hidePoint == null)
+        {
+            HidePoint marker = GetComponentInChildren<HidePoint>();
+            if (marker != null) hidePoint = marker.transform;
+        }
+        if (hidePoint == null)
+        {
+            foreach (Transform child in GetComponentsInChildren<Transform>())
+            {
+                if (child.name == "HidePoint") hidePoint = child;
+            }
+        }
     }
 }

@@ -63,6 +63,14 @@ public class PlayerInteraction : MonoBehaviour
     [Tooltip("Peek kamerası kutunun üstünden ne kadar yukarıda (metre).")]
     public float peekAboveBox = 0.35f;
 
+    [Header("Vault (kutunun önündeyken üstünden atlama)")]
+    [Tooltip("Kutunun üstünden atlama süresi (saniye).")]
+    public float vaultTime = 0.45f;
+    [Tooltip("Atlarken kutunun üstünden ne kadar yukarıdan geçiyor (metre).")]
+    public float vaultClearance = 0.1f;
+    [Tooltip("Atlarken yana yatma açısı. 90 = kutunun üstünden yan yatıp kayıyor gibi.")]
+    public float vaultRoll = 90f;
+
     [Header("Grappling hook")]
     [Tooltip("İpin çıktığı nokta (silahın ucu). Boşsa karakterin sağ elinin yanı kullanılır.")]
     public Transform ropeOrigin;
@@ -94,6 +102,7 @@ public class PlayerInteraction : MonoBehaviour
 
     [Header("Comic words (boş = kapalı)")]
     public string hideWord = "WHOOSH!";
+    public string vaultWord = "SWOOSH!";
     public string grappleWord = "SKINT!";
     public string climbWord = "HUP!";
 
@@ -130,6 +139,8 @@ public class PlayerInteraction : MonoBehaviour
     private float ledgeTop;
     private float coverTop;
     private bool moveReleased;
+    private bool vaulting;
+    private Vector3 vaultAxis;
 
     private LineRenderer rope;
     private Vector3 ropeAnchor;
@@ -165,6 +176,23 @@ public class PlayerInteraction : MonoBehaviour
             InteractionSpot spot = col.gameObject.AddComponent<InteractionSpot>();
             spot.type = isHide ? SpotType.Hide : SpotType.Hang;
             spot.spotCollider = col;
+        }
+
+        // Hide points with a box list: every box in the list leads to the same hide point.
+        foreach (HidePoint point in FindObjectsByType<HidePoint>(FindObjectsSortMode.None))
+        {
+            foreach (GameObject box in point.boxes)
+            {
+                if (box == null) continue;
+
+                InteractionSpot spot = box.GetComponent<InteractionSpot>();
+                if (spot == null)
+                {
+                    spot = box.AddComponent<InteractionSpot>();
+                    spot.type = SpotType.Hide;
+                }
+                spot.hidePoint = point.transform;
+            }
         }
 
         spots.AddRange(FindObjectsByType<InteractionSpot>(FindObjectsSortMode.None));
@@ -284,6 +312,8 @@ public class PlayerInteraction : MonoBehaviour
     private bool IsUsable(InteractionSpot spot)
     {
         if (spot == null || spot.spotCollider == null || spot == currentSpot) return false;
+        // The other boxes of the group we are already hiding behind are not a new target.
+        if (currentSpot != null && spot.hidePoint != null && spot.hidePoint == currentSpot.hidePoint) return false;
 
         float range = spot.type == SpotType.Hide ? hideRange : hangRange;
         Vector3 closest = spot.spotCollider.bounds.ClosestPoint(transform.position);
@@ -309,16 +339,49 @@ public class PlayerInteraction : MonoBehaviour
         rope.enabled = false;
         currentSpot = spot;
 
+        vaulting = false;
+
         if (spot.type == SpotType.Hide)
         {
             Vector3 end = edge + outward * (controller.radius + hideGap);
+            Vector3 lookDirection = -outward;
+
+            if (spot.hidePoint != null)
+            {
+                // Use the whole group (all boxes of the hide point) as one cover.
+                box = GetCoverBounds(spot);
+
+                // Go to the chosen back point and look from it toward the box.
+                end = spot.hidePoint.position;
+                lookDirection = box.center - end;
+                lookDirection.y = 0f;
+                if (lookDirection.sqrMagnitude < 0.0001f) lookDirection = new Vector3(spot.hidePoint.forward.x, 0f, spot.hidePoint.forward.z);
+                lookDirection.Normalize();
+
+                // Player is on the other side of the box (the box is between him and the back point): jump over it.
+                Vector3 boxToPlayer = from - box.center;
+                boxToPlayer.y = 0f;
+                vaulting = Vector3.Dot(boxToPlayer, -lookDirection) < 0f;
+            }
+
             end.y = FindGround(end, box, spot.spotCollider);
             coverTop = box.max.y;
 
+            float time = dashTime;
+            float arc = dashArcHeight;
+            if (vaulting)
+            {
+                time = vaultTime;
+                arc = Mathf.Max(dashArcHeight, box.max.y + vaultClearance - (from.y + end.y) * 0.5f);
+                vaultAxis = end - from;
+                vaultAxis.y = 0f;
+                vaultAxis.Normalize();
+            }
+
             Vector3 crouched = new Vector3(normalScale.x, normalScale.y * crouchScale, normalScale.z);
-            StartMove(end, Quaternion.LookRotation(-outward), crouched, dashTime, dashArcHeight, InteractionState.Hidden);
+            StartMove(end, Quaternion.LookRotation(lookDirection), crouched, time, arc, InteractionState.Hidden);
             state = InteractionState.Dashing;
-            ComicWords.Show(hideWord, from + Vector3.up * 1.5f);
+            ComicWords.Show(vaulting ? vaultWord : hideWord, from + Vector3.up * 1.5f);
         }
         else
         {
@@ -338,6 +401,22 @@ public class PlayerInteraction : MonoBehaviour
             state = InteractionState.Grappling;
             ComicWords.Show(grappleWord, from + Vector3.up * 1.8f);
         }
+    }
+
+    private Bounds GetCoverBounds(InteractionSpot spot)
+    {
+        Bounds bounds = spot.spotCollider.bounds;
+        HidePoint point = spot.hidePoint.GetComponent<HidePoint>();
+        if (point == null) return bounds;
+
+        foreach (GameObject boxObject in point.boxes)
+        {
+            if (boxObject == null) continue;
+            Collider boxCollider = boxObject.GetComponent<Collider>();
+            if (boxCollider != null) bounds.Encapsulate(boxCollider.bounds);
+        }
+
+        return bounds;
     }
 
     private float FindGround(Vector3 point, Bounds box, Collider spotCollider)
@@ -370,6 +449,7 @@ public class PlayerInteraction : MonoBehaviour
         end.y = ledgeTop + 0.05f;
 
         rope.enabled = false;
+        vaulting = false;
         StartMove(end, transform.rotation, normalScale, climbTime, 0.3f, InteractionState.Free);
         state = InteractionState.Climbing;
         ComicWords.Show(climbWord, transform.position + Vector3.up * 1.8f);
@@ -419,10 +499,25 @@ public class PlayerInteraction : MonoBehaviour
         float t = Mathf.Clamp01(moveTimer / moveDuration);
 
         // Dash and climb start fast and slow down; the rope pull speeds up.
+        // A vault moves at an even speed so the top of the jump is right over the box.
         float eased = state == InteractionState.Grappling ? t * t : 1f - (1f - t) * (1f - t);
-        transform.position = Vector3.Lerp(moveStart, moveEnd, eased) + Vector3.up * Mathf.Sin(t * Mathf.PI) * moveArc;
-        transform.rotation = Quaternion.Slerp(turnStart, turnEnd, Mathf.Clamp01(t * 3f));
+        if (vaulting) eased = t;
+
+        Vector3 position = Vector3.Lerp(moveStart, moveEnd, eased) + Vector3.up * Mathf.Sin(t * Mathf.PI) * moveArc;
+        Quaternion rotation = Quaternion.Slerp(turnStart, turnEnd, Mathf.Clamp01(vaulting ? t : t * 3f));
         transform.localScale = Vector3.Lerp(scaleStart, scaleEnd, t);
+
+        if (vaulting)
+        {
+            // Lie on the side over the box, like sliding across it. The body's middle stays on the jump path.
+            Quaternion roll = Quaternion.AngleAxis(Mathf.Sin(t * Mathf.PI) * vaultRoll, vaultAxis);
+            float middle = controller.center.y * transform.localScale.y;
+            position += Vector3.up * middle - roll * Vector3.up * middle;
+            rotation = roll * rotation;
+        }
+
+        transform.position = position;
+        transform.rotation = rotation;
 
         if (t >= 1f) Arrive();
     }
@@ -430,6 +525,7 @@ public class PlayerInteraction : MonoBehaviour
     private void Arrive()
     {
         state = stateAfterMove;
+        vaulting = false;
 
         if (state == InteractionState.Hidden)
         {

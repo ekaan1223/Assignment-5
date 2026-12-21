@@ -19,6 +19,16 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Karakterin dönüş hızı (derece/saniye).")]
     public float turnSpeed = 720f;
 
+    [Header("Crouch")]
+    [Tooltip("Basılı tutunca eğilme tuşu.")]
+    public Key crouchKey = Key.LeftCtrl;
+    [Tooltip("Eğilince boyun ne kadarı kalıyor. 0.6 = %60.")]
+    public float crouchScale = 0.6f;
+    [Tooltip("Eğilmiş yürüme hızı (metre/saniye).")]
+    public float crouchSpeed = 1.8f;
+    [Tooltip("Eğilip kalkma hızı. Büyük = hızlı.")]
+    public float crouchBlendSpeed = 12f;
+
     [Header("Jump")]
     [Tooltip("Zıplama yüksekliği (metre).")]
     public float jumpHeight = 1.2f;
@@ -37,6 +47,7 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Kapalıyken klavye karakteri hareket ettirmez. Saklanırken ve tutunurken PlayerInteraction kapatır.")]
     public bool canMove = true;
     public bool isSprinting;
+    public bool isCrouching;
     public float currentSpeed;
 
     private CharacterController controller;
@@ -44,10 +55,17 @@ public class PlayerController : MonoBehaviour
     private InputAction jumpAction;
     private InputAction sprintAction;
     private float verticalSpeed;
+    private Vector3 standScale;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
+
+        // Hide/grapple/crosshair and comic words are added here, so nothing has to be added by hand in Unity.
+        if (GetComponent<PlayerInteraction>() == null) gameObject.AddComponent<PlayerInteraction>();
+        if (FindFirstObjectByType<ComicWords>() == null) gameObject.AddComponent<ComicWords>();
+
+        standScale = transform.localScale;
         moveAction = inputActions.FindAction("Player/Move", true);
         jumpAction = inputActions.FindAction("Player/Jump", true);
         sprintAction = inputActions.FindAction("Player/Sprint", true);
@@ -78,6 +96,7 @@ public class PlayerController : MonoBehaviour
         if (!canMove)
         {
             isSprinting = false;
+            isCrouching = false;
             currentSpeed = 0f;
             verticalSpeed = -2f;
             SetDust(false);
@@ -94,8 +113,10 @@ public class PlayerController : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation, target, turnSpeed * Time.deltaTime);
         }
 
-        // Sprint: Shift + moving.
-        bool sprintNow = sprintAction.IsPressed() && input.sqrMagnitude > 0.01f;
+        UpdateCrouch();
+
+        // Sprint: Shift + moving, not while crouching.
+        bool sprintNow = sprintAction.IsPressed() && input.sqrMagnitude > 0.01f && !isCrouching;
         if (sprintNow && !isSprinting && controller.isGrounded)
         {
             ComicWords.Show(sprintWord, transform.position + Vector3.up * 1.6f);
@@ -103,6 +124,7 @@ public class PlayerController : MonoBehaviour
         isSprinting = sprintNow;
 
         float targetSpeed = isSprinting ? sprintSpeed : moveSpeed;
+        if (isCrouching) targetSpeed = crouchSpeed;
         if (acceleration > 0f)
         {
             currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
@@ -131,6 +153,22 @@ public class PlayerController : MonoBehaviour
 
         CollisionFlags hit = controller.Move((direction * currentSpeed + Vector3.up * verticalSpeed) * Time.deltaTime);
         if ((hit & CollisionFlags.Above) != 0 && verticalSpeed > 0f) verticalSpeed = 0f;
+    }
+
+    private void UpdateCrouch()
+    {
+        bool wantCrouch = Keyboard.current != null && Keyboard.current[crouchKey].isPressed;
+
+        // Stay down if there is a ceiling right above the head.
+        if (!wantCrouch && isCrouching)
+        {
+            float standHeight = controller.height * standScale.y;
+            if (Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.up, standHeight, ~0, QueryTriggerInteraction.Ignore)) wantCrouch = true;
+        }
+        isCrouching = wantCrouch;
+
+        Vector3 wanted = isCrouching ? new Vector3(standScale.x, standScale.y * crouchScale, standScale.z) : standScale;
+        transform.localScale = Vector3.Lerp(transform.localScale, wanted, 1f - Mathf.Exp(-crouchBlendSpeed * Time.deltaTime));
     }
 
     private void SetDust(bool on)
