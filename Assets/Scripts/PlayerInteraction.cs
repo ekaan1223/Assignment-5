@@ -73,6 +73,18 @@ public class PlayerInteraction : MonoBehaviour
     [Tooltip("Peek kamerası kutunun üstünden ne kadar yukarıda (metre).")]
     public float peekAboveBox = 0.35f;
 
+    [Header("Lean (saklanırken sağ tık + A/D)")]
+    [Tooltip("Sağ tık basılıyken sola eğilme tuşu.")]
+    public Key leanLeftKey = Key.A;
+    [Tooltip("Sağ tık basılıyken sağa eğilme tuşu.")]
+    public Key leanRightKey = Key.D;
+    [Tooltip("Karakterin yana yatma açısı (derece).")]
+    public float leanAngle = 20f;
+    [Tooltip("Eğilince kameranın yana kayma mesafesi (metre).")]
+    public float leanCameraOffset = 0.6f;
+    [Tooltip("Eğilme hızı. Büyük = hızlı.")]
+    public float leanSpeed = 6f;
+
     [Header("Vault (kutunun önündeyken üstünden atlama)")]
     [Tooltip("Kutunun üstünden atlama süresi (saniye).")]
     public float vaultTime = 0.45f;
@@ -125,6 +137,8 @@ public class PlayerInteraction : MonoBehaviour
     public InteractionState state = InteractionState.Free;
     public Collider target;
     public Collider currentSpot;
+    [Tooltip("-1 = tam sola, 1 = tam sağa eğik.")]
+    public float lean;
 
     private Vector3 normalScale;
 
@@ -145,6 +159,7 @@ public class PlayerInteraction : MonoBehaviour
     private float ledgeTop;
     private float coverTop;
     private bool moveReleased;
+    private Quaternion hideRotation;
     private bool vaulting;
     private Vector3 vaultAxis;
 
@@ -188,8 +203,18 @@ public class PlayerInteraction : MonoBehaviour
         }
         else if (state == InteractionState.Hidden)
         {
+            // Right mouse held: A/D lean to peek around the cover (and do not leave it). E still jumps to the next spot.
+            bool aiming = cameraRig != null && cameraRig.isZooming;
+            float wantedLean = 0f;
+            if (aiming)
+            {
+                if (keyboard[leanLeftKey].isPressed) wantedLean -= 1f;
+                if (keyboard[leanRightKey].isPressed) wantedLean += 1f;
+            }
+            UpdateLean(wantedLean);
+
             if (interactPressed && target != null) GoTo(target);
-            else if (interactPressed || (moveReleased && moveInput > 0.25f)) LeaveHide();
+            else if (interactPressed || (!aiming && moveReleased && moveInput > 0.25f)) LeaveHide();
         }
         else if (state == InteractionState.Hanging)
         {
@@ -300,6 +325,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private void GoTo(Collider spot)
     {
+        ResetLean();
         Bounds box = spot.bounds;
         Vector3 from = transform.position;
 
@@ -412,8 +438,23 @@ public class PlayerInteraction : MonoBehaviour
         return box.min.y;
     }
 
+    private void UpdateLean(float wantedLean)
+    {
+        lean = Mathf.MoveTowards(lean, wantedLean, leanSpeed * Time.deltaTime);
+        transform.rotation = hideRotation * Quaternion.Euler(0f, 0f, -lean * leanAngle);
+        if (cameraRig != null) cameraRig.leanOffset = lean * leanCameraOffset;
+    }
+
+    private void ResetLean()
+    {
+        if (lean != 0f) transform.rotation = hideRotation;
+        lean = 0f;
+        if (cameraRig != null) cameraRig.leanOffset = 0f;
+    }
+
     private void LeaveHide()
     {
+        ResetLean();
         transform.localScale = normalScale;
         if (cameraRig != null) cameraRig.StopPeek();
         FreePlayer();
@@ -510,6 +551,8 @@ public class PlayerInteraction : MonoBehaviour
 
         if (state == InteractionState.Hidden)
         {
+            hideRotation = transform.rotation;
+            lean = 0f;
             controller.enabled = true;
             moveReleased = false;
             float eyeHeight = coverTop - transform.position.y + peekAboveBox;

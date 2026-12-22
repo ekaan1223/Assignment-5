@@ -74,6 +74,8 @@ public class ThirdPersonCamera : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool isPeeking;
+    [Tooltip("Saklanırken eğilince kameranın yana kayması. PlayerInteraction ayarlar.")]
+    public float leanOffset;
     public bool isZooming;
 
     private float yaw;
@@ -165,7 +167,7 @@ public class ThirdPersonCamera : MonoBehaviour
         wantedDistance *= Mathf.Lerp(1f, zoomDistanceMultiplier, zoomAmount);
 
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0f);
-        Vector3 pivot = target.position + currentOffset + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * currentShoulder;
+        Vector3 pivot = target.position + currentOffset + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * (currentShoulder + leanOffset);
         Vector3 back = rotation * Vector3.back;
 
         float freeDistance = Mathf.Max(minDistance, GetFreeDistance(pivot, back, wantedDistance));
