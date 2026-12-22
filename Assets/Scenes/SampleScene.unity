@@ -5132,7 +5132,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 2120075407}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -12283,7 +12283,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1036585215}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -22921,7 +22921,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 2007952423}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -60452,7 +60452,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1321140110}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -64038,7 +64038,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1677381962}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -67590,6 +67590,113 @@ MonoBehaviour:
   m_SelectedFaces: 
   m_SelectedEdges: []
   m_SelectedVertices: 
+--- !u!1001 &288969306
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1612260961}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+      propertyPath: m_Name
+      value: SK_Character_MrBond_01a
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+--- !u!137 &288969307 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -441596189440780170, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &288969308 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969309 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -3416006094661317038, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969310 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -398539431652421975, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969311 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -1912853713933714397, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969312 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4959732557216303469, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969313 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 467336855217539506, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969314 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 2480636403939241134, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969315 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: -5740825439003164722, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &288969316 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 1399262706480193352, guid: 098b0e1c3bf73c94daf3297b3f285877, type: 3}
+  m_PrefabInstance: {fileID: 288969306}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &290018883
 Mesh:
   m_ObjectHideFlags: 0
@@ -73068,7 +73175,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1320170232}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -73775,7 +73882,15 @@ MonoBehaviour:
   lookAction: {fileID: 6940538419726410420, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   viewCamera: {fileID: 330585545}
   characterRenderers:
-  - {fileID: 1612260959}
+  - {fileID: 288969316}
+  - {fileID: 288969315}
+  - {fileID: 288969314}
+  - {fileID: 288969313}
+  - {fileID: 288969312}
+  - {fileID: 288969311}
+  - {fileID: 288969310}
+  - {fileID: 288969309}
+  - {fileID: 288969307}
   target: {fileID: 1612260961}
   targetOffset: {x: 0, y: 1.45, z: 0}
   viewBlendSpeed: 8
@@ -85418,7 +85533,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1438949820}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -94089,7 +94204,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1698702894}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -94445,7 +94560,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 488549723}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -99425,7 +99540,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 247356029}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -112179,7 +112294,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 12332778}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -124997,7 +125112,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 930935974}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -128403,7 +128518,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1442542569}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -137531,7 +137646,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1727312117}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -138243,7 +138358,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 31466811}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -142705,6 +142820,53 @@ MonoBehaviour:
   m_SelectedFaces: 
   m_SelectedEdges: []
   m_SelectedVertices: 
+--- !u!1 &912742389
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 912742391}
+  - component: {fileID: 912742390}
+  m_Layer: 0
+  m_Name: HidePoint_02a
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &912742390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 912742389}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67c0b372ffe19a4459db28671863abbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HidePoint
+  gizmoColor: {r: 1, g: 0.2, b: 0.9, a: 1}
+  boxes:
+  - {fileID: 1635510052}
+--- !u!4 &912742391
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 912742389}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -27.580893, y: -0.4824, z: -963.6258}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &914573996
 GameObject:
   m_ObjectHideFlags: 0
@@ -148561,7 +148723,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 2096832281}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -151739,7 +151901,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1395829834}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -159641,7 +159803,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1003418365}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -164647,7 +164809,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1974072993}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -165359,7 +165521,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 102290942}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -171371,7 +171533,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 423626318}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -176923,7 +177085,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 2100503981}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -183133,7 +183295,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 209594874}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -226346,7 +226508,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1135789110}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -233654,7 +233816,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1397510542}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -317670,7 +317832,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 689709023}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -319272,7 +319434,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 410774860}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -319690,7 +319852,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 51599434}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -328334,7 +328496,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1371337959}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -328490,7 +328652,7 @@ MeshRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1612260956}
-  m_Enabled: 1
+  m_Enabled: 0
   m_CastShadows: 1
   m_ReceiveShadows: 1
   m_DynamicOccludee: 1
@@ -328554,6 +328716,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1745821313}
+  - {fileID: 288969308}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1612260962
@@ -328575,117 +328738,118 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   rope: {fileID: 1745821312}
   hidingSpots:
-  - {fileID: 8473516}
-  - {fileID: 55628962}
-  - {fileID: 85933449}
-  - {fileID: 128082104}
-  - {fileID: 159862062}
-  - {fileID: 182508762}
-  - {fileID: 232203533}
-  - {fileID: 252052764}
-  - {fileID: 280589226}
-  - {fileID: 309007439}
-  - {fileID: 323596543}
-  - {fileID: 324060807}
-  - {fileID: 353092262}
-  - {fileID: 381567136}
-  - {fileID: 404410859}
-  - {fileID: 416788829}
-  - {fileID: 489128759}
-  - {fileID: 507548093}
-  - {fileID: 533042759}
-  - {fileID: 533322542}
-  - {fileID: 547976777}
-  - {fileID: 620648477}
-  - {fileID: 642291464}
-  - {fileID: 645095157}
-  - {fileID: 653894087}
-  - {fileID: 692854082}
-  - {fileID: 817381569}
-  - {fileID: 830904114}
-  - {fileID: 842735528}
-  - {fileID: 877865203}
-  - {fileID: 914573998}
-  - {fileID: 944632542}
-  - {fileID: 947742038}
-  - {fileID: 993178423}
   - {fileID: 1004347908}
-  - {fileID: 1058029282}
-  - {fileID: 1070071663}
-  - {fileID: 1123922851}
-  - {fileID: 1128861521}
-  - {fileID: 1160038926}
   - {fileID: 1167346681}
-  - {fileID: 1180927348}
-  - {fileID: 1271219924}
-  - {fileID: 1320236221}
-  - {fileID: 1325880749}
-  - {fileID: 1334286753}
-  - {fileID: 1355463903}
-  - {fileID: 1440947321}
-  - {fileID: 1446121946}
-  - {fileID: 1567933806}
-  - {fileID: 1590928930}
-  - {fileID: 1623655968}
-  - {fileID: 1635510053}
-  - {fileID: 1646970722}
-  - {fileID: 1660522347}
-  - {fileID: 1684797489}
-  - {fileID: 1713044384}
-  - {fileID: 1775825061}
+  - {fileID: 877865203}
+  - {fileID: 547976777}
+  - {fileID: 533322542}
   - {fileID: 1797207511}
-  - {fileID: 1803258693}
-  - {fileID: 1854195792}
-  - {fileID: 1889178007}
-  - {fileID: 2009374975}
-  - {fileID: 2050764178}
-  - {fileID: 2106558219}
-  - {fileID: 2112636885}
+  - {fileID: 8473516}
+  - {fileID: 533042759}
+  - {fileID: 620648477}
+  - {fileID: 830904114}
   - {fileID: 2132738096}
+  - {fileID: 817381569}
+  - {fileID: 1128861521}
+  - {fileID: 128082104}
+  - {fileID: 914573998}
+  - {fileID: 85933449}
+  - {fileID: 381567136}
+  - {fileID: 1803258693}
+  - {fileID: 1889178007}
+  - {fileID: 1590928930}
+  - {fileID: 489128759}
+  - {fileID: 642291464}
+  - {fileID: 1713044384}
+  - {fileID: 159862062}
+  - {fileID: 944632542}
+  - {fileID: 1646970722}
+  - {fileID: 507548093}
+  - {fileID: 1325880749}
+  - {fileID: 1854195792}
+  - {fileID: 1446121946}
+  - {fileID: 653894087}
+  - {fileID: 309007439}
+  - {fileID: 324060807}
+  - {fileID: 1775825061}
+  - {fileID: 2009374975}
+  - {fileID: 993178423}
+  - {fileID: 404410859}
+  - {fileID: 323596543}
+  - {fileID: 1567933806}
+  - {fileID: 416788829}
+  - {fileID: 232203533}
+  - {fileID: 947742038}
+  - {fileID: 55628962}
+  - {fileID: 1123922851}
+  - {fileID: 2112636885}
+  - {fileID: 280589226}
+  - {fileID: 842735528}
+  - {fileID: 1320236221}
+  - {fileID: 2106558219}
+  - {fileID: 1058029282}
+  - {fileID: 692854082}
+  - {fileID: 1180927348}
+  - {fileID: 1070071663}
+  - {fileID: 1660522347}
+  - {fileID: 1440947321}
+  - {fileID: 1684797489}
+  - {fileID: 645095157}
+  - {fileID: 1355463903}
+  - {fileID: 2050764178}
+  - {fileID: 182508762}
+  - {fileID: 1623655968}
+  - {fileID: 1271219924}
+  - {fileID: 1334286753}
+  - {fileID: 1160038926}
+  - {fileID: 252052764}
+  - {fileID: 353092262}
+  - {fileID: 1635510053}
   holdingPoints:
-  - {fileID: 9134309}
-  - {fileID: 95943413}
-  - {fileID: 189254735}
-  - {fileID: 222300917}
-  - {fileID: 265849055}
-  - {fileID: 367760452}
-  - {fileID: 367847546}
+  - {fileID: 1989343798}
+  - {fileID: 791555257}
+  - {fileID: 1834025339}
   - {fileID: 388035151}
+  - {fileID: 964883257}
+  - {fileID: 1644142097}
+  - {fileID: 1120095445}
+  - {fileID: 95943413}
+  - {fileID: 1263531163}
+  - {fileID: 222300917}
+  - {fileID: 367760452}
+  - {fileID: 1344487843}
+  - {fileID: 1154118762}
+  - {fileID: 708161809}
+  - {fileID: 888035969}
+  - {fileID: 1508322601}
+  - {fileID: 1386739838}
   - {fileID: 463174559}
-  - {fileID: 540582549}
+  - {fileID: 1880507755}
   - {fileID: 578036194}
   - {fileID: 622207335}
   - {fileID: 644352080}
-  - {fileID: 708161809}
-  - {fileID: 791555257}
-  - {fileID: 859556610}
-  - {fileID: 888035969}
-  - {fileID: 902932281}
-  - {fileID: 964883257}
-  - {fileID: 1058296910}
   - {fileID: 1083677086}
-  - {fileID: 1106130043}
-  - {fileID: 1120095445}
-  - {fileID: 1137671739}
-  - {fileID: 1154118762}
-  - {fileID: 1162412826}
-  - {fileID: 1183916793}
-  - {fileID: 1263531163}
-  - {fileID: 1344487843}
-  - {fileID: 1386739838}
-  - {fileID: 1418685887}
-  - {fileID: 1508322601}
-  - {fileID: 1588739151}
-  - {fileID: 1644142097}
-  - {fileID: 1834025339}
   - {fileID: 1880133710}
-  - {fileID: 1880507755}
-  - {fileID: 1885165100}
+  - {fileID: 189254735}
+  - {fileID: 1162412826}
+  - {fileID: 1106130043}
+  - {fileID: 1137671739}
+  - {fileID: 540582549}
+  - {fileID: 859556610}
   - {fileID: 1911847049}
-  - {fileID: 1989343798}
+  - {fileID: 367847546}
+  - {fileID: 1418685887}
+  - {fileID: 265849055}
+  - {fileID: 9134309}
+  - {fileID: 1058296910}
+  - {fileID: 1885165100}
+  - {fileID: 1183916793}
+  - {fileID: 902932281}
   - {fileID: 2051976297}
+  - {fileID: 1588739151}
   hidePoints:
   - {fileID: 118947241}
+  - {fileID: 912742390}
   interactKey: 19
   climbKey: 1
   dropKey: 17
@@ -334283,7 +334447,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 110430691}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -345599,7 +345763,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1412750663}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -346318,7 +346482,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 405985932}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -351301,7 +351465,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 328269577}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -353339,7 +353503,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1913423225}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -361498,7 +361662,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 591127584}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -367731,7 +367895,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1604008598}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -416633,7 +416797,7 @@ MonoBehaviour:
   m_PreserveMeshAssetOnDestroy: 0
   assetGuid: 
   m_Mesh: {fileID: 1928340423}
-  m_VersionIndex: 4132
+  m_VersionIndex: 4135
   m_IsSelectable: 1
   m_SelectedFaces: 
   m_SelectedEdges: []
@@ -422810,3 +422974,4 @@ SceneRoots:
   - {fileID: 272069506}
   - {fileID: 1612260961}
   - {fileID: 118947242}
+  - {fileID: 912742391}
