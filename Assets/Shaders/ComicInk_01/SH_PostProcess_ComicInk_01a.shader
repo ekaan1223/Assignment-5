@@ -48,8 +48,9 @@ Shader "POW/PostProcess/ComicInk"
         _HatchStrength ("Hatch Strength", Float) = 0.7
 
         [Header(Slow Motion Frost)]
-        _FrostGray ("Frost Grey (1 = fully grey)", Float) = 0.85
-        _FrostWidth ("Frost Width (part of the screen)", Float) = 0.22
+        _FrostGray ("Frost Grey (1 = fully grey)", Float) = 0.9
+        _FrostWidth ("Frost Size (corner patches)", Float) = 0.22
+        _FrostRim ("Frost Ink Edge (0 = none)", Float) = 0.6
         _FrostBlur ("Frosted Glass Blur (pixels at 1080p)", Float) = 7
         _FrostTint ("Frost Tint", Color) = (0.8, 0.92, 1, 1)
         _FrostInkBoost ("Extra Ink During Frost", Float) = 0.6
@@ -78,7 +79,7 @@ Shader "POW/PostProcess/ComicInk"
             float _PaintRadius, _Exposure, _Saturation, _Bands, _BandSoftness;
             float _InkLevel, _HatchLevel, _HatchSpacing, _HatchStrength;
             float4 _FrostTint;
-            float _FrostGray, _FrostWidth, _FrostBlur, _FrostInkBoost;
+            float _FrostGray, _FrostWidth, _FrostBlur, _FrostInkBoost, _FrostRim;
             CBUFFER_END
 
             // Set from code (FrostOverlay) while the game is in slow motion: 0 = off, 1 = full frost.
@@ -203,26 +204,34 @@ Shader "POW/PostProcess/ComicInk"
                 float3 result = lerp(col, _InkColor.rgb, ink);
                 result = lerp(Luminance(result).xxx, result, 1 - _POWFrost * _FrostGray);
 
-                // Slow motion: frosted glass creeping in from the screen edges, with an ink rim like a comic panel.
+                // Slow motion: natural frost growing from the four corners (and a few small patches on the left/right edges),
+                // leaving the middle of the view open. Costs nothing while time runs normally.
                 if (_POWFrost > 0.001)
                 {
-                    float edgeN = min(min(uv.x, 1 - uv.x), min(uv.y, 1 - uv.y));
-                    float n = Noise(p / 18) * 0.6 + Noise(p / 5) * 0.4;
-                    float reach = _FrostWidth * _POWFrost;
-                    float d = edgeN + (n - 0.5) * _FrostWidth * 0.5;
-                    float rimW = 2.5 * px.y;
-                    float mask = 1 - smoothstep(reach - rimW, reach, d);
-                    if (mask > 0)
+                    float aspect = _ScreenParams.x / _ScreenParams.y;
+                    float2 q = float2(uv.x * aspect, uv.y);
+                    float radius = max(_FrostWidth * 1.6, 1e-3);
+                    float corner = 1 - min(min(length(q), length(q - float2(aspect, 0))), min(length(q - float2(0, 1)), length(q - float2(aspect, 1)))) / radius;
+                    float sideDist = min(uv.x, 1 - uv.x) * aspect;
+                    float bulge = smoothstep(0.55, 0.8, Noise(float2(uv.y * 5, uv.x < 0.5 ? 3 : 11)));
+                    float side = (1 - sideDist / (radius * 0.45)) * bulge;
+                    float n = Noise(p / 26) * 0.6 + Noise(p / 7) * 0.4;
+                    float depth = max(corner, side) + (n - 0.5) * 0.4 - (1 - _POWFrost);
+                    if (depth > -0.02)
                     {
+                        float mask = smoothstep(0, 0.06, depth);
+                        float opacity = mask * lerp(0.5, 0.85, saturate(depth * 3));
                         float2 j = (float2(Noise(p * 0.9), Noise(p * 0.9 + 37.1)) - 0.5) * 2 * _FrostBlur * px;
-                        float3 glass = (Src(uv + j) + Src(uv - j.yx) + Src(uv + j.yx * 0.5)) / 3 * _Exposure;
-                        glass = lerp(Luminance(glass).xxx, glass, 0.3) * 0.6 + _FrostTint.rgb * 0.5;
-                        float streak = step(0.78, Noise(float2(p.x * 0.05 + p.y * 0.02, p.y * 0.3)));
-                        glass = lerp(glass, 1, streak * 0.45);
-                        result = lerp(result, glass, mask);
+                        float3 glass = (Src(uv + j) + Src(uv - j.yx)) * 0.5 * _Exposure;
+                        glass = lerp(Luminance(glass).xxx, glass, 0.3) * 0.65 + _FrostTint.rgb * 0.45;
+                        // Fine feathery ice crystals instead of streaks.
+                        float feather = pow(Noise(p / 3 + n * 20), 4);
+                        glass = lerp(glass, 1, feather * 0.4);
+                        result = lerp(result, glass, opacity);
+                        // Thin ink line along the frost edge, for the comic look.
+                        float rim = (1 - smoothstep(0, 0.012, abs(depth - 0.006))) * _FrostRim;
+                        result = lerp(result, _InkColor.rgb, rim);
                     }
-                    float rim = 1 - smoothstep(rimW * 0.5, rimW, abs(d - reach));
-                    result = lerp(result, _InkColor.rgb, rim * step(0.02, reach));
                 }
                 float2 size = _ScreenParams.xy / scale;
                 float edge = min(min(p.x, size.x - p.x), min(p.y, size.y - p.y)) + (Noise(p / 30) - 0.5) * 2;
