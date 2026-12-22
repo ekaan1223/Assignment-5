@@ -54,6 +54,16 @@ Shader "POW/PostProcess/ComicInk"
         _FrostBlur ("Frosted Glass Blur (pixels at 1080p)", Float) = 7
         _FrostTint ("Frost Tint", Color) = (0.8, 0.92, 1, 1)
         _FrostInkBoost ("Extra Ink During Frost", Float) = 0.6
+
+        [Header(Spy Vision)]
+        _SpyGray ("World Grey (1 = fully grey)", Float) = 0.95
+        _SpyBrightness ("World Brightness", Float) = 1.35
+        _SpyOutline ("Outline Width (pixels at 1080p)", Float) = 3
+        _SpyWeb ("Web Strength", Float) = 0.8
+        _SpyTint ("Group Color On Objects", Float) = 0.3
+        _SpyHidden ("Fill Behind Walls", Float) = 0.3
+        _SpyGlow ("Glow Around Objects", Float) = 0.5
+        _SpyGlowSize ("Glow Size (pixels at 1080p)", Float) = 14
     }
     SubShader
     {
@@ -80,10 +90,48 @@ Shader "POW/PostProcess/ComicInk"
             float _InkLevel, _HatchLevel, _HatchSpacing, _HatchStrength;
             float4 _FrostTint;
             float _FrostGray, _FrostWidth, _FrostBlur, _FrostInkBoost, _FrostRim;
+            float _SpyGray, _SpyBrightness, _SpyOutline, _SpyWeb, _SpyTint, _SpyHidden, _SpyGlow, _SpyGlowSize;
             CBUFFER_END
 
             // Set from code (FrostOverlay) while the game is in slow motion: 0 = off, 1 = full frost.
             float _POWFrost;
+
+            // Set from code (SpyVision): 0 = off, 1 = on. The mask holds the highlighted objects (see SH_PostProcess_SpyMask_01a).
+            float _POWSpy;
+            float4 _POWSpyColors[16];
+            TEXTURE2D(_POWSpyMask);
+            int SpyGroup(float2 uv) { return (int)round(SAMPLE_TEXTURE2D_LOD(_POWSpyMask, sampler_PointClamp, uv, 0).r * 255); }
+
+            // Spy vision: grey world, highlighted objects keep their colour and get an outline, a web and a glow.
+            float3 Spy(float3 color, float3 frosted, float2 uv, float2 px)
+            {
+                float4 mask = SAMPLE_TEXTURE2D_LOD(_POWSpyMask, sampler_PointClamp, uv, 0);
+                int own = (int)round(mask.r * 255);
+                float gray = Luminance(color);
+                float3 result = lerp(frosted, gray.xxx, _SpyGray) * _SpyBrightness;
+                if (own == 15) result = gray * 0.7 + 0.3;
+                else if (own > 0)
+                {
+                    float3 group = _POWSpyColors[own].rgb;
+                    float3 inside = mask.b > 0.5 ? lerp(color, (gray * 1.5 + 0.1) * group, _SpyTint) : lerp(result, group, _SpyHidden);
+                    result = lerp(inside, group * 1.3 + 0.15, mask.g * _SpyWeb * (mask.b > 0.5 ? 1 : 0.6));
+                }
+
+                // Outline where the group changes within a few pixels; glow is a softer, wider ring on the grey world only.
+                float edge = 0, glow = 0; float3 lineColor = 0, glowColor = 0;
+                for (int k = 0; k < 12; k++)
+                {
+                    float2 d; sincos(k * 0.5236, d.y, d.x);
+                    int side = SpyGroup(uv + d * px * _SpyOutline * (k % 2 ? 1 : 0.6));
+                    int pick = own == 0 ? side : (own != 15 && side == 15 ? 15 : own);
+                    if (side != own) { edge += 1; lineColor += _POWSpyColors[pick].rgb; }
+                    int halo = own == 0 ? SpyGroup(uv + d * px * _SpyGlowSize * (0.35 + 0.65 * (k % 3) / 2.0)) : 0;
+                    if (halo > 0 && halo < 15) { glow += 1; glowColor += _POWSpyColors[halo].rgb; }
+                }
+                if (glow > 0) result += glowColor / 12 * _SpyGlow;
+                if (edge > 0) result = lerp(result, lineColor / edge * 1.4, saturate(edge / 3));
+                return result;
+            }
 
             float3 Src(float2 uv) { return min(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).rgb, 8.0); }
             float Eye(float2 uv) { return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams); }
@@ -202,7 +250,9 @@ Shader "POW/PostProcess/ComicInk"
                 // Slow motion: heavier ink and a greyer picture.
                 ink = saturate(ink * (1 + _POWFrost * _FrostInkBoost));
                 float3 result = lerp(col, _InkColor.rgb, ink);
+                float3 inked = result;
                 result = lerp(Luminance(result).xxx, result, 1 - _POWFrost * _FrostGray);
+                if (_POWSpy > 0.001) result = lerp(result, Spy(inked, result, uv, px), _POWSpy);
 
                 // Slow motion: natural frost growing from the four corners (and a few small patches on the left/right edges),
                 // leaving the middle of the view open. Costs nothing while time runs normally.

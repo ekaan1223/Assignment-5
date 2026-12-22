@@ -4,6 +4,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 
 /// <summary>
@@ -16,6 +17,8 @@ public static class SetupSceneReferences
     static string scenePath = "Assets/Scenes/SampleScene.unity";
     static string inputActionsPath = "Assets/InputSystem_Actions.inputactions";
     static string ropeMaterialPath = "Assets/Materials/M_Prop_GrappleRope_01a.mat";
+
+    static string spyMaskPath = "Assets/Shaders/SpyVision_01/M_PostProcess_SpyMask_01a.mat";
 
     [MenuItem("POW/Setup Scene References")]
     public static void Run()
@@ -104,6 +107,29 @@ public static class SetupSceneReferences
         if (frost.player == null) { frost.player = player; report.Add("FrostOverlay.player"); }
         EditorUtility.SetDirty(frost);
 
+        // Spy vision (Left Alt), on the Main Camera.
+        SpyVision spy = cameraObject.GetComponent<SpyVision>();
+        if (spy == null)
+        {
+            spy = Undo.AddComponent<SpyVision>(cameraObject);
+            spy.groups.Add(NewSpyGroup("Objectives", new Color(1f, 0.82f, 0.1f), true, 0f, "Hostage, TunnelKey, Parachute"));
+            spy.groups.Add(NewSpyGroup("Grapple Gun", new Color(0.75f, 0.25f, 1f), true, 0f, "GrappleGun, GrapplingGun"));
+            spy.groups.Add(NewSpyGroup("Enemies", new Color(1f, 0.12f, 0.1f), true, 30f, "Character_Enemy"));
+            spy.groups.Add(NewSpyGroup("Intel", new Color(1f, 0.5f, 0.1f), false, 40f, "ValuableInfo"));
+            spy.groups.Add(NewSpyGroup("Hiding Spots", new Color(1f, 0.3f, 0.9f), false, 40f, "HidingSpot"));
+            spy.groups.Add(NewSpyGroup("Grab Points", new Color(0.15f, 0.85f, 1f), false, 40f, "HoldingPoint"));
+            report.Add("Added SpyVision to Main Camera");
+        }
+        Undo.RecordObject(spy, "POW setup");
+        if (spy.viewCamera == null) { spy.viewCamera = camera; report.Add("SpyVision.viewCamera"); }
+        if (spy.cameraData == null) { spy.cameraData = cameraObject.GetComponent<UniversalAdditionalCameraData>(); report.Add("SpyVision.cameraData"); }
+        if (spy.cameraRig == null) { spy.cameraRig = cameraRig; report.Add("SpyVision.cameraRig"); }
+        if (spy.maskMaterial == null) { spy.maskMaterial = AssetDatabase.LoadAssetAtPath<Material>(spyMaskPath); report.Add("SpyVision.maskMaterial"); }
+        if (spy.playerRenderers.Count == 0 && cameraRig != null) { spy.playerRenderers.AddRange(cameraRig.characterRenderers); report.Add("SpyVision.playerRenderers"); }
+        AutoSpotLists.FillSpyGroups(spy);
+        foreach (SpyGroup group in spy.groups) report.Add("Spy vision " + group.name + ": " + group.renderers.Count);
+        EditorUtility.SetDirty(spy);
+
         // ComicWords
         Undo.RecordObject(comicWords, "POW setup");
         if (comicWords.viewCamera == null) { comicWords.viewCamera = camera; report.Add("ComicWords.viewCamera"); }
@@ -155,5 +181,16 @@ public static class SetupSceneReferences
         AssetDatabase.SaveAssets();
 
         Debug.Log("POW setup done:\n" + string.Join("\n", report));
+    }
+
+    static SpyGroup NewSpyGroup(string name, Color color, bool throughWalls, float range, string autoFillNames)
+    {
+        SpyGroup group = new SpyGroup();
+        group.name = name;
+        group.color = color;
+        group.throughWalls = throughWalls;
+        group.range = range;
+        group.autoFillNames = autoFillNames;
+        return group;
     }
 }

@@ -85,6 +85,8 @@ public class ThirdPersonCamera : MonoBehaviour
     [Tooltip("Saklanırken eğilince kameranın yana kayması. PlayerInteraction ayarlar.")]
     public float leanOffset;
     public bool isZooming;
+    [Tooltip("Casus görüşünde karakterin ne kadar saydamlaştığı (0 = hiç). SpyVision ayarlar.")]
+    public float spyFade;
 
     private float yaw;
     private float pitch = 12f;
@@ -260,7 +262,8 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void UpdateCharacterFade()
     {
-        bool fade = zoomAmount > 0.01f && zoomCharacterAlpha < 1f;
+        float alpha = Mathf.Min(Mathf.Lerp(1f, zoomCharacterAlpha, zoomAmount), 1f - spyFade);
+        bool fade = alpha < 0.99f;
         if (fade != characterFaded)
         {
             characterFaded = fade;
@@ -272,7 +275,6 @@ public class ThirdPersonCamera : MonoBehaviour
 
         if (!fade) return;
 
-        float alpha = Mathf.Lerp(1f, zoomCharacterAlpha, zoomAmount);
         foreach (Material[] materials in fadeMaterials)
         {
             foreach (Material material in materials)
