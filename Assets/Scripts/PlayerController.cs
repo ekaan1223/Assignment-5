@@ -57,6 +57,8 @@ public class PlayerController : MonoBehaviour
     public float jumpHeight = 1.2f;
     [Tooltip("Yer çekimi. Daha eksi = daha hızlı düşer.")]
     public float gravity = -20f;
+    [Tooltip("Başka bir script (ör. saklanma yerinden zıplayarak çıkış) bir sonraki karede zıplatmak isterse true olur.")]
+    public bool jumpQueued;
 
     [Header("Comic FX (boş bırakılabilir)")]
     [Tooltip("Koşarken açılan toz efekti. Sahneden bir Particle System sürükle; boşsa hiçbir şey olmaz.")]
@@ -112,6 +114,12 @@ public class PlayerController : MonoBehaviour
     public Vector2 GetMoveInput()
     {
         return Vector2.ClampMagnitude(moveAction.action.ReadValue<Vector2>(), 1f);
+    }
+
+    /// <summary>True on the frame the Jump input was pressed. PlayerInteraction uses it to jump out of a hiding spot.</summary>
+    public bool JumpPressed()
+    {
+        return jumpAction.action.WasPressedThisFrame();
     }
 
     private void Update()
@@ -172,8 +180,9 @@ public class PlayerController : MonoBehaviour
 
         // Coyote time: a jump still works for a moment after walking off an edge.
         bool canJump = !jumpedSinceGrounded && Time.time - lastGroundedTime <= coyoteTime;
-        if (canJump && jumpAction.action.WasPressedThisFrame())
+        if (jumpQueued || (canJump && jumpAction.action.WasPressedThisFrame()))
         {
+            jumpQueued = false;
             verticalSpeed = Mathf.Sqrt(-2f * gravity * jumpHeight);
             jumpedSinceGrounded = true;
             Say(jumpWord, transform.position + Vector3.up * 1.8f);

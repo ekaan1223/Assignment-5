@@ -116,7 +116,7 @@ public class PlayerInteraction : MonoBehaviour
     [Header("Prompts")]
     public string hidePrompt = "E to hide";
     public string hangPrompt = "E to grab";
-    public string hiddenHint = "E / WASD to leave";
+    public string hiddenHint = "E / WASD / Space to leave";
     public string hangingHint = "Space to climb    C to drop";
     public int promptFontSize = 22;
 
@@ -224,6 +224,12 @@ public class PlayerInteraction : MonoBehaviour
             UpdateLean(wantedLean);
 
             if (interactPressed && target != null) GoTo(target);
+            else if (player.JumpPressed())
+            {
+                // Jump out of cover: stand up and jump; held WASD carries into the jump.
+                LeaveHide();
+                player.jumpQueued = true;
+            }
             else if (interactPressed || (!aiming && moveReleased && moveInput > 0.25f)) LeaveHide();
         }
         else if (state == InteractionState.Hanging)
