@@ -1,0 +1,11 @@
+Model Information:
+* title:	Boeing C-17B Globemaster III
+* source:	https://sketchfab.com/3d-models/boeing-c-17b-globemaster-iii-2f58a20aa82f404889ff8870f14ddd67
+* author:	Muhamad Mirza Arrafi (https://sketchfab.com/MirzaArrafiERV_45)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Boeing C-17B Globemaster III" (https://sketchfab.com/3d-models/boeing-c-17b-globemaster-iii-2f58a20aa82f404889ff8870f14ddd67) by Muhamad Mirza Arrafi (https://sketchfab.com/MirzaArrafiERV_45) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
