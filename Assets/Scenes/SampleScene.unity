@@ -250122,6 +250122,8 @@ MonoBehaviour:
   sounds: {fileID: 1432325266}
   briefingScreen: {fileID: 1116957845}
   kneelPose: {fileID: 1612260965}
+  debrisStorm: {fileID: 0}
+  health: {fileID: 0}
   planeCrash: {fileID: 41496247}
   landingPoint: {fileID: 135549276}
   rubbleRoot: {fileID: 2082978256}
@@ -250278,6 +250280,7 @@ MonoBehaviour:
   caughtIntensity: 40
   catchTime: 0.5
   safeTime: 3
+  searchlightReach: 1300
   skyFogDensity: 0.0022
   skyFogHeight: 100
   cloudStopHeight: 400
@@ -250335,6 +250338,8 @@ MonoBehaviour:
   holdHint: Look at the next piece    WASD / Space to let go
   caughtWord: SPOTTED!
   tooLowWord: TOO LOW!
+  hitWord: OUCH!
+  deadWord: K.O.!
   landWord: THUD!
   objectiveFontSize: 26
   gunColor: {r: 0.75, g: 0.2, b: 1, a: 1}
@@ -298385,6 +298390,8 @@ MonoBehaviour:
   pickUpVolume: 0.8
   parachutePickUp: {fileID: 0}
   parachutePickUpVolume: 0.8
+  debrisHit: {fileID: 0}
+  debrisHitVolume: 0.9
   parachute: {fileID: 0}
   parachuteVolume: 0.9
   landing: {fileID: 8300000, guid: ec2e3f8c7ae5dad4793ec119fa08b493, type: 3}
@@ -353614,13 +353621,15 @@ MonoBehaviour:
   branchRange: 25
   branchAimRadius: 1.5
   branchPullSpeed: 25
+  branchStandHeight: 1.5
   hangDepth: 1.5
   climbTime: 0.35
   climbForward: 0.5
   hidePrompt: E to hide
   hangPrompt: E to grab
-  branchPrompt: E to grapple the branch
+  branchPrompt: E to grapple the tree
   branchHint: Space to jump    WASD to walk
+  treeHangHint: Space to jump    WASD to let go
   hiddenHint: E / WASD to leave
   hangingHint: Space to climb    C to drop
   promptFontSize: 22

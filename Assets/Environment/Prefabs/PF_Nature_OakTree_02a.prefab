@@ -100,7 +100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 540055343070544827}
   - component: {fileID: 277820310979064388}
-  - component: {fileID: 2381555610485943284}
+  - component: {fileID: 186897144066571658}
   m_Layer: 0
   m_Name: PF_Nature_OakTree_02a
   m_TagString: Untagged
@@ -152,8 +152,8 @@ LODGroup:
     - renderer: {fileID: 1826168452986221480}
     - renderer: {fileID: 3217714905107217323}
   m_Enabled: 1
---- !u!136 &2381555610485943284
-CapsuleCollider:
+--- !u!64 &186897144066571658
+MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -170,11 +170,10 @@ CapsuleCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.42
-  m_Height: 5
-  m_Direction: 1
-  m_Center: {x: 0, y: 2.3, z: 0}
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 4300000, guid: c47adc96a50559045a935ec6861e9f61, type: 2}
 --- !u!1 &5613421845061675230
 GameObject:
   m_ObjectHideFlags: 0
