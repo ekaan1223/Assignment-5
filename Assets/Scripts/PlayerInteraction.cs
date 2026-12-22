@@ -35,6 +35,8 @@ public class PlayerInteraction : MonoBehaviour
     public ThirdPersonCamera cameraRig;
     [Tooltip("Çizgi roman yazıları. Boşsa yazı çıkmaz.")]
     public ComicWords comicWords;
+    [Tooltip("Sahnedeki GameAudio objesi (kanca sesi). Boşsa ses çalmaz.")]
+    public GameAudio sounds;
     [Tooltip("Kanca ipi: Player'ın altında Line Renderer'lı bir obje. Boşsa ip görünmez.")]
     public LineRenderer rope;
 
@@ -200,6 +202,7 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
+        if (sounds == null) Debug.LogWarning("PlayerInteraction: Sounds boş, kanca sesi çalmaz.", this);
         if (forest == null) Debug.LogWarning("PlayerInteraction: Forest boş, ağaçlara kanca atılamaz.", this);
 
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
@@ -500,6 +503,7 @@ public class PlayerInteraction : MonoBehaviour
             ropeTimer = 0f;
             if (rope != null) rope.enabled = true;
             state = InteractionState.Grappling;
+            if (sounds != null) sounds.PlayGrapple();
             Say(grappleWord, from + Vector3.up * 1.8f);
         }
         else
@@ -518,6 +522,7 @@ public class PlayerInteraction : MonoBehaviour
             ropeTimer = 0f;
             if (rope != null) rope.enabled = true;
             state = InteractionState.Grappling;
+            if (sounds != null) sounds.PlayGrapple();
             Say(grappleWord, from + Vector3.up * 1.8f);
         }
     }

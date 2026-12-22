@@ -42,6 +42,8 @@ public class SkydiveIntro : MonoBehaviour
     public ComicWords comicWords;
     [Tooltip("Kanca ipi (Player'ın altındaki GrappleRope). Boşsa ip görünmez.")]
     public LineRenderer rope;
+    [Tooltip("Sahnedeki GameAudio objesi. Boşsa bu bölümde ses çalmaz.")]
+    public GameAudio sounds;
 
     [Header("Places (Inspector'dan ata)")]
     [Tooltip("Yanan uçak. Boşsa patlama olmaz, oyuncu kapaktan atlayınca düşüş başlar.")]
@@ -255,6 +257,7 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
+        if (sounds == null) Debug.LogWarning("SkydiveIntro: Sounds boş, açılışta ses çalmaz.", this);
         if (planeCrash == null)
         {
             Debug.LogWarning("SkydiveIntro: Plane Crash boş, uçak patlamaz.", this);
@@ -362,6 +365,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         middle = body.position + Vector3.up * bodyMiddle;
         MoveEffects(middle);
+        SetWind(0.3f); // the open ramp
         if (planeCrash == null)
         {
             if (body.position.y < planePosition.y - leavePlaneDrop) StartFalling();
@@ -425,6 +429,8 @@ public class SkydiveIntro : MonoBehaviour
         slideSpeed = slideStartSpeed;
         slideStep = 0;
         planeCrash.FirstBlast();
+        if (sounds != null) sounds.PlayExplosion(0.6f);
+        SetWind(0.6f);
         flash = 1f;
         Say(firstBlastWord);
     }
@@ -474,6 +480,7 @@ public class SkydiveIntro : MonoBehaviour
     private void BlowUpPlane()
     {
         planeCrash.BreakApart();
+        if (sounds != null) sounds.PlayExplosion(1f);
         flash = 1f;
         Say(bigBlastWord);
     }
@@ -610,6 +617,7 @@ public class SkydiveIntro : MonoBehaviour
         // Shake and wide view grow with the falling speed.
         float speed = Mathf.InverseLerp(slowFallSpeed, fastFallSpeed, fallSpeed);
         cameraRig.shakeAmount = Mathf.Lerp(slowShake, fastShake, speed);
+        SetWind(Mathf.Lerp(0.6f, 1f, speed));
         cameraRig.extraFieldOfView = fastFieldOfView * speed;
         UpdateCameraTurn();
         UpdateRope();
@@ -687,6 +695,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         interaction.hasGrappleGun = true;
         grappleGunBox.gameObject.SetActive(false);
+        if (sounds != null) sounds.PlayPickUp();
         Say("GOT IT!");
     }
 
@@ -696,6 +705,7 @@ public class SkydiveIntro : MonoBehaviour
         holdSide = (middle - piece.position).normalized;
         steerReleased = false;
         state = SkydiveState.Pulling;
+        if (sounds != null) sounds.PlayGrapple();
         Say(interaction.grappleWord);
     }
 
@@ -733,6 +743,11 @@ public class SkydiveIntro : MonoBehaviour
         state = SkydiveState.OpeningParachute;
         target = null;
         player.isSkydiving = false;
+        if (sounds != null)
+        {
+            sounds.PlayPickUp();
+            sounds.PlayParachute();
+        }
         Say("FWOOMP!");
     }
 
@@ -755,6 +770,8 @@ public class SkydiveIntro : MonoBehaviour
         cameraRig.maxDistance = cameraDistance * 1.6f;
         cameraRig.TurnTowards(bodyYaw, parachutePitch, 360f);
         cameraTurnLeft = 0f;
+        SetWind(0.35f);
+        if (sounds != null) sounds.ambienceAmount = 1f; // the forest can be heard from here on
     }
 
     private void UpdateParachute(bool fast)
@@ -807,6 +824,12 @@ public class SkydiveIntro : MonoBehaviour
         if (windLines != null) windLines.Stop();
         if (caughtLight != null) caughtLight.enabled = false;
         SetSearchlights(false);
+        SetWind(0f);
+        if (sounds != null)
+        {
+            sounds.ambienceAmount = 1f;
+            if (!skipIntro) sounds.PlayLanding();
+        }
 
         body.SetPositionAndRotation(middle - Vector3.up * (bodyMiddle - 0.05f), Quaternion.Euler(0f, bodyYaw, 0f));
         RestoreCamera();
@@ -903,6 +926,11 @@ public class SkydiveIntro : MonoBehaviour
         caughtLight.enabled = caught > 0.01f;
         caughtLight.intensity = caughtIntensity * caught;
         caughtLight.transform.position = body.position + Vector3.down * 3f;
+    }
+
+    private void SetWind(float amount)
+    {
+        if (sounds != null) sounds.fallingAmount = amount;
     }
 
     private void Say(string word)
