@@ -13,7 +13,8 @@ public enum SkydiveState
     OpeningParachute,
     Parachute,
     Restarting,
-    Landed
+    Landed,
+    LandingBriefing
 }
 
 /// <summary>
@@ -44,6 +45,10 @@ public class SkydiveIntro : MonoBehaviour
     public LineRenderer rope;
     [Tooltip("Sahnedeki GameAudio objesi. Boşsa bu bölümde ses çalmaz.")]
     public GameAudio sounds;
+    [Tooltip("Sahnedeki BriefingScreen objesi. Boşsa M'in brief'leri oynamaz.")]
+    public BriefingScreen briefingScreen;
+    [Tooltip("Player'daki Kneel Pose. Boşsa Bond inince brief'i ayakta dinler.")]
+    public KneelPose kneelPose;
 
     [Header("Places (Inspector'dan ata)")]
     [Tooltip("Yanan uçak. Boşsa patlama olmaz, oyuncu kapaktan atlayınca düşüş başlar.")]
@@ -258,6 +263,9 @@ public class SkydiveIntro : MonoBehaviour
         }
 
         if (sounds == null) Debug.LogWarning("SkydiveIntro: Sounds boş, açılışta ses çalmaz.", this);
+        else sounds.inPlane = !skipIntro;
+        if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
+        if (kneelPose == null) Debug.LogWarning("SkydiveIntro: Kneel Pose boş, Bond brief'i ayakta dinler.", this);
         if (planeCrash == null)
         {
             Debug.LogWarning("SkydiveIntro: Plane Crash boş, uçak patlamaz.", this);
@@ -267,6 +275,7 @@ public class SkydiveIntro : MonoBehaviour
         {
             state = SkydiveState.PlaneOpening;
             player.canMove = false;
+            interaction.enabled = false; // no crosshair over the briefing
             gearSteps = new int[planeCrash.gear.Count];
         }
 
@@ -320,6 +329,12 @@ public class SkydiveIntro : MonoBehaviour
         if (state == SkydiveState.Sliding)
         {
             UpdateSlide();
+            return;
+        }
+        if (state == SkydiveState.LandingBriefing)
+        {
+            // Bond listens on one knee; the player gets the control back when M is done.
+            if (!briefingScreen.isPlaying) GiveControl();
             return;
         }
         if (state == SkydiveState.Landed)
@@ -378,8 +393,12 @@ public class SkydiveIntro : MonoBehaviour
 
         if (state == SkydiveState.PlaneOpening)
         {
-            // First look at the opening ramp, then turn to the gear. The keyboard works after that.
-            if (openingTime == 0f) planeCrash.ramp.Open();
+            // First look at the opening ramp, then turn to the gear. The keyboard works after that and after M's briefing.
+            if (openingTime == 0f)
+            {
+                planeCrash.ramp.Open();
+                if (briefingScreen != null) briefingScreen.Play(briefingScreen.planeBriefing, sounds != null ? sounds.planeBriefing : null);
+            }
             openingTime += Time.deltaTime;
             if (openingTime > doorLookTime)
             {
@@ -387,10 +406,12 @@ public class SkydiveIntro : MonoBehaviour
                 cameraRig.TurnTowards(gearYaw, 2f, cameraTurnSpeed * Time.deltaTime);
                 body.rotation = Quaternion.RotateTowards(body.rotation, Quaternion.Euler(0f, gearYaw, 0f), cameraTurnSpeed * Time.deltaTime);
             }
-            if (openingTime > doorLookTime + gearLookTime)
+            bool briefing = briefingScreen != null && briefingScreen.isPlaying;
+            if (openingTime > doorLookTime + gearLookTime && !briefing)
             {
                 state = SkydiveState.OnPlane;
                 player.canMove = true;
+                interaction.enabled = true;
             }
             return;
         }
@@ -429,7 +450,11 @@ public class SkydiveIntro : MonoBehaviour
         slideSpeed = slideStartSpeed;
         slideStep = 0;
         planeCrash.FirstBlast();
-        if (sounds != null) sounds.PlayExplosion(0.6f);
+        if (sounds != null)
+        {
+            sounds.PlayExplosion(0.6f);
+            sounds.inPlane = false;
+        }
         SetWind(0.6f);
         flash = 1f;
         Say(firstBlastWord);
@@ -480,7 +505,11 @@ public class SkydiveIntro : MonoBehaviour
     private void BlowUpPlane()
     {
         planeCrash.BreakApart();
-        if (sounds != null) sounds.PlayExplosion(1f);
+        if (sounds != null)
+        {
+            sounds.PlayExplosion(1f);
+            sounds.inPlane = false;
+        }
         flash = 1f;
         Say(bigBlastWord);
     }
@@ -745,7 +774,7 @@ public class SkydiveIntro : MonoBehaviour
         player.isSkydiving = false;
         if (sounds != null)
         {
-            sounds.PlayPickUp();
+            sounds.PlayParachutePickUp();
             sounds.PlayParachute();
         }
         Say("FWOOMP!");
@@ -834,9 +863,32 @@ public class SkydiveIntro : MonoBehaviour
         body.SetPositionAndRotation(middle - Vector3.up * (bodyMiddle - 0.05f), Quaternion.Euler(0f, bodyYaw, 0f));
         RestoreCamera();
         controller.enabled = true;
+        if (skipIntro)
+        {
+            GiveControl();
+            return;
+        }
+
+        Say(landWord);
+        bool briefing = briefingScreen != null
+            && briefingScreen.Play(briefingScreen.landingBriefing, sounds != null ? sounds.landingBriefing : null);
+        if (briefing)
+        {
+            state = SkydiveState.LandingBriefing;
+            if (kneelPose != null) kneelPose.isKneeling = true;
+        }
+        else
+        {
+            GiveControl();
+        }
+    }
+
+    private void GiveControl()
+    {
+        state = SkydiveState.Landed;
+        if (kneelPose != null) kneelPose.isKneeling = false;
         player.canMove = true;
         interaction.enabled = true;
-        Say(landWord);
     }
 
     // The plane is gone, so another try starts in the air where the plane was.
