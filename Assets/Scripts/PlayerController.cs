@@ -43,8 +43,16 @@ public class PlayerController : MonoBehaviour
     public float slowMotionMinHeight = 3f;
     [Tooltip("Yavaş çekimde oyunun hızı. 1 = normal, 0.3 = %30 hız.")]
     public float slowMotionScale = 0.3f;
+    [Tooltip("Yavaşlama seslerini çalacak Audio Source. Boşsa ses çalmaz.")]
+    public AudioSource slowMotionAudio;
+    [Tooltip("Yavaşlama başlarken çalan ses. Boş bırakılabilir.")]
+    public AudioClip slowMotionStartSound;
+    [Tooltip("Yavaşlama biterken çalan ses. Boş bırakılabilir.")]
+    public AudioClip slowMotionEndSound;
 
     [Header("Jump")]
+    [Tooltip("Coyote time: kenardan düştükten sonra hâlâ zıplayabildiğin süre (saniye). 0 = kapalı.")]
+    public float coyoteTime = 0.15f;
     [Tooltip("Zıplama yüksekliği (metre).")]
     public float jumpHeight = 1.2f;
     [Tooltip("Yer çekimi. Daha eksi = daha hızlı düşer.")]
@@ -69,6 +77,8 @@ public class PlayerController : MonoBehaviour
     private float verticalSpeed;
     private Vector3 standScale;
     private float normalFixedDeltaTime;
+    private float lastGroundedTime = -100f;
+    private bool jumpedSinceGrounded;
 
     private void Awake()
     {
@@ -152,15 +162,21 @@ public class PlayerController : MonoBehaviour
         {
             // A small downward speed keeps the character on slopes and steps.
             verticalSpeed = -2f;
-            if (jumpAction.action.WasPressedThisFrame())
-            {
-                verticalSpeed = Mathf.Sqrt(-2f * gravity * jumpHeight);
-                Say(jumpWord, transform.position + Vector3.up * 1.8f);
-            }
+            lastGroundedTime = Time.time;
+            jumpedSinceGrounded = false;
         }
         else
         {
             verticalSpeed += gravity * Time.deltaTime;
+        }
+
+        // Coyote time: a jump still works for a moment after walking off an edge.
+        bool canJump = !jumpedSinceGrounded && Time.time - lastGroundedTime <= coyoteTime;
+        if (canJump && jumpAction.action.WasPressedThisFrame())
+        {
+            verticalSpeed = Mathf.Sqrt(-2f * gravity * jumpHeight);
+            jumpedSinceGrounded = true;
+            Say(jumpWord, transform.position + Vector3.up * 1.8f);
         }
 
         SetDust(isSprinting && controller.isGrounded);
@@ -188,6 +204,9 @@ public class PlayerController : MonoBehaviour
         isSlowMotion = on;
         Time.timeScale = on ? slowMotionScale : 1f;
         Time.fixedDeltaTime = on ? normalFixedDeltaTime * slowMotionScale : normalFixedDeltaTime;
+
+        AudioClip clip = on ? slowMotionStartSound : slowMotionEndSound;
+        if (slowMotionAudio != null && clip != null) slowMotionAudio.PlayOneShot(clip);
     }
 
     private void UpdateCrouch()

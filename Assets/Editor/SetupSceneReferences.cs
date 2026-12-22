@@ -89,6 +89,13 @@ public static class SetupSceneReferences
             EditorUtility.SetDirty(cameraRig);
         }
 
+        // Frost overlay for slow motion, on the Main Camera.
+        FrostOverlay frost = cameraObject.GetComponent<FrostOverlay>();
+        if (frost == null) { frost = Undo.AddComponent<FrostOverlay>(cameraObject); report.Add("Added FrostOverlay to Main Camera"); }
+        Undo.RecordObject(frost, "POW setup");
+        if (frost.player == null) { frost.player = player; report.Add("FrostOverlay.player"); }
+        EditorUtility.SetDirty(frost);
+
         // ComicWords
         Undo.RecordObject(comicWords, "POW setup");
         if (comicWords.viewCamera == null) { comicWords.viewCamera = camera; report.Add("ComicWords.viewCamera"); }
