@@ -17,17 +17,17 @@ public enum MusicSection
 /// </summary>
 public class GameAudio : MonoBehaviour
 {
-    [Header("MUSIC (aynı anda sadece biri çalar)")]
+    [Header("MUSIC (aynı anda sadece biri çalar, M'in sesi bundan bağımsız)")]
     [Tooltip("1) Uçağın içinde. Uçak patlayınca susar.")]
     public AudioClip planeMusic;
     [Range(0f, 1f)] public float planeMusicVolume = 0.5f;
     [Tooltip("2) Düşerken, kancayı ve paraşütü ararken. Paraşüt alınınca susar.")]
     public AudioClip fallingMusic;
     [Range(0f, 1f)] public float fallingMusicVolume = 0.8f;
-    [Tooltip("3) Paraşütü alınca başlar.")]
+    [Tooltip("3) Paraşütü alınca başlar. Bir kez çalar, inince de kesilmez; bitince Game Music başlar.")]
     public AudioClip parachuteMusic;
     [Range(0f, 1f)] public float parachuteMusicVolume = 0.5f;
-    [Tooltip("4) Yere indikten sonra oyunun geri kalanı. Boşsa paraşüt müziği devam eder.")]
+    [Tooltip("4) Paraşüt müziği bitince başlar, oyunun geri kalanında tekrar tekrar çalar.")]
     public AudioClip gameMusic;
     [Range(0f, 1f)] public float gameMusicVolume = 0.5f;
     [Tooltip("Pause ekranının müziği. Oyun başından beri sessizce ilerler, pause açılınca kaldığı yerden duyulur. Boşsa pause'da oyunun müziği kısık devam eder.")]
@@ -112,6 +112,8 @@ public class GameAudio : MonoBehaviour
     [Tooltip("İniş sesi bitene kadar müziğin sustuğu süre (saniye).")]
     public float landingTimeLeft;
 
+    private bool parachuteMusicStarted;
+
     private void Start()
     {
         if (planeMusicSource == null || fallingMusicSource == null || parachuteMusicSource == null || gameMusicSource == null
@@ -146,6 +148,7 @@ public class GameAudio : MonoBehaviour
         SetUpMusic(planeMusicSource, planeMusic);
         SetUpMusic(fallingMusicSource, fallingMusic);
         SetUpMusic(parachuteMusicSource, parachuteMusic);
+        parachuteMusicSource.loop = false;
         SetUpMusic(gameMusicSource, gameMusic);
         SetUpMusic(pauseMusicSource, pauseMusic);
         if (pauseMusic != null) pauseMusicSource.Play(); // silent, but it goes on all the time
@@ -204,11 +207,18 @@ public class GameAudio : MonoBehaviour
         if (landingTimeLeft > 0f) amount = 0f;
         if (paused) amount *= pauseMusic != null ? 0f : pausedMusic;
 
-        MusicSection playing = section == MusicSection.Game && gameMusic == null ? MusicSection.Parachute : section;
-        FadeMusic(planeMusicSource, playing == MusicSection.Plane, planeMusicVolume * amount, step);
-        FadeMusic(fallingMusicSource, playing == MusicSection.Falling, fallingMusicVolume * amount, step);
-        FadeMusic(parachuteMusicSource, playing == MusicSection.Parachute, parachuteMusicVolume * amount, step);
-        FadeMusic(gameMusicSource, playing == MusicSection.Game, gameMusicVolume * amount, step);
+        // The parachute music plays once. When it is over, the game music takes its place.
+        if (section == MusicSection.Parachute)
+        {
+            bool isOver = parachuteMusicStarted && !parachuteMusicSource.isPlaying;
+            if (parachuteMusic == null || isOver) section = MusicSection.Game;
+            parachuteMusicStarted = true;
+        }
+
+        FadeMusic(planeMusicSource, section == MusicSection.Plane, planeMusicVolume * amount, step);
+        FadeMusic(fallingMusicSource, section == MusicSection.Falling, fallingMusicVolume * amount, step);
+        FadeMusic(parachuteMusicSource, section == MusicSection.Parachute, parachuteMusicVolume * amount, step);
+        FadeMusic(gameMusicSource, section == MusicSection.Game, gameMusicVolume * amount, step);
     }
 
     // The music of the current section starts from its beginning. The others fade out and stop.

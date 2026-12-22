@@ -67,6 +67,10 @@ public class SkydiveIntro : MonoBehaviour
     public Transform parachuteBox;
     [Tooltip("Kancayla tutunulabilen büyük parçalar.")]
     public List<Transform> grabPieces = new List<Transform>();
+    [Tooltip("Hep oyuncunun etrafında kalan enkaz (tutunulan parçalar ve küçükler). Uzaklaşan parça karşı taraftan geri gelir, yani enkaz hiç bitmez.")]
+    public List<Transform> endlessPieces = new List<Transform>();
+    [Tooltip("Endless Pieces'in oyuncunun etrafında doldurduğu kutunun kenarı (metre). Küçük = daha sık enkaz.")]
+    public float endlessSize = 200f;
     [Tooltip("Düşerken dönen görseller.")]
     public List<Transform> tumblingPieces = new List<Transform>();
     [Tooltip("Oyuncunun üstündeki açık paraşüt. Paraşüt açılana kadar kapalı kalır.")]
@@ -620,6 +624,19 @@ public class SkydiveIntro : MonoBehaviour
             grappleGunBox.localPosition = Vector3.Lerp(gunStart, gunHome, spread);
             parachuteBox.localPosition = Vector3.Lerp(parachuteStart, parachuteHome, spread);
         }
+        foreach (Transform piece in endlessPieces)
+        {
+            // The box moves with the player: what leaves it on one side comes back on the other side.
+            if (piece == null) continue;
+            Vector3 place = piece.position;
+            Vector3 fromPlayer = place - middle;
+            float half = endlessSize * 0.5f;
+            Vector3 wrapped = new Vector3(
+                Mathf.Repeat(fromPlayer.x + half, endlessSize) - half,
+                Mathf.Repeat(fromPlayer.y + half, endlessSize) - half,
+                Mathf.Repeat(fromPlayer.z + half, endlessSize) - half);
+            if ((wrapped - fromPlayer).sqrMagnitude > 1f) piece.position = middle + wrapped;
+        }
         for (int i = 0; i < tumblingPieces.Count; i++)
         {
             if (tumblingPieces[i] == null) continue;
@@ -893,7 +910,6 @@ public class SkydiveIntro : MonoBehaviour
         if (sounds != null)
         {
             sounds.ambienceAmount = 1f;
-            sounds.section = MusicSection.Game;
             if (!skipIntro) sounds.PlayLanding();
         }
 
