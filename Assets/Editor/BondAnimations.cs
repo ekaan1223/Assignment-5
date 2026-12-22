@@ -36,9 +36,9 @@ public class BondAnimations : EditorWindow
                 case PlayerPose.Jump: return new[] { "pistoljump" };
                 case PlayerPose.Vault: return new[] { "pistoljump" };
                 case PlayerPose.Climb: return new[] { "pistoljump" };
-                case PlayerPose.Fall: return new[] { "pistolair" };
-                case PlayerPose.Slide: return new[] { "pistolair" };
-                case PlayerPose.FreeFall: return new[] { "pistolair" };
+                case PlayerPose.Fall: return new[] { "pistoljump" };
+                case PlayerPose.Slide: return new[] { "falling" };
+                case PlayerPose.FreeFall: return new[] { "falling" };
                 case PlayerPose.Crouch: return new[] { "pistolkneelingidle" };
                 case PlayerPose.Hide: return new[] { "pistolkneelingidle" };
                 case PlayerPose.Kneel: return new[] { "pistolkneelingidle" };
@@ -59,26 +59,27 @@ public class BondAnimations : EditorWindow
             case PlayerPose.Run: return new[] { "sprint", "running" };
             case PlayerPose.Dash: return new[] { "sprint", "running" };
             case PlayerPose.Jump: return new[] { "jumping", "sprint" };
+            case PlayerPose.Fall: return new[] { "jumping", "sprint" };
+            case PlayerPose.Slide: return new[] { "falling", "hangingidle" };
+            case PlayerPose.FreeFall: return new[] { "falling", "hangingidle" };
             case PlayerPose.Crouch: return new[] { "crouchidle", "crouchingidle", "idle" };
             case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "walkcrouchingforward", "sprint" };
             case PlayerPose.Hide: return new[] { "crouchidle", "crouchingidle", "idle" };
             case PlayerPose.Kneel: return new[] { "kneelingidle", "idle" };
         }
-        return new[] { "falling", "hangingidle" }; // everything in the air
-    }
-
-    // No crouching clip: the model gets shorter like in the old code pose.
-    static bool NeedsSquash(PlayerPose pose, string clip)
-    {
-        bool crouches = pose == PlayerPose.Crouch || pose == PlayerPose.CrouchWalk || pose == PlayerPose.Hide;
-        string name = Plain(clip);
-        return crouches && !name.Contains("crouch") && !name.Contains("kneel");
+        return new[] { "hangingidle" }; // everything on the rope
     }
 
     // These play faster or slower with the real speed of the character.
     static bool FollowsSpeed(PlayerPose pose)
     {
         return pose == PlayerPose.Walk || pose == PlayerPose.Run || pose == PlayerPose.CrouchWalk;
+    }
+
+    // The clip travels while it falls. All of it is thrown away, so he falls in place and only the game moves him.
+    static bool FallsInPlace(PlayerPose pose)
+    {
+        return pose == PlayerPose.Slide || pose == PlayerPose.FreeFall;
     }
 
     // One movement upwards: played once, and the clip's own height is thrown away.
@@ -94,7 +95,6 @@ public class BondAnimations : EditorWindow
     PlayerController player;
     PlayerInteraction interaction;
     SkydiveIntro skydive;
-    KneelPose kneelPose;
     Animator bondAnimator;
 
     [MenuItem("POW/Bond Animations")]
@@ -171,11 +171,10 @@ public class BondAnimations : EditorWindow
         player = (PlayerController)EditorGUILayout.ObjectField("Player Controller", player, typeof(PlayerController), true);
         interaction = (PlayerInteraction)EditorGUILayout.ObjectField("Player Interaction", interaction, typeof(PlayerInteraction), true);
         skydive = (SkydiveIntro)EditorGUILayout.ObjectField("Skydive Intro", skydive, typeof(SkydiveIntro), true);
-        kneelPose = (KneelPose)EditorGUILayout.ObjectField("Kneel Pose", kneelPose, typeof(KneelPose), true);
         bondAnimator = (Animator)EditorGUILayout.ObjectField("Mr. Bond Animator", bondAnimator, typeof(Animator), true);
         bool ready = controller != null && player != null && interaction != null && bondAnimator != null;
         EditorGUI.BeginDisabledGroup(!ready);
-        if (GUILayout.Button("Bağla")) Connect(player, interaction, skydive, kneelPose, bondAnimator);
+        if (GUILayout.Button("Bağla")) Connect(player, interaction, skydive, bondAnimator);
         EditorGUI.EndDisabledGroup();
 
         EditorGUILayout.EndScrollView();
@@ -438,6 +437,8 @@ public class BondAnimations : EditorWindow
                 transition.hasFixedDuration = true;
                 transition.duration = pose == PlayerPose.Kneel ? 0.5f : 0.15f; // M is on the radio: he kneels down calmly
                 transition.canTransitionToSelf = false;
+                // Falling with the gun is the second half of the jump clip: up and over, then down.
+                if (armed && pose == PlayerPose.Fall) transition.offset = 0.4f;
             }
         }
         machine.defaultState = FindState(controller, PlayerPose.Stand, false);
@@ -520,15 +521,13 @@ public class BondAnimations : EditorWindow
                 clip.loopTime = !GoesUp(pose);
                 clip.loopPose = !GoesUp(pose);
 
-                clip.lockRootPositionXZ = !FollowsSpeed(pose) && !GoesUp(pose);
+                clip.lockRootPositionXZ = !FollowsSpeed(pose) && !GoesUp(pose) && !FallsInPlace(pose);
                 clip.keepOriginalPositionXZ = false;
 
                 // The height of a jump comes from the Character Controller, so the clip's own height is not added to it.
-                // A pose cut out of the middle of a jump stands on its feet.
-                bool inAir = Plain(clip.name).EndsWith("air");
-                clip.lockRootHeightY = !GoesUp(pose);
-                clip.keepOriginalPositionY = !inAir;
-                clip.heightFromFeet = inAir;
+                clip.lockRootHeightY = !GoesUp(pose) && !FallsInPlace(pose);
+                clip.keepOriginalPositionY = true;
+                clip.heightFromFeet = false;
 
                 clip.lockRootRotation = true;
                 clip.keepOriginalOrientation = true;
@@ -541,7 +540,7 @@ public class BondAnimations : EditorWindow
     // ---------- 3. Scene ----------
 
     /// <summary>Adds PlayerAnimation to the player and fills its Inspector fields. Does not save the scene.</summary>
-    public static PlayerAnimation Connect(PlayerController player, PlayerInteraction interaction, SkydiveIntro skydive, KneelPose kneelPose, Animator animator)
+    public static PlayerAnimation Connect(PlayerController player, PlayerInteraction interaction, SkydiveIntro skydive, Animator animator)
     {
         AnimatorController controller = GetController();
         Undo.RecordObject(animator, "Bond animations");
@@ -557,7 +556,6 @@ public class BondAnimations : EditorWindow
         animation.player = player;
         animation.interaction = interaction;
         animation.skydive = skydive;
-        animation.kneelPose = kneelPose;
 
         animation.bones.Clear();
         for (int i = 0; i < (int)HumanBodyBones.LastBone; i++)
@@ -569,15 +567,6 @@ public class BondAnimations : EditorWindow
         FillRows(controller, animation.poses, false);
         FillRows(controller, animation.gunPoses, true);
         animation.gunPoseNumber = gunPoseNumber;
-
-        // No real kneeling clip: Kneel Pose goes on top of the standing clip.
-        if (kneelPose != null)
-        {
-            Undo.RecordObject(kneelPose, "Bond animations");
-            Motion kneel = FindState(controller, PlayerPose.Kneel, true).motion;
-            kneelPose.blendFromAnimation = kneel != null && kneel == FindState(controller, PlayerPose.Stand, true).motion;
-            EditorUtility.SetDirty(kneelPose);
-        }
 
         EditorUtility.SetDirty(animation);
         EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
@@ -599,7 +588,6 @@ public class BondAnimations : EditorWindow
             }
             AnimationClip clip = FindState(controller, pose, armed).motion as AnimationClip;
             row.useClip = clip != null;
-            row.keepSquash = clip != null && NeedsSquash(pose, clip.name);
             if (FollowsSpeed(pose) && clip != null && row.clipSpeed == 0f)
             {
                 Vector3 speed = clip.averageSpeed;

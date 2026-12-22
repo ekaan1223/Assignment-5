@@ -38,8 +38,6 @@ public class PoseRow
     public float modelTurn;
     [Tooltip("Klibin kendi yürüme hızı (metre/saniye). Klip, karakterin gerçek hızına göre hızlanır. 0 = klip hep normal hızda.")]
     public float clipSpeed;
-    [Tooltip("Eğilme klibi yoksa aç: model, eski kod pozundaki gibi boydan kısalır. Kapalı: model tam boyda kalır, çünkü klip zaten eğilir.")]
-    public bool keepSquash;
 }
 
 /// <summary>
@@ -60,8 +58,6 @@ public class PlayerAnimation : MonoBehaviour
     public PlayerInteraction interaction;
     [Tooltip("Sahnedeki SkydiveIntro objesi. Boşsa düşüş ve paraşüt pozları oynamaz.")]
     public SkydiveIntro skydive;
-    [Tooltip("Player'daki Kneel Pose. Kneel satırında klip açıksa kapatılır; Kneel Pose'da Blend From Animation açıksa klibin üstünde çalışmaya devam eder.")]
-    public KneelPose kneelPose;
     [Tooltip("Animator'ın oynattığı bütün kemikler. Klipsiz bir poza geçince eski hallerine dönerler.")]
     public List<Transform> bones = new List<Transform>();
 
@@ -103,7 +99,6 @@ public class PlayerAnimation : MonoBehaviour
     private Quaternion modelRotation;
     private Vector3 offset;
     private float turn;
-    private float squash;
     private Vector3[] bonePositions;
     private Quaternion[] boneRotations;
 
@@ -139,7 +134,6 @@ public class PlayerAnimation : MonoBehaviour
         }
         if (animator.applyRootMotion) Debug.LogWarning("PlayerAnimation: Animator'da Apply Root Motion açık. Kapat, yoksa klip karakteri kaydırır.", this);
         if (skydive == null) Debug.LogWarning("PlayerAnimation: Skydive boş, düşüş ve paraşüt pozları oynamaz.", this);
-        if (kneelPose == null) Debug.LogWarning("PlayerAnimation: Kneel Pose boş.", this);
 
         if (gunPoses.Count == 0) Debug.LogWarning("PlayerAnimation: Gun Poses boş, silah eldeyken animasyon oynamaz.", this);
 
@@ -154,11 +148,6 @@ public class PlayerAnimation : MonoBehaviour
             bonePositions[i] = bones[i].localPosition;
             boneRotations[i] = bones[i].localRotation;
         }
-
-        // Only one of them may move the bones while he kneels, unless Kneel Pose is made to go on top of the clip.
-        // The briefing where he kneels comes after the fall, so he always has the gun there.
-        PoseRow kneelRow = FindRow(PlayerPose.Kneel, true);
-        if (kneelPose != null && kneelRow != null && kneelRow.useClip && !kneelPose.blendFromAnimation) kneelPose.enabled = false;
 
         animator.enabled = false;
         isArmed = interaction.hasGrappleGun;
@@ -190,10 +179,9 @@ public class PlayerAnimation : MonoBehaviour
         animator.SetInteger(poseParameter, (int)pose + (isArmed ? gunPoseNumber : 0));
         animator.SetFloat(speedParameter, row.clipSpeed > 0f ? moveSpeed / row.clipSpeed : 1f);
 
-        // The old code makes the whole player shorter to crouch. A clip that crouches itself keeps the model at its full height.
+        // The old code makes the whole player shorter to crouch. The model keeps its full height: the clip is shown as it is.
         float blend = 1f - Mathf.Exp(-modelBlendSpeed * Time.deltaTime);
-        squash = Mathf.Lerp(squash, row.keepSquash ? 1f : 0f, blend);
-        float unsquash = Mathf.Lerp(standHeight / Mathf.Max(0.01f, transform.localScale.y), 1f, squash);
+        float unsquash = standHeight / Mathf.Max(0.01f, transform.localScale.y);
         model.localScale = new Vector3(modelScale.x, modelScale.y * unsquash, modelScale.z);
         offset = Vector3.Lerp(offset, row.modelOffset, blend);
         turn = Mathf.LerpAngle(turn, row.modelTurn, blend);
@@ -215,7 +203,6 @@ public class PlayerAnimation : MonoBehaviour
     {
         offset = Vector3.zero;
         turn = 0f;
-        squash = 0f;
         model.localPosition = modelPosition;
         model.localRotation = modelRotation;
         model.localScale = modelScale;
@@ -231,9 +218,6 @@ public class PlayerAnimation : MonoBehaviour
     private PlayerPose ReadPose()
     {
         moveSpeed = 0f;
-
-        // KneelPose needs a moment to stand up again; until then the bones are still its own.
-        if (kneelPose != null && kneelPose.enabled && !kneelPose.blendFromAnimation && (kneelPose.isKneeling || kneelPose.amount > 0f)) return PlayerPose.Kneel;
 
         if (skydive != null && skydive.enabled)
         {

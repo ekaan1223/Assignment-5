@@ -47,8 +47,6 @@ public class SkydiveIntro : MonoBehaviour
     public GameAudio sounds;
     [Tooltip("Sahnedeki BriefingScreen objesi. Boşsa M'in brief'leri oynamaz.")]
     public BriefingScreen briefingScreen;
-    [Tooltip("Player'daki Kneel Pose. Boşsa Bond inince brief'i ayakta dinler.")]
-    public KneelPose kneelPose;
     [Tooltip("Düşerken üstüne gelen yanan enkaz. Boşsa enkaz gelmez.")]
     public DebrisStorm debrisStorm;
     [Tooltip("Player'daki Player Health. Can biterse düşüş baştan başlar.")]
@@ -133,8 +131,6 @@ public class SkydiveIntro : MonoBehaviour
     public float steerAcceleration = 50f;
     [Tooltip("WASD bırakılınca ne kadar çabuk durduğu. Büyük = hemen durur.")]
     public float steerStop = 35f;
-    [Tooltip("Yana kayarken vücudun yatma açısı.")]
-    public float steerLean = 35f;
     [Tooltip("WASD ile düşüşün ortasından en fazla kaç metre uzağa kayılabilir. Sarı kutu bunun biraz dışında: son parça kancayla gidilir.")]
     public float steerRadius = 30f;
     [Tooltip("Uzaktaki bir parçayı bırakınca oradan en fazla kaç metre daha dışarı kayılabilir.")]
@@ -170,10 +166,6 @@ public class SkydiveIntro : MonoBehaviour
     [Header("Body")]
     [Tooltip("Ayaktan vücudun ortasına yükseklik (metre).")]
     public float bodyMiddle = 0.8f;
-    [Tooltip("Yavaş düşerken öne yatma açısı. 90 = yüzüstü.")]
-    public float slowBodyAngle = 80f;
-    [Tooltip("Shift ile dalarken öne yatma açısı. 90'dan büyük = baş aşağı.")]
-    public float fastBodyAngle = 125f;
     [Tooltip("Vücudun dönme hızı. Büyük = hızlı.")]
     public float bodyTurnSpeed = 5f;
     [Tooltip("Parçaların dönme hızı (derece/saniye).")]
@@ -282,7 +274,6 @@ public class SkydiveIntro : MonoBehaviour
         if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
         if (debrisStorm == null) Debug.LogWarning("SkydiveIntro: Debris Storm boş, düşerken enkaz gelmez.", this);
         if (health == null) Debug.LogWarning("SkydiveIntro: Health boş, can bitince düşüş baştan başlamaz.", this);
-        if (kneelPose == null) Debug.LogWarning("SkydiveIntro: Kneel Pose boş, Bond brief'i ayakta dinler.", this);
         if (planeCrash == null)
         {
             Debug.LogWarning("SkydiveIntro: Plane Crash boş, uçak patlamaz.", this);
@@ -498,8 +489,7 @@ public class SkydiveIntro : MonoBehaviour
         cameraRig.TurnTowards(bodyYaw, 8f, cameraTurnSpeed * dt);
 
         middle = FollowPath(middle, ref slideStep, Vector3.zero, slideSpeed * dt);
-        Quaternion wanted = Quaternion.Euler(-75f, bodyYaw, 0f);
-        SetBody(Quaternion.Slerp(body.rotation, wanted, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
+        TurnBody(dt);
 
         for (int i = 0; i < planeCrash.gear.Count; i++)
         {
@@ -650,7 +640,6 @@ public class SkydiveIntro : MonoBehaviour
     {
         float dt = Time.deltaTime;
         bool holding = heldPiece != null;
-        bool diving = fast && !holding;
         Vector3 steer = Vector3.zero;
 
         if (holding)
@@ -686,12 +675,7 @@ public class SkydiveIntro : MonoBehaviour
             middle += (steerVelocity + Vector3.down * fallSpeed) * dt;
         }
 
-        // Belly down with a lean into the steering direction; head first while diving.
-        float lean = Vector3.Dot(steer, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.right);
-        Quaternion wanted = Quaternion.Euler(diving ? fastBodyAngle : slowBodyAngle, bodyYaw, 0f);
-        wanted = Quaternion.AngleAxis(-lean * steerLean, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.forward) * wanted;
-        if (holding) wanted = TowardsPiece();
-        SetBody(Quaternion.Slerp(body.rotation, wanted, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
+        TurnBody(dt);
 
         // Shake and wide view grow with the falling speed.
         float speed = Mathf.InverseLerp(slowFallSpeed, fastFallSpeed, fallSpeed);
@@ -704,13 +688,10 @@ public class SkydiveIntro : MonoBehaviour
         MoveEffects(middle);
     }
 
-    // Head and raised arms point to the piece, so he hangs on the rope that comes out of his gun.
-    private Quaternion TowardsPiece()
+    // Only left and right: how the body lies in the air is in the animation clip.
+    private void TurnBody(float dt)
     {
-        Vector3 direction = -holdSide;
-        bool upright = new Vector2(direction.x, direction.z).magnitude < 0.1f;
-        float yaw = upright ? bodyYaw : Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
-        return Quaternion.Euler(Vector3.Angle(Vector3.up, direction), yaw, 0f);
+        SetBody(Quaternion.Slerp(body.rotation, Quaternion.Euler(0f, bodyYaw, 0f), 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
     }
 
     // Turns the body around its middle, so it does not swing around the feet.
@@ -944,7 +925,6 @@ public class SkydiveIntro : MonoBehaviour
         if (briefing)
         {
             state = SkydiveState.LandingBriefing;
-            if (kneelPose != null) kneelPose.isKneeling = true;
         }
         else
         {
@@ -955,7 +935,6 @@ public class SkydiveIntro : MonoBehaviour
     private void GiveControl()
     {
         state = SkydiveState.Landed;
-        if (kneelPose != null) kneelPose.isKneeling = false;
         player.canMove = true;
         interaction.enabled = true;
     }

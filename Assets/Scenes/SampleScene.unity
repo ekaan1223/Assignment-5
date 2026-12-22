@@ -283627,7 +283627,6 @@ MonoBehaviour:
   rope: {fileID: 1745821312}
   sounds: {fileID: 1432325266}
   briefingScreen: {fileID: 1116957845}
-  kneelPose: {fileID: 1612260965}
   debrisStorm: {fileID: 1344024229}
   health: {fileID: 1612260966}
   planeCrash: {fileID: 41496247}
@@ -284806,7 +284805,6 @@ MonoBehaviour:
   steerSpeed: 26
   steerAcceleration: 50
   steerStop: 35
-  steerLean: 35
   steerRadius: 715
   steerExtra: 30
   letGoTime: 1
@@ -284822,8 +284820,6 @@ MonoBehaviour:
   parachuteRadius: 12
   parachuteSteerSpeed: 8
   bodyMiddle: 0.8
-  slowBodyAngle: 80
-  fastBodyAngle: 125
   bodyTurnSpeed: 5
   tumbleSpeed: 40
   cameraDistance: 5
@@ -394020,7 +394016,6 @@ GameObject:
   - component: {fileID: 1612260962}
   - component: {fileID: 1612260963}
   - component: {fileID: 1612260964}
-  - component: {fileID: 1612260965}
   - component: {fileID: 1612260966}
   - component: {fileID: 1612260967}
   - component: {fileID: 1612260968}
@@ -394493,52 +394488,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &1612260965
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1612260956}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2fde475311ca9f14991a96036fb566c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::KneelPose
-  hips: {fileID: 427745895}
-  bones:
-  - {fileID: 427745894}
-  - {fileID: 427745893}
-  - {fileID: 427745892}
-  - {fileID: 427745884}
-  - {fileID: 427745883}
-  - {fileID: 427745882}
-  - {fileID: 427745887}
-  - {fileID: 427745886}
-  - {fileID: 427745885}
-  - {fileID: 427745891}
-  - {fileID: 427745890}
-  - {fileID: 427745889}
-  - {fileID: 427745888}
-  kneelAngles:
-  - {x: 9.999974, y: -0, z: -0}
-  - {x: 357.5, y: 0, z: 0}
-  - {x: 8.000001, y: -0, z: -0}
-  - {x: 2.829956, y: 0.21867153, z: 184.09885}
-  - {x: 278.87106, y: 5.6283712, z: 353.63486}
-  - {x: 10.46521, y: 330.9496, z: 0.924916}
-  - {x: 283.58075, y: 78.71415, z: 92.87993}
-  - {x: 282.53268, y: 282.5912, z: 91.29368}
-  - {x: 70.99938, y: 27.974573, z: 359.92816}
-  - {x: 42.713707, y: 336.30634, z: 295.48575}
-  - {x: 357.35886, y: 359.59436, z: 330.40494}
-  - {x: 357.68362, y: 357.41083, z: 31.995417}
-  - {x: 326.79877, y: 245.15991, z: 146.38872}
-  hipsDrop: 0.38
-  blendTime: 0.6
-  blendFromAnimation: 0
-  isKneeling: 0
-  amount: 0
 --- !u!114 &1612260966
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -394578,7 +394527,6 @@ MonoBehaviour:
   player: {fileID: 1612260957}
   interaction: {fileID: 1612260962}
   skydive: {fileID: 1347178129}
-  kneelPose: {fileID: 1612260965}
   bones:
   - {fileID: 427745895}
   - {fileID: 427745887}
@@ -394640,230 +394588,192 @@ MonoBehaviour:
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 1
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 4.5
-    keepSquash: 0
   - pose: 2
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 6
-    keepSquash: 0
   - pose: 3
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 4
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 5
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 1
   - pose: 6
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 3
-    keepSquash: 1
   - pose: 7
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 8
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 1
   - pose: 9
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 10
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 11
     useClip: 1
     modelOffset: {x: 0, y: -0.3, z: 0.15}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 12
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 13
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.1, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 14
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.1, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 15
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 16
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 17
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 18
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   gunPoses:
   - pose: 0
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 1
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 2.364178
-    keepSquash: 0
   - pose: 2
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 4.284924
-    keepSquash: 0
   - pose: 3
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 4
     useClip: 1
-    modelOffset: {x: 0, y: 0.2, z: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 5
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 6
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 2.364178
-    keepSquash: 1
   - pose: 7
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 8
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 9
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 10
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 11
     useClip: 1
     modelOffset: {x: 0, y: -0.8, z: 0.15}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 12
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 13
     useClip: 1
-    modelOffset: {x: 0, y: 0.25, z: 0}
+    modelOffset: {x: 0, y: -0.1, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 14
     useClip: 1
-    modelOffset: {x: 0, y: 0.25, z: 0}
+    modelOffset: {x: 0, y: -0.1, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 15
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 16
     useClip: 1
-    modelOffset: {x: 0, y: -0.6, z: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 17
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   - pose: 18
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
-    keepSquash: 0
   poseParameter: Pose
   speedParameter: MoveSpeed
   gunPoseNumber: 100
