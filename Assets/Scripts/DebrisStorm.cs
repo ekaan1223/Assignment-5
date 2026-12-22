@@ -1,0 +1,187 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>
+/// Burning pieces of the plane that shoot at the falling player from all sides, mostly from below. A hit takes health.
+/// Each one flies to where he would be if he kept falling the same way, so steering, Shift or a grapple dodges it.
+/// Unlike the pieces to hold on to, they glow and leave a trail. SkydiveIntro starts, moves and stops the storm.
+/// </summary>
+public class DebrisStorm : MonoBehaviour
+{
+    [Header("References (Inspector'dan ata)")]
+    [Tooltip("Uçan yanan parçalar. Sırayla tekrar tekrar kullanılırlar.")]
+    public List<Transform> pieces = new List<Transform>();
+    [Tooltip("Her parçanın izi. Sırası Pieces listesiyle aynı.")]
+    public List<TrailRenderer> trails = new List<TrailRenderer>();
+    public PlayerHealth health;
+    public Camera viewCamera;
+    [Tooltip("Sahnedeki GameAudio objesi. Boşsa çarpma sesi çalmaz.")]
+    public GameAudio sounds;
+
+    [Header("Storm")]
+    [Tooltip("Düşüş başlayınca ilk parçaya kadar geçen süre (saniye).")]
+    public float firstDelay = 4f;
+    [Tooltip("İki parça arasındaki süre, düşüşün başında (saniye).")]
+    public float slowInterval = 1.5f;
+    [Tooltip("İki parça arasındaki süre, düşüşün sonuna doğru (saniye).")]
+    public float fastInterval = 0.7f;
+    [Tooltip("Parçaların sıklaşma süresi (saniye).")]
+    public float buildUpTime = 50f;
+    [Tooltip("Parçalar oyuncudan bu kadar uzakta başlar (metre).")]
+    public float startDistance = 90f;
+    [Tooltip("Parçaların oyuncuya yaklaşma hızı (metre/saniye).")]
+    public float slowSpeed = 30f;
+    public float fastSpeed = 45f;
+    [Tooltip("Tam oyuncuya gelen parçaların payı. 0 = hepsi biraz ıskalar, 1 = hepsi üstüne gelir.")]
+    [Range(0f, 1f)] public float aimedShare = 0.5f;
+    [Tooltip("Diğerleri oyuncunun en fazla bu kadar yanından geçer (metre).")]
+    public float missDistance = 8f;
+    [Tooltip("Aşağıdan gelenlerin payı. Kalanı sağdan, soldan, önden, arkadan ve yukarıdan gelir.")]
+    [Range(0f, 1f)] public float fromBelowShare = 0.4f;
+    [Tooltip("Dönme hızı (derece/saniye).")]
+    public float spin = 200f;
+
+    [Header("Hit")]
+    [Tooltip("Oyuncunun ortasına bu kadar yaklaşan parça çarpar (metre).")]
+    public float hitRadius = 1.7f;
+    [Tooltip("Bir çarpmanın hasarı. Toplam can Player Health'te.")]
+    public float damage = 20f;
+
+    [Header("Warning")]
+    [Tooltip("Üstüne gelen parçanın işareti çarpmadan bu kadar önce çıkar (saniye).")]
+    public float warningTime = 1.6f;
+    public string warningText = "!";
+    public int warningFontSize = 44;
+    public Color warningColor = new Color(1f, 0.25f, 0.05f, 1f);
+
+    [Header("State (oyun sırasında izlemek için)")]
+    public float stormTime;
+
+    private Vector3[] velocities;
+    private float[] ages;
+    private float nextTime;
+    private int next;
+    private Vector3 target;
+    private Vector3 targetVelocity;
+    private GUIStyle textStyle;
+
+    private void Awake()
+    {
+        if (pieces.Count == 0 || pieces.Count != trails.Count || health == null || viewCamera == null)
+        {
+            Debug.LogWarning("DebrisStorm: Pieces, Trails, Health ve View Camera Inspector'dan atanmalı. Enkaz gelmez.", this);
+            enabled = false;
+            return;
+        }
+        velocities = new Vector3[pieces.Count];
+        ages = new float[pieces.Count];
+        EndStorm();
+    }
+
+    public void StartStorm()
+    {
+        stormTime = 0f;
+        nextTime = firstDelay;
+    }
+
+    public void EndStorm()
+    {
+        foreach (Transform piece in pieces) piece.gameObject.SetActive(false);
+    }
+
+    /// <summary>Called every frame of the fall. Returns true when a piece hit the player.</summary>
+    public bool Move(Vector3 playerMiddle, float fallSpeed)
+    {
+        if (!enabled) return false;
+
+        target = playerMiddle;
+        targetVelocity = Vector3.down * fallSpeed;
+        stormTime += Time.deltaTime;
+        if (stormTime >= nextTime)
+        {
+            nextTime = stormTime + Mathf.Lerp(slowInterval, fastInterval, stormTime / Mathf.Max(0.01f, buildUpTime));
+            Launch(next);
+            next = (next + 1) % pieces.Count;
+        }
+
+        bool hit = false;
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            if (!pieces[i].gameObject.activeSelf) continue;
+
+            ages[i] += Time.deltaTime;
+            pieces[i].position += velocities[i] * Time.deltaTime;
+            Vector3 axis = new Vector3(Mathf.Sin(i * 1.7f), Mathf.Cos(i * 2.3f), Mathf.Sin(i * 3.1f + 1f));
+            pieces[i].Rotate(axis, spin * Time.deltaTime, Space.World);
+
+            if (Vector3.Distance(pieces[i].position, target) < hitRadius)
+            {
+                pieces[i].gameObject.SetActive(false);
+                health.TakeDamage(damage);
+                if (sounds != null) sounds.PlayDebrisHit();
+                hit = true;
+            }
+            else if (ages[i] > startDistance * 2f / slowSpeed)
+            {
+                pieces[i].gameObject.SetActive(false);
+            }
+        }
+        return hit;
+    }
+
+    private void Launch(int i)
+    {
+        // The side it comes from.
+        Vector2 circle = Random.insideUnitCircle.normalized;
+        Vector3 side = new Vector3(circle.x, Random.Range(-0.4f, 0.5f), circle.y);
+        if (Random.value < fromBelowShare) side = new Vector3(circle.x * 0.6f, -1f, circle.y * 0.6f);
+        side.Normalize();
+
+        Vector3 miss = Random.value < aimedShare ? Vector3.zero : Random.onUnitSphere * Random.Range(hitRadius, missDistance);
+        pieces[i].position = target + side * startDistance + miss;
+        velocities[i] = targetVelocity - side * Random.Range(slowSpeed, fastSpeed);
+        ages[i] = 0f;
+        trails[i].Clear();
+        pieces[i].gameObject.SetActive(true);
+        trails[i].Clear();
+    }
+
+    /// <summary>A "!" on every piece that is about to hit. At the screen edge when it comes from outside the view.</summary>
+    public void DrawWarnings()
+    {
+        if (!enabled) return;
+
+        if (textStyle == null)
+        {
+            textStyle = new GUIStyle(GUI.skin.label);
+            textStyle.alignment = TextAnchor.MiddleCenter;
+            textStyle.fontStyle = FontStyle.Bold;
+        }
+        textStyle.fontSize = warningFontSize;
+
+        for (int i = 0; i < pieces.Count; i++)
+        {
+            if (!pieces[i].gameObject.activeSelf) continue;
+
+            // When and how close it will pass if nothing changes.
+            Vector3 way = target - pieces[i].position;
+            Vector3 speed = velocities[i] - targetVelocity;
+            float time = Vector3.Dot(way, speed) / Mathf.Max(0.01f, speed.sqrMagnitude);
+            if (time < 0f || time > warningTime || (way - speed * time).magnitude > hitRadius * 1.5f) continue;
+
+            Vector3 screen = viewCamera.WorldToScreenPoint(pieces[i].position);
+            Vector2 fromMiddle = new Vector2(screen.x - Screen.width * 0.5f, screen.y - Screen.height * 0.5f);
+            Vector2 edge = new Vector2(Screen.width * 0.5f - 60f, Screen.height * 0.5f - 60f);
+            bool behind = screen.z < 0f;
+            if (behind) fromMiddle = -fromMiddle;
+            float outside = Mathf.Max(Mathf.Abs(fromMiddle.x) / edge.x, Mathf.Abs(fromMiddle.y) / edge.y);
+            if (behind || outside > 1f) fromMiddle /= Mathf.Max(0.001f, outside);
+
+            Rect rect = new Rect(Screen.width * 0.5f + fromMiddle.x - 50f, Screen.height * 0.5f - fromMiddle.y - 50f, 100f, 100f);
+            textStyle.normal.textColor = Color.black;
+            GUI.Label(new Rect(rect.x + 3f, rect.y + 3f, rect.width, rect.height), warningText, textStyle);
+            textStyle.normal.textColor = warningColor;
+            GUI.Label(rect, warningText, textStyle);
+        }
+    }
+}

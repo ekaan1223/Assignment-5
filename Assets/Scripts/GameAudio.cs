@@ -53,6 +53,9 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Sarı kutuyu (paraşüt) toplama sesi.")]
     public AudioClip parachutePickUp;
     [Range(0f, 1f)] public float parachutePickUpVolume = 0.8f;
+    [Tooltip("Yanan enkazın Bond'a çarpması.")]
+    public AudioClip debrisHit;
+    [Range(0f, 1f)] public float debrisHitVolume = 0.9f;
     [Tooltip("Paraşütün açılması. Toplama sesiyle birlikte çalar.")]
     public AudioClip parachute;
     [Range(0f, 1f)] public float parachuteVolume = 0.9f;
@@ -132,6 +135,7 @@ public class GameAudio : MonoBehaviour
         if (fallingWind == null) empty += " Falling Wind,";
         if (pickUp == null) empty += " Pick Up,";
         if (parachutePickUp == null) empty += " Parachute Pick Up,";
+        if (debrisHit == null) empty += " Debris Hit,";
         if (parachute == null) empty += " Parachute,";
         if (landing == null) empty += " Landing,";
         if (landingBriefing == null) empty += " Landing Briefing,";
@@ -222,6 +226,7 @@ public class GameAudio : MonoBehaviour
     public void PlayPickUp() { PlayOnce(pickUp, pickUpVolume); }
     public void PlayGrapple() { PlayOnce(grapple, grappleVolume); }
     public void PlayParachutePickUp() { PlayOnce(parachutePickUp, parachutePickUpVolume); }
+    public void PlayDebrisHit() { PlayOnce(debrisHit, debrisHitVolume); }
     public void PlayParachute() { PlayOnce(parachute, parachuteVolume); }
     public void PlayLanding()
     {

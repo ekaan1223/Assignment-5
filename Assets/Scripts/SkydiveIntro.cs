@@ -22,7 +22,7 @@ public enum SkydiveState
 /// just before he reaches it the plane blows up and he slides out together with the gear. Then he falls with the rubble:
 /// Shift falls faster (to catch up with things below), releasing it slows down. First the purple box (grapple gun, E),
 /// then grapple from piece to piece to the yellow box (parachute, E), then glide down to the landing point.
-/// Too low without a parachute: the fall starts again. Every reference is assigned in the Inspector.
+/// Burning debris shoots at him on the way (DebrisStorm). Too low without a parachute, or no health left: the fall starts again. Every reference is assigned in the Inspector.
 /// </summary>
 public class SkydiveIntro : MonoBehaviour
 {
@@ -49,6 +49,10 @@ public class SkydiveIntro : MonoBehaviour
     public BriefingScreen briefingScreen;
     [Tooltip("Player'daki Kneel Pose. Boşsa Bond inince brief'i ayakta dinler.")]
     public KneelPose kneelPose;
+    [Tooltip("Düşerken üstüne gelen yanan enkaz. Boşsa enkaz gelmez.")]
+    public DebrisStorm debrisStorm;
+    [Tooltip("Player'daki Player Health. Can biterse düşüş baştan başlar.")]
+    public PlayerHealth health;
 
     [Header("Places (Inspector'dan ata)")]
     [Tooltip("Yanan uçak. Boşsa patlama olmaz, oyuncu kapaktan atlayınca düşüş başlar.")]
@@ -82,6 +86,8 @@ public class SkydiveIntro : MonoBehaviour
     public float catchTime = 0.5f;
     [Tooltip("Atladıktan sonra projektörlerin yakalayamadığı süre (saniye).")]
     public float safeTime = 3f;
+    [Tooltip("Bundan yukarıda projektörler oyuncuya yetişmez (iniş noktasından metre).")]
+    public float searchlightReach = 1300f;
     [Tooltip("Yukarıdayken sis yoğunluğu. Küçük = yer daha uzaktan görünür. İnince normal sis geri gelir.")]
     public float skyFogDensity = 0.0022f;
     [Tooltip("Bu yükseklikten sonra sis tamamen seyrek (metre).")]
@@ -199,6 +205,8 @@ public class SkydiveIntro : MonoBehaviour
     public string holdHint = "Look at the next piece    WASD / Space to let go";
     public string caughtWord = "SPOTTED!";
     public string tooLowWord = "TOO LOW!";
+    public string hitWord = "OUCH!";
+    public string deadWord = "K.O.!";
     public string landWord = "THUD!";
     public int objectiveFontSize = 26;
     public Color gunColor = new Color(0.75f, 0.2f, 1f, 1f);
@@ -239,6 +247,7 @@ public class SkydiveIntro : MonoBehaviour
     private Vector3 parachuteStart;
     private float litTime;
     private float safeTimeLeft;
+    private float hitShake;
     private float currentRadius;
     private float letGoTimer;
     private bool steerReleased;
@@ -265,6 +274,8 @@ public class SkydiveIntro : MonoBehaviour
         if (sounds == null) Debug.LogWarning("SkydiveIntro: Sounds boş, açılışta ses çalmaz.", this);
         else sounds.section = skipIntro ? MusicSection.Game : MusicSection.Plane;
         if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
+        if (debrisStorm == null) Debug.LogWarning("SkydiveIntro: Debris Storm boş, düşerken enkaz gelmez.", this);
+        if (health == null) Debug.LogWarning("SkydiveIntro: Health boş, can bitince düşüş baştan başlamaz.", this);
         if (kneelPose == null) Debug.LogWarning("SkydiveIntro: Kneel Pose boş, Bond brief'i ayakta dinler.", this);
         if (planeCrash == null)
         {
@@ -365,13 +376,25 @@ public class SkydiveIntro : MonoBehaviour
         else
         {
             UpdateActions();
-            if (state != SkydiveState.OpeningParachute && height < tooLowHeight)
+            if (state == SkydiveState.OpeningParachute) return;
+
+            if (debrisStorm != null && debrisStorm.Move(middle, fallSpeed))
             {
-                Say(tooLowWord);
-                LetGo();
-                state = SkydiveState.Restarting;
+                hitShake = 1f;
+                Say(hitWord);
             }
+            if (health != null && health.isDead) FailFall(deadWord);
+            else if (height < tooLowHeight) FailFall(tooLowWord);
         }
+    }
+
+    // The screen goes black, then RestartFall.
+    private void FailFall(string word)
+    {
+        Say(word);
+        LetGo();
+        if (debrisStorm != null) debrisStorm.EndStorm();
+        state = SkydiveState.Restarting;
     }
 
     // ---------- Burning plane ----------
@@ -575,6 +598,8 @@ public class SkydiveIntro : MonoBehaviour
         parachuteBox.gameObject.SetActive(true);
         if (windLines != null) windLines.Play();
         if (clouds != null) clouds.Play();
+        if (health != null) health.Heal();
+        if (debrisStorm != null) debrisStorm.StartStorm();
         TurnCamera(cameraPitch);
     }
 
@@ -645,7 +670,8 @@ public class SkydiveIntro : MonoBehaviour
 
         // Shake and wide view grow with the falling speed.
         float speed = Mathf.InverseLerp(slowFallSpeed, fastFallSpeed, fallSpeed);
-        cameraRig.shakeAmount = Mathf.Lerp(slowShake, fastShake, speed);
+        hitShake = Mathf.MoveTowards(hitShake, 0f, dt / 0.6f);
+        cameraRig.shakeAmount = Mathf.Lerp(slowShake, fastShake, speed) + hitShake * 1.5f;
         SetWind(Mathf.Lerp(0.6f, 1f, speed));
         cameraRig.extraFieldOfView = fastFieldOfView * speed;
         UpdateCameraTurn();
@@ -770,6 +796,8 @@ public class SkydiveIntro : MonoBehaviour
     private void OpenParachute()
     {
         state = SkydiveState.OpeningParachute;
+        if (debrisStorm != null) debrisStorm.EndStorm();
+        if (health != null) health.Heal();
         target = null;
         player.isSkydiving = false;
         if (sounds != null)
@@ -958,7 +986,7 @@ public class SkydiveIntro : MonoBehaviour
         float caught = 0f;
         foreach (SearchlightSeeker searchlight in searchlights)
         {
-            if (searchlight != null) caught = Mathf.Max(caught, searchlight.onTarget);
+            if (searchlight != null && height < searchlightReach) caught = Mathf.Max(caught, searchlight.onTarget);
         }
 
         // One light held on him long enough: all of them stay on him until he lands.
@@ -1018,6 +1046,7 @@ public class SkydiveIntro : MonoBehaviour
             bool hasGun = interaction.hasGrappleGun;
             DrawObjective(hasGun ? parachuteObjective : gunObjective, hasGun ? parachuteColor : gunColor);
             DrawMarker(hasGun ? parachuteBox : grappleGunBox, hasGun ? parachuteColor : gunColor);
+            if (debrisStorm != null) debrisStorm.DrawWarnings();
 
             string text = "";
             if (target != null && CanPickUp(target)) text = target == grappleGunBox ? gunPrompt : parachutePrompt;
