@@ -119,8 +119,8 @@ public class SkydiveIntro : MonoBehaviour
     public float slowFallSpeed = 14f;
     [Tooltip("Shift basılıyken düşme hızı (metre/saniye).")]
     public float fastFallSpeed = 32f;
-    [Tooltip("Enkazın düşme hızı. Yavaş ile hızlı arasında olmalı ki Shift ile yetişilsin, bırakınca o yetişsin.")]
-    public float rubbleFallSpeed = 20f;
+    [Tooltip("Aranan kutu oyuncunun üstünde kalınca enkazın düşme hızı, geri yetişsin diye. Kutu aşağıdayken enkaz Slow Fall Speed ile düşer, yani kutu oyuncudan uzaklaşmaz.")]
+    public float rubbleFallSpeed = 26f;
     [Tooltip("Düşme hızının ne kadar çabuk değiştiği.")]
     public float fallAcceleration = 45f;
     [Tooltip("WASD ile havada yana kayma hızı (metre/saniye).")]
@@ -131,7 +131,7 @@ public class SkydiveIntro : MonoBehaviour
     public float steerStop = 35f;
     [Tooltip("Yana kayarken vücudun yatma açısı.")]
     public float steerLean = 35f;
-    [Tooltip("WASD ile enkazın ortasından en fazla kaç metre uzağa kayılabilir. Sarı kutu bunun dışında: oraya kancayla gidilir.")]
+    [Tooltip("WASD ile düşüşün ortasından en fazla kaç metre uzağa kayılabilir. Sarı kutu bunun biraz dışında: son parça kancayla gidilir.")]
     public float steerRadius = 30f;
     [Tooltip("Uzaktaki bir parçayı bırakınca oradan en fazla kaç metre daha dışarı kayılabilir.")]
     public float steerExtra = 15f;
@@ -217,6 +217,8 @@ public class SkydiveIntro : MonoBehaviour
     [Header("State (oyun sırasında izlemek için)")]
     public SkydiveState state = SkydiveState.PlaneOpening;
     public float fallSpeed;
+    [Tooltip("Enkazın şu anki düşme hızı.")]
+    public float rubbleSpeed;
     [Tooltip("İniş noktasından yükseklik (metre).")]
     public float height;
     public Transform target;
@@ -574,6 +576,7 @@ public class SkydiveIntro : MonoBehaviour
             middle = body.position + Vector3.up * bodyMiddle;
             bodyYaw = body.eulerAngles.y;
         }
+        rubbleSpeed = slowFallSpeed;
         safeTimeLeft = safeTime;
         currentRadius = steerRadius;
         letGoTimer = letGoTime;
@@ -605,7 +608,11 @@ public class SkydiveIntro : MonoBehaviour
 
     private void MoveRubble()
     {
-        rubbleRoot.position += Vector3.down * (rubbleFallSpeed * Time.deltaTime);
+        // The box we look for never runs away: the rubble falls like the player without Shift, and faster while the box is above him.
+        Transform goal = interaction.hasGrappleGun ? parachuteBox : grappleGunBox;
+        float above = Mathf.InverseLerp(0f, 10f, goal.position.y - middle.y);
+        rubbleSpeed = Mathf.MoveTowards(rubbleSpeed, Mathf.Lerp(slowFallSpeed, rubbleFallSpeed, above), 20f * Time.deltaTime);
+        rubbleRoot.position += Vector3.down * (rubbleSpeed * Time.deltaTime);
         if (gearTime < gearSpreadTime)
         {
             gearTime += Time.deltaTime;
@@ -632,10 +639,10 @@ public class SkydiveIntro : MonoBehaviour
         if (holding)
         {
             // Fall with the piece; the rope pulls the player to his place next to it.
-            fallSpeed = rubbleFallSpeed;
+            fallSpeed = rubbleSpeed;
             steerVelocity = Vector3.zero;
             Vector3 place = heldPiece.position + holdSide * holdDistance;
-            middle = Vector3.MoveTowards(middle + Vector3.down * (rubbleFallSpeed * dt), place, pullSpeed * dt);
+            middle = Vector3.MoveTowards(middle + Vector3.down * (rubbleSpeed * dt), place, pullSpeed * dt);
             if (state == SkydiveState.Pulling && Vector3.Distance(middle, place) < 0.1f) state = SkydiveState.Holding;
         }
         else
