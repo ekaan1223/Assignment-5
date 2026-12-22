@@ -1,8 +1,10 @@
 using UnityEngine;
 
 /// <summary>
-/// Comic-style frost that creeps in from the screen edges while the game is in slow motion (bullet time),
-/// and melts away when time returns to normal. Ink outline + flat pale ice + white highlights, like a comic panel.
+/// Slow motion (bullet time) look. While the game is slowed, the ComicInk screen shader turns the picture grey,
+/// draws heavier ink and grows frosted glass in from the screen edges; it all melts away when time is normal again.
+/// The shader settings (grey amount, frost width, blur, tint, extra ink) are on M_PostProcess_ComicInk_01a.
+/// Optional: flat comic ice crystals drawn on top (Draw Ice Crystals).
 /// Put it on the Main Camera and drag the Player into "Player".
 /// </summary>
 public class FrostOverlay : MonoBehaviour
@@ -11,8 +13,10 @@ public class FrostOverlay : MonoBehaviour
     public PlayerController player;
 
     [Header("Look")]
-    [Tooltip("Buzun en güçlü hali. 1 = tam, 0.5 = yarı.")]
+    [Tooltip("Efektin en güçlü hali. 1 = tam, 0.5 = yarı.")]
     public float strength = 1f;
+    [Tooltip("Açıksa buzlu camın üstüne düz çizgi roman buz kristalleri de çizilir.")]
+    public bool drawIceCrystals = false;
     [Tooltip("Buzun ekranın kenarından ne kadar içeri girdiği. 0.35 = kenardan ekranın yaklaşık üçte biri.")]
     public float frostWidth = 0.35f;
     public Color iceColor = new Color(0.75f, 0.92f, 1f, 0.75f);
@@ -43,11 +47,19 @@ public class FrostOverlay : MonoBehaviour
     {
         bool slow = player != null && player.isSlowMotion;
         amount = Mathf.MoveTowards(amount, slow ? 1f : 0f, speed * Time.unscaledDeltaTime);
+
+        // Tells the ComicInk screen shader how strong the grey + frosted glass should be.
+        Shader.SetGlobalFloat("_POWFrost", amount * strength);
+    }
+
+    private void OnDisable()
+    {
+        Shader.SetGlobalFloat("_POWFrost", 0f);
     }
 
     private void OnGUI()
     {
-        if (amount <= 0.001f || strength <= 0f) return;
+        if (!drawIceCrystals || amount <= 0.001f || strength <= 0f) return;
         if (frames == null || builtSteps != steps || builtSize != textureSize) BuildFrames();
 
         // Pick the frame for how far the frost has grown, and fade between two frames for smoothness.

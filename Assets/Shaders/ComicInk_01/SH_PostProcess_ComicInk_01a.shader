@@ -46,6 +46,13 @@ Shader "POW/PostProcess/ComicInk"
         _HatchLevel ("Hatch Level", Float) = 0.24
         _HatchSpacing ("Hatch Spacing (pixels at 1080p)", Float) = 7
         _HatchStrength ("Hatch Strength", Float) = 0.7
+
+        [Header(Slow Motion Frost)]
+        _FrostGray ("Frost Grey (1 = fully grey)", Float) = 0.85
+        _FrostWidth ("Frost Width (part of the screen)", Float) = 0.22
+        _FrostBlur ("Frosted Glass Blur (pixels at 1080p)", Float) = 7
+        _FrostTint ("Frost Tint", Color) = (0.8, 0.92, 1, 1)
+        _FrostInkBoost ("Extra Ink During Frost", Float) = 0.6
     }
     SubShader
     {
@@ -70,7 +77,12 @@ Shader "POW/PostProcess/ComicInk"
             float _LineWidth, _LineStrength, _DepthThreshold, _NormalThreshold, _NormalLineDistance, _LineDistance;
             float _PaintRadius, _Exposure, _Saturation, _Bands, _BandSoftness;
             float _InkLevel, _HatchLevel, _HatchSpacing, _HatchStrength;
+            float4 _FrostTint;
+            float _FrostGray, _FrostWidth, _FrostBlur, _FrostInkBoost;
             CBUFFER_END
+
+            // Set from code (FrostOverlay) while the game is in slow motion: 0 = off, 1 = full frost.
+            float _POWFrost;
 
             float3 Src(float2 uv) { return min(SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, uv, 0).rgb, 8.0); }
             float Eye(float2 uv) { return LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams); }
@@ -186,7 +198,32 @@ Shader "POW/PostProcess/ComicInk"
                 if (!sky) ink = max(ink, DetailInk(uv, px, Eye(uv)) * (1 - vivid));
                 ink = max(ink, Contour(uv + shake, px));
 
+                // Slow motion: heavier ink and a greyer picture.
+                ink = saturate(ink * (1 + _POWFrost * _FrostInkBoost));
                 float3 result = lerp(col, _InkColor.rgb, ink);
+                result = lerp(Luminance(result).xxx, result, 1 - _POWFrost * _FrostGray);
+
+                // Slow motion: frosted glass creeping in from the screen edges, with an ink rim like a comic panel.
+                if (_POWFrost > 0.001)
+                {
+                    float edgeN = min(min(uv.x, 1 - uv.x), min(uv.y, 1 - uv.y));
+                    float n = Noise(p / 18) * 0.6 + Noise(p / 5) * 0.4;
+                    float reach = _FrostWidth * _POWFrost;
+                    float d = edgeN + (n - 0.5) * _FrostWidth * 0.5;
+                    float rimW = 2.5 * px.y;
+                    float mask = 1 - smoothstep(reach - rimW, reach, d);
+                    if (mask > 0)
+                    {
+                        float2 j = (float2(Noise(p * 0.9), Noise(p * 0.9 + 37.1)) - 0.5) * 2 * _FrostBlur * px;
+                        float3 glass = (Src(uv + j) + Src(uv - j.yx) + Src(uv + j.yx * 0.5)) / 3 * _Exposure;
+                        glass = lerp(Luminance(glass).xxx, glass, 0.3) * 0.6 + _FrostTint.rgb * 0.5;
+                        float streak = step(0.78, Noise(float2(p.x * 0.05 + p.y * 0.02, p.y * 0.3)));
+                        glass = lerp(glass, 1, streak * 0.45);
+                        result = lerp(result, glass, mask);
+                    }
+                    float rim = 1 - smoothstep(rimW * 0.5, rimW, abs(d - reach));
+                    result = lerp(result, _InkColor.rgb, rim * step(0.02, reach));
+                }
                 float2 size = _ScreenParams.xy / scale;
                 float edge = min(min(p.x, size.x - p.x), min(p.y, size.y - p.y)) + (Noise(p / 30) - 0.5) * 2;
                 if (_GutterWidth > 0)

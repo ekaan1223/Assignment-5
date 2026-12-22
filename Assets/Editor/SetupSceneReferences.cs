@@ -66,6 +66,14 @@ public static class SetupSceneReferences
             if (player.sprintAction == null) { player.sprintAction = sprint; report.Add("PlayerController.sprintAction"); }
             if (player.cameraTransform == null) { player.cameraTransform = cameraObject.transform; report.Add("PlayerController.cameraTransform"); }
             if (player.comicWords == null) { player.comicWords = comicWords; report.Add("PlayerController.comicWords"); }
+            if (player.slowMotionAudio == null)
+            {
+                // An empty Audio Source for the slow motion sounds; the clips stay empty until chosen.
+                AudioSource source = Undo.AddComponent<AudioSource>(playerObject);
+                source.playOnAwake = false;
+                player.slowMotionAudio = source;
+                report.Add("PlayerController.slowMotionAudio (new Audio Source on Player)");
+            }
             EditorUtility.SetDirty(player);
         }
 
