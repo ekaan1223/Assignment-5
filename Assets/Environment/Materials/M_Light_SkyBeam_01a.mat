@@ -27,8 +27,9 @@ Material:
     m_Floats:
     - _EdgeSoftness: 2
     - _EndFade: 1
+    - _InsideStrength: 0.02
     - _NearFade: 25
-    - _Strength: 0.26
+    - _Strength: 0.2
     m_Colors:
     - _Color: {r: 0.75, g: 0.85, b: 1, a: 1}
   m_BuildTextureStacks: []

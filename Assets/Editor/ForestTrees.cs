@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -18,24 +19,29 @@ public static class ForestTrees
     [MenuItem("POW/Make Forest Fast")]
     public static void MakeFast()
     {
-        Terrain terrain = Terrain.activeTerrain;
-        if (terrain == null || terrain.terrainData.treeInstanceCount == 0)
+        List<Terrain> terrains = TerrainsWithTrees();
+        if (terrains.Count == 0)
         {
             Debug.LogError("POW forest: no terrain with trees in the open scene, nothing changed.");
             return;
         }
 
-        TerrainData data = terrain.terrainData;
-        TreePrototype[] kinds = data.treePrototypes;
+        int count = 0;
         GameObject root = new GameObject(forestName);
-        foreach (TreeInstance tree in data.treeInstances)
+        foreach (Terrain terrain in terrains)
         {
-            GameObject prefab = kinds[tree.prototypeIndex].prefab;
-            GameObject copy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
-            Vector3 size = prefab.transform.localScale;
-            copy.transform.localPosition = Vector3.Scale(tree.position, data.size);
-            copy.transform.localRotation = Quaternion.Euler(0f, tree.rotation * Mathf.Rad2Deg, 0f);
-            copy.transform.localScale = new Vector3(size.x * tree.widthScale, size.y * tree.heightScale, size.z * tree.widthScale);
+            TerrainData data = terrain.terrainData;
+            TreePrototype[] kinds = data.treePrototypes;
+            foreach (TreeInstance tree in data.treeInstances)
+            {
+                GameObject prefab = kinds[tree.prototypeIndex].prefab;
+                GameObject copy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+                Vector3 size = prefab.transform.localScale;
+                copy.transform.localPosition = terrain.transform.position + Vector3.Scale(tree.position, data.size);
+                copy.transform.localRotation = Quaternion.Euler(0f, tree.rotation * Mathf.Rad2Deg, 0f);
+                copy.transform.localScale = new Vector3(size.x * tree.widthScale, size.y * tree.heightScale, size.z * tree.widthScale);
+                count++;
+            }
         }
 
         GameObject forestPrefab = PrefabUtility.SaveAsPrefabAsset(root, forestPath);
@@ -46,23 +52,41 @@ public static class ForestTrees
             return;
         }
 
-        RemoveForest(terrain);
-        GameObject forest = (GameObject)PrefabUtility.InstantiatePrefab(forestPrefab, terrain.gameObject.scene);
-        forest.transform.position = terrain.transform.position;
+        RemoveForest(terrains[0]);
+        GameObject forest = (GameObject)PrefabUtility.InstantiatePrefab(forestPrefab, terrains[0].gameObject.scene);
         Undo.RegisterCreatedObjectUndo(forest, "Make forest fast");
-        SetTerrainTrees(terrain, false);
-        Debug.Log("POW forest: " + data.treeInstanceCount + " trees are now one fast forest object. Save the scene to keep it.", forest);
+        foreach (Terrain terrain in terrains) SetTerrainTrees(terrain, false);
+
+        // The old forest object is gone, so the grapple's Forest field gets the new one.
+        foreach (PlayerInteraction interaction in Object.FindObjectsByType<PlayerInteraction>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            Undo.RecordObject(interaction, "Make forest fast");
+            interaction.forest = forest.transform;
+            EditorUtility.SetDirty(interaction);
+        }
+        Debug.Log("POW forest: " + count + " trees are now one fast forest object. Save the scene to keep it.", forest);
     }
 
     [MenuItem("POW/Back To Terrain Trees")]
     public static void BackToTerrain()
     {
-        Terrain terrain = Terrain.activeTerrain;
-        if (terrain == null) return;
+        List<Terrain> terrains = TerrainsWithTrees();
+        if (terrains.Count == 0) return;
 
-        RemoveForest(terrain);
-        SetTerrainTrees(terrain, true);
-        Debug.Log("POW forest: the terrain draws its own trees again.", terrain);
+        RemoveForest(terrains[0]);
+        foreach (Terrain terrain in terrains) SetTerrainTrees(terrain, true);
+        Debug.Log("POW forest: the terrain draws its own trees again.");
+    }
+
+    // The map has several terrain tiles; only some of them have trees.
+    static List<Terrain> TerrainsWithTrees()
+    {
+        List<Terrain> found = new List<Terrain>();
+        foreach (Terrain terrain in Terrain.activeTerrains)
+        {
+            if (terrain.terrainData != null && terrain.terrainData.treeInstanceCount > 0) found.Add(terrain);
+        }
+        return found;
     }
 
     static void RemoveForest(Terrain terrain)

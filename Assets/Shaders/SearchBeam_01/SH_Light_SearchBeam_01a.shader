@@ -9,6 +9,7 @@ Shader "POW/SearchBeam_01a"
         _EdgeSoftness ("Edge Softness", Float) = 2
         _EndFade ("Fade Toward The End", Float) = 1
         _NearFade ("Fade Near The Camera (m)", Float) = 25
+        _InsideStrength ("Strength Seen From Inside", Float) = 0.025
     }
     SubShader
     {
@@ -17,7 +18,7 @@ Shader "POW/SearchBeam_01a"
         {
             Blend One One
             ZWrite Off
-            Cull Back
+            Cull Off
 
             HLSLPROGRAM
             #pragma vertex Vert
@@ -30,6 +31,7 @@ Shader "POW/SearchBeam_01a"
                 float _EdgeSoftness;
                 float _EndFade;
                 float _NearFade;
+                float _InsideStrength;
             CBUFFER_END
 
             struct Attributes
@@ -61,12 +63,13 @@ Shader "POW/SearchBeam_01a"
                 return output;
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            half4 Frag(Varyings input, bool isFront : SV_IsFrontFace) : SV_Target
             {
                 float3 toCamera = GetCameraPositionWS() - input.positionWS;
                 float viewDistance = length(toCamera);
-                float facing = saturate(dot(normalize(input.normalWS), toCamera / max(viewDistance, 0.001)));
+                float facing = abs(dot(normalize(input.normalWS), toCamera / max(viewDistance, 0.001))); // both sides, so the beam also shows from inside
                 float light = pow(facing, _EdgeSoftness) * pow(saturate(1 - input.along), _EndFade) * saturate(viewDistance / max(_NearFade, 0.001));
+                light *= isFront ? 1 : _InsideStrength; // inside the beam only a hint of light, or it would hide the view
                 return half4(_Color.rgb * (light * _Strength), 1);
             }
             ENDHLSL

@@ -95,6 +95,8 @@ public class ThirdPersonCamera : MonoBehaviour
     public bool isZooming;
     [Tooltip("Sarsıntının şu anki gücü. 0 = yok, 1 = tam. SkydiveIntro ayarlar.")]
     public float shakeAmount;
+    [Tooltip("Açıksa kamera bakış noktasını yumuşatmadan, tam takip eder. Düşerken SkydiveIntro açar.")]
+    public bool followExactly;
     [Tooltip("Görüş açısına eklenen derece (hızlı düşme hissi). SkydiveIntro ayarlar.")]
     public float extraFieldOfView;
     [Tooltip("Casus görüşünde karakterin ne kadar saydamlaştığı (0 = hiç). SpyVision ayarlar.")]
@@ -192,7 +194,7 @@ public class ThirdPersonCamera : MonoBehaviour
 
         float blend = 1f - Mathf.Exp(-viewBlendSpeed * Time.unscaledDeltaTime);
         Vector3 wantedOffset = isPeeking ? new Vector3(0f, peekHeight, 0f) : targetOffset;
-        currentOffset = Vector3.Lerp(currentOffset, wantedOffset, blend);
+        currentOffset = followExactly ? wantedOffset : Vector3.Lerp(currentOffset, wantedOffset, blend);
         float side = shoulderLeft ? -1f : 1f;
         currentShoulder = Mathf.Lerp(currentShoulder, (isPeeking ? peekShoulder : normalShoulder) * side, blend);
         float wantedDistance = isPeeking ? peekDistance : maxDistance;

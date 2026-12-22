@@ -66,10 +66,14 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("Projektör oyuncuyu yakalayınca onu aydınlatan ışık.")]
     public Light caughtLight;
     public float caughtIntensity = 40f;
+    [Tooltip("Bir projektör oyuncuyu bu kadar süre aydınlatırsa yakalamış olur; o andan sonra hepsi inene kadar üstünde kalır (saniye).")]
+    public float catchTime = 0.5f;
+    [Tooltip("Atladıktan sonra projektörlerin yakalayamadığı süre (saniye).")]
+    public float safeTime = 3f;
     [Tooltip("Yukarıdayken sis yoğunluğu. Küçük = yer daha uzaktan görünür. İnince normal sis geri gelir.")]
     public float skyFogDensity = 0.0022f;
     [Tooltip("Bu yükseklikten sonra sis tamamen seyrek (metre).")]
-    public float skyFogHeight = 350f;
+    public float skyFogHeight = 100f;
 
     [Header("Falling")]
     [Tooltip("Uçaktan bu kadar aşağı düşünce serbest düşüş başlar (metre).")]
@@ -81,25 +85,31 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("Enkazın düşme hızı. Yavaş ile hızlı arasında olmalı ki Shift ile yetişilsin, bırakınca o yetişsin.")]
     public float rubbleFallSpeed = 20f;
     [Tooltip("Düşme hızının ne kadar çabuk değiştiği.")]
-    public float fallAcceleration = 25f;
+    public float fallAcceleration = 45f;
     [Tooltip("WASD ile havada yana kayma hızı (metre/saniye).")]
-    public float steerSpeed = 9f;
+    public float steerSpeed = 16f;
     [Tooltip("Yana kaymanın ne kadar çabuk hızlandığı.")]
-    public float steerAcceleration = 18f;
-    [Tooltip("Enkazın ortasından bu kadar uzaklaşınca rüzgar geri iter (metre). Sarı kutu bunun dışında: oraya kancayla gidilir.")]
-    public float windRadius = 22f;
-    [Tooltip("Rüzgarın geri itme gücü. 0 = kapalı.")]
-    public float windStrength = 0.6f;
+    public float steerAcceleration = 50f;
+    [Tooltip("WASD bırakılınca ne kadar çabuk durduğu. Büyük = hemen durur.")]
+    public float steerStop = 35f;
+    [Tooltip("Yana kayarken vücudun yatma açısı.")]
+    public float steerLean = 35f;
+    [Tooltip("WASD ile enkazın ortasından en fazla kaç metre uzağa kayılabilir. Sarı kutu bunun dışında: oraya kancayla gidilir.")]
+    public float steerRadius = 30f;
+    [Tooltip("Uzaktaki bir parçayı bırakınca oradan en fazla kaç metre daha dışarı kayılabilir.")]
+    public float steerExtra = 15f;
+    [Tooltip("Parçayı bırakınca düşme hızının yumuşakça değiştiği süre (saniye). Büyük = daha yumuşak bırakma.")]
+    public float letGoTime = 1f;
     [Tooltip("Paraşütsüz bu kadar alçalınca (iniş noktasından metre) uçağa geri dönülür.")]
     public float tooLowHeight = 130f;
 
     [Header("Picking up and grappling")]
     [Tooltip("Kutular en fazla kaç metreden E ile alınır.")]
-    public float pickUpRange = 4f;
+    public float pickUpRange = 6f;
     [Tooltip("Havada kancanın menzili (metre).")]
     public float grappleRange = 30f;
     [Tooltip("Ekranın ortasından en fazla bu kadar derece uzaktaki parça hedef olur.")]
-    public float aimAngle = 10f;
+    public float aimAngle = 14f;
     [Tooltip("Kancayla çekilme hızı (metre/saniye).")]
     public float pullSpeed = 32f;
     [Tooltip("Parçaya tutununca aradaki mesafe (metre).")]
@@ -112,7 +122,9 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("Paraşütle inerken Shift basılıyken düşme hızı.")]
     public float parachuteFastSpeed = 14f;
     [Tooltip("Paraşütle iniş noktasından en fazla kaç metre uzağa kayılabilir.")]
-    public float parachuteRadius = 6f;
+    public float parachuteRadius = 12f;
+    [Tooltip("Paraşütle WASD ile yana kayma hızı (metre/saniye).")]
+    public float parachuteSteerSpeed = 8f;
 
     [Header("Body")]
     [Tooltip("Ayaktan vücudun ortasına yükseklik (metre).")]
@@ -148,7 +160,8 @@ public class SkydiveIntro : MonoBehaviour
     public string gunPrompt = "E to take the grapple gun";
     public string parachutePrompt = "E to open the parachute";
     public string grabPrompt = "E to grapple";
-    public string holdHint = "Look at the next piece    Space to let go";
+    public string holdHint = "Look at the next piece    WASD / Space to let go";
+    public string caughtWord = "SPOTTED!";
     public string tooLowWord = "TOO LOW!";
     public string landWord = "THUD!";
     public int objectiveFontSize = 26;
@@ -163,6 +176,8 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("İniş noktasından yükseklik (metre).")]
     public float height;
     public Transform target;
+    [Tooltip("Açıksa projektörler oyuncuyu yakaladı; inene kadar bırakmazlar.")]
+    public bool isCaught;
 
     private Transform body;
     private Vector3 planePosition;
@@ -176,6 +191,11 @@ public class SkydiveIntro : MonoBehaviour
     private float cameraTurnLeft;
     private float cameraTurnPitch;
     private float fade;
+    private float litTime;
+    private float safeTimeLeft;
+    private float currentRadius;
+    private float letGoTimer;
+    private bool steerReleased;
 
     // Camera settings of the normal game, put back after the landing.
     private Vector3 normalOffset;
@@ -290,6 +310,9 @@ public class SkydiveIntro : MonoBehaviour
         bodyYaw = body.eulerAngles.y;
         fallSpeed = slowFallSpeed * 0.5f;
         steerVelocity = Vector3.zero;
+        safeTimeLeft = safeTime;
+        currentRadius = steerRadius;
+        letGoTimer = letGoTime;
 
         // Turned toward the view, so the purple box falls in front of the player.
         rubbleRoot.SetPositionAndRotation(middle, Quaternion.Euler(0f, cameraRig.transform.eulerAngles.y, 0f));
@@ -301,6 +324,7 @@ public class SkydiveIntro : MonoBehaviour
         cameraRig.maxDistance = cameraDistance;
         cameraRig.maxPitch = 88f;
         cameraRig.collisionLayers = 0; // nothing to bump into in the air
+        cameraRig.followExactly = true; // the body turns around its middle; a late camera would jump with every turn
         TurnCamera(cameraPitch);
     }
 
@@ -334,26 +358,32 @@ public class SkydiveIntro : MonoBehaviour
         }
         else
         {
-            fallSpeed = Mathf.MoveTowards(fallSpeed, fast ? fastFallSpeed : slowFallSpeed, fallAcceleration * dt);
+            // Right after letting go he still falls like the piece did, then the speed changes softly.
+            letGoTimer += dt;
+            float soft = letGoTime > 0f ? Mathf.Clamp01(letGoTimer / letGoTime) : 1f;
+            fallSpeed = Mathf.MoveTowards(fallSpeed, fast ? fastFallSpeed : slowFallSpeed, fallAcceleration * soft * soft * dt);
 
             Vector2 input = player.GetMoveInput();
             float cameraYaw = cameraRig.transform.eulerAngles.y;
             steer = Quaternion.Euler(0f, cameraYaw, 0f) * new Vector3(input.x, 0f, input.y);
-            steerVelocity = Vector3.MoveTowards(steerVelocity, steer * steerSpeed, steerAcceleration * dt);
+            float change = steer.sqrMagnitude > 0.01f ? steerAcceleration : steerStop;
+            steerVelocity = Vector3.MoveTowards(steerVelocity, steer * steerSpeed, change * dt);
             bodyYaw = Mathf.LerpAngle(bodyYaw, cameraYaw, 1f - Mathf.Exp(-bodyTurnSpeed * dt));
 
             Vector3 fromCenter = middle - rubbleRoot.position;
             fromCenter.y = 0f;
-            float outside = Mathf.Max(0f, fromCenter.magnitude - windRadius);
-            Vector3 wind = -fromCenter.normalized * (outside * windStrength);
+            // At the edge only the outward part of the steering stops. Nothing ever pushes the player back.
+            Vector3 outward = fromCenter.normalized;
+            float outwardSpeed = Vector3.Dot(steerVelocity, outward);
+            if (fromCenter.magnitude > currentRadius && outwardSpeed > 0f) steerVelocity -= outward * outwardSpeed;
 
-            middle += (steerVelocity + wind + Vector3.down * fallSpeed) * dt;
+            middle += (steerVelocity + Vector3.down * fallSpeed) * dt;
         }
 
         // Belly down with a lean into the steering direction; head first while diving.
         float lean = Vector3.Dot(steer, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.right);
         Quaternion wanted = Quaternion.Euler(diving ? fastBodyAngle : slowBodyAngle, bodyYaw, 0f);
-        wanted = Quaternion.AngleAxis(-lean * 25f, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.forward) * wanted;
+        wanted = Quaternion.AngleAxis(-lean * steerLean, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.forward) * wanted;
         SetBody(Quaternion.Slerp(body.rotation, wanted, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
 
         // Shake and wide view grow with the falling speed.
@@ -393,7 +423,10 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
-        bool letGo = player.JumpPressed() || player.sprintAction.action.WasPressedThisFrame();
+        // WASD lets go only after the keys were released once, so keys held during the pull do not drop the player.
+        bool steering = player.GetMoveInput().sqrMagnitude > 0.25f;
+        if (!steering) steerReleased = true;
+        bool letGo = player.JumpPressed() || (steering && steerReleased && state == SkydiveState.Holding);
         if (heldPiece != null && letGo) LetGo();
     }
 
@@ -439,6 +472,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         heldPiece = piece;
         holdSide = (middle - piece.position).normalized;
+        steerReleased = false;
         state = SkydiveState.Pulling;
         Say(interaction.grappleWord);
     }
@@ -447,6 +481,12 @@ public class SkydiveIntro : MonoBehaviour
     {
         heldPiece = null;
         state = SkydiveState.Falling;
+        letGoTimer = 0f;
+
+        // A piece far from the middle: he may stay out there and steer around it.
+        Vector3 fromCenter = middle - rubbleRoot.position;
+        fromCenter.y = 0f;
+        currentRadius = Mathf.Max(steerRadius, fromCenter.magnitude + steerExtra);
     }
 
     private void UpdateRope()
@@ -502,7 +542,7 @@ public class SkydiveIntro : MonoBehaviour
         Vector2 input = player.GetMoveInput();
         float cameraYaw = cameraRig.transform.eulerAngles.y;
         Vector3 steer = Quaternion.Euler(0f, cameraYaw, 0f) * new Vector3(input.x, 0f, input.y);
-        steerVelocity = Vector3.MoveTowards(steerVelocity, steer * steerSpeed * 0.5f, steerAcceleration * dt);
+        steerVelocity = Vector3.MoveTowards(steerVelocity, steer * parachuteSteerSpeed, steerAcceleration * 0.4f * dt);
         middle += (steerVelocity + Vector3.down * fallSpeed) * dt;
 
         // Stay above the landing place.
@@ -515,7 +555,7 @@ public class SkydiveIntro : MonoBehaviour
         SetBody(Quaternion.Slerp(body.rotation, swing, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
 
         cameraRig.shakeAmount = fast ? slowShake : slowShake * 0.4f;
-        UpdateCaughtLight();
+        UpdateCaught();
 
         // The ground (terrain or anything on it) right below the feet.
         float feet = middle.y - bodyMiddle;
@@ -557,6 +597,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         state = SkydiveState.OnPlane;
         target = null;
+        SetSearchlights(true); // they lose him and search again
         player.isSkydiving = false;
         rubbleRoot.gameObject.SetActive(false);
         if (windLines != null) windLines.Stop();
@@ -595,10 +636,13 @@ public class SkydiveIntro : MonoBehaviour
         cameraRig.collisionLayers = normalCollision;
         cameraRig.shakeAmount = 0f;
         cameraRig.extraFieldOfView = 0f;
+        cameraRig.followExactly = false;
     }
 
     private void SetSearchlights(bool sky)
     {
+        isCaught = false;
+        litTime = 0f;
         foreach (SearchlightSeeker searchlight in searchlights)
         {
             if (searchlight != null) searchlight.SetSearchSky(sky);
@@ -610,18 +654,32 @@ public class SkydiveIntro : MonoBehaviour
     {
         if (clouds != null) clouds.transform.position = position;
         if (windLines != null) windLines.transform.position = position;
-        UpdateCaughtLight();
+        UpdateCaught();
     }
 
-    private void UpdateCaughtLight()
+    private void UpdateCaught()
     {
-        if (caughtLight == null) return;
-
         float caught = 0f;
         foreach (SearchlightSeeker searchlight in searchlights)
         {
             if (searchlight != null) caught = Mathf.Max(caught, searchlight.onTarget);
         }
+
+        // One light held on him long enough: all of them stay on him until he lands.
+        safeTimeLeft -= Time.deltaTime;
+        bool safe = state == SkydiveState.OnPlane || safeTimeLeft > 0f;
+        litTime = caught > 0.5f && !safe ? litTime + Time.deltaTime : 0f;
+        if (!isCaught && litTime >= catchTime)
+        {
+            isCaught = true;
+            foreach (SearchlightSeeker searchlight in searchlights)
+            {
+                if (searchlight != null) searchlight.locked = true;
+            }
+            Say(caughtWord);
+        }
+
+        if (caughtLight == null) return;
         caughtLight.enabled = caught > 0.01f;
         caughtLight.intensity = caughtIntensity * caught;
         caughtLight.transform.position = body.position + Vector3.down * 3f;
