@@ -68,6 +68,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: SM_Character_WehrmachtSoldier_01a
       objectReference: {fileID: 0}
+    - target: {fileID: -3890584528503677960, guid: 4c94d5033a20bad41a526d2f62180630, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: dd359b2fce10799499082b101536c0b1, type: 2}
+    - target: {fileID: -3181056703731102574, guid: 4c94d5033a20bad41a526d2f62180630, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 320ec8e30d57f644fa2b50207914515e, type: 2}
+    - target: {fileID: 221005753746906308, guid: 4c94d5033a20bad41a526d2f62180630, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b956f12060dd7434493fd7b49db2fe29, type: 2}
     - target: {fileID: 2774220344278030320, guid: 4c94d5033a20bad41a526d2f62180630, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0
@@ -108,6 +120,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2919399813567874497, guid: 4c94d5033a20bad41a526d2f62180630, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 35fdcb5f73542ae4d9950a53b8dc09ed, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
