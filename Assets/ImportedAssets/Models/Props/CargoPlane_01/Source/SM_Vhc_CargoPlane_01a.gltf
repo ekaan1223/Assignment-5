@@ -2611,7 +2611,7 @@
   "buffers": [
     {
       "byteLength": 8528448,
-      "uri": "scene.bin"
+      "uri": "SM_Vhc_CargoPlane_01a.bin"
     }
   ],
   "extensionsUsed": [
@@ -2619,100 +2619,100 @@
   ],
   "images": [
     {
-      "uri": "textures/body.0_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_01a_C.png"
     },
     {
-      "uri": "textures/body.1_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_02a_C.png"
     },
     {
-      "uri": "textures/body.10_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_11a_C.png"
     },
     {
-      "uri": "textures/body.2_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_03a_C.png"
     },
     {
-      "uri": "textures/body.3_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_04a_C.png"
     },
     {
-      "uri": "textures/body.4_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_05a_C.png"
     },
     {
-      "uri": "textures/body.5_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_06a_C.png"
     },
     {
-      "uri": "textures/body.6_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_07a_C.png"
     },
     {
-      "uri": "textures/body.7_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_08a_C.png"
     },
     {
-      "uri": "textures/body.8_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_09a_C.png"
     },
     {
-      "uri": "textures/body.9_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneBody_10a_C.png"
     },
     {
-      "uri": "textures/cock.0_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_01a_C.png"
     },
     {
-      "uri": "textures/cock.1_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_02a_C.png"
     },
     {
-      "uri": "textures/cock.10_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_11a_C.png"
     },
     {
-      "uri": "textures/cock.11_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_12a_C.png"
     },
     {
-      "uri": "textures/cock.12_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_13a_C.png"
     },
     {
-      "uri": "textures/cock.2_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_03a_C.png"
     },
     {
-      "uri": "textures/cock.3_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_04a_C.png"
     },
     {
-      "uri": "textures/cock.4_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_05a_C.png"
     },
     {
-      "uri": "textures/cock.5_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_06a_C.png"
     },
     {
-      "uri": "textures/cock.6_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_07a_C.png"
     },
     {
-      "uri": "textures/cock.7_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_08a_C.png"
     },
     {
-      "uri": "textures/cock.8_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_09a_C.png"
     },
     {
-      "uri": "textures/cock.9_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneCockpit_10a_C.png"
     },
     {
-      "uri": "textures/glass_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneGlass_01a_C.png"
     },
     {
-      "uri": "textures/int.1_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneInterior_02a_C.png"
     },
     {
-      "uri": "textures/int2.0_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneInteriorPart_01a_C.png"
     },
     {
-      "uri": "textures/int2.1_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneInteriorPart_02a_C.png"
     },
     {
-      "uri": "textures/moving_prop.0_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneMovingProp_01a_C.png"
     },
     {
-      "uri": "textures/polygon.0_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneWheel_01a_C.png"
     },
     {
-      "uri": "textures/screen1.0_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneScreenA_01a_C.png"
     },
     {
-      "uri": "textures/screen2.0_baseColor.png"
+      "uri": "T_Vhc_CargoPlaneScreenB_01a_C.png"
     }
   ],
   "materials": [

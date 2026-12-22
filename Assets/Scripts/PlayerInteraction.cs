@@ -10,7 +10,7 @@ public enum InteractionState
     Grappling,
     Hanging,
     Climbing,
-    OnTree
+    OnBranch
 }
 
 /// <summary>
@@ -18,7 +18,8 @@ public enum InteractionState
 /// A small circle in the middle of the screen sends a ray; when it touches a spot, "E to hide" / "E to grab" shows.
 /// E on a ground box: quick dash, crouch, low peek camera that looks forward.
 /// E on a high ledge: grappling hook rope, pull up, hang with the normal free camera. Space climbs, C drops.
-/// E on a tree: the same rope, but the player ends up standing on top of the tree. Space jumps, WASD steps off.
+/// E on a tree branch: the same rope, but the player ends up standing on the branch. Space jumps, WASD walks on it.
+/// A branch is a child object of a tree with a collider; its own position is where the feet go. Works with any tree model.
 /// Put this on the Player next to PlayerController. Nothing is found or added by code:
 /// every reference and every spot is assigned in the Inspector.
 /// </summary>
@@ -110,16 +111,14 @@ public class PlayerInteraction : MonoBehaviour
     public bool keepRopeWhileHanging = true;
 
     [Header("Trees")]
-    [Tooltip("Ağaçların ana objesi (PF_Nature_PineForest_01a). Altındaki her ağaca kanca atılabilir. Boşsa ağaçlara atılamaz.")]
+    [Tooltip("Ağaçların ana objesi (PF_Nature_OakForest_01a). Ağaçların altındaki collider'lı dal objelerine kanca atılabilir. Boşsa ağaçlara atılamaz.")]
     public Transform forest;
-    [Tooltip("Ağaca en fazla kaç metreden kanca atılabilir.")]
-    public float treeRange = 25f;
-    [Tooltip("Bakış çizgisi gövdeye bu kadar yaklaşınca ağaç hedef olur (metre). Dallara bakmak da yetsin diye geniş.")]
-    public float treeAimRadius = 1.2f;
-    [Tooltip("Normal boydaki bir ağaçta ayakların bastığı yükseklik (metre). Büyük ve küçük ağaçlarda kendi boyuyla çarpılır.")]
-    public float treeStandHeight = 8f;
-    [Tooltip("Ağaca çekilme hızı (metre/saniye).")]
-    public float treePullSpeed = 25f;
+    [Tooltip("Dala en fazla kaç metreden kanca atılabilir.")]
+    public float branchRange = 25f;
+    [Tooltip("Bakış çizgisi dala bu kadar yaklaşınca dal hedef olur (metre). Büyük = nişan almak kolay.")]
+    public float branchAimRadius = 1.5f;
+    [Tooltip("Dala çekilme hızı (metre/saniye).")]
+    public float branchPullSpeed = 25f;
 
     [Header("Hang")]
     [Tooltip("Tutunurken kenarın üstü ile ayaklar arasındaki mesafe (metre).")]
@@ -132,8 +131,8 @@ public class PlayerInteraction : MonoBehaviour
     [Header("Prompts")]
     public string hidePrompt = "E to hide";
     public string hangPrompt = "E to grab";
-    public string treePrompt = "E to grapple the tree";
-    public string treeHint = "Space to jump    WASD to step off";
+    public string branchPrompt = "E to grapple the branch";
+    public string branchHint = "Space to jump    WASD to walk";
     public string hiddenHint = "E / WASD / Space to leave";
     public string hangingHint = "Space to climb    C to drop";
     public int promptFontSize = 22;
@@ -182,7 +181,7 @@ public class PlayerInteraction : MonoBehaviour
     private bool vaulting;
     private Vector3 vaultAxis;
 
-    private RaycastHit[] treeHits = new RaycastHit[32];
+    private RaycastHit[] branchHits = new RaycastHit[64];
 
     private Vector3 ropeAnchor;
     private float ropeTimer;
@@ -260,7 +259,7 @@ public class PlayerInteraction : MonoBehaviour
             else if (keyboard[climbKey].wasPressedThisFrame) StartClimb();
             else if (interactPressed || keyboard[dropKey].wasPressedThisFrame) Release();
         }
-        else if (state == InteractionState.OnTree)
+        else if (state == InteractionState.OnBranch)
         {
             if (interactPressed && target != null) GoTo(target);
             else if (player.JumpPressed())
@@ -289,7 +288,7 @@ public class PlayerInteraction : MonoBehaviour
         Ray ray = viewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         Collider found = FindFirstHit(ray);
         if (IsUsable(found)) return found;
-        if (!useAimAssist) return FindTree(ray);
+        if (!useAimAssist) return FindBranch(ray);
 
         // Option B: the spot closest to the middle of the screen, inside a small angle, that the camera can see.
         Collider best = null;
@@ -297,43 +296,45 @@ public class PlayerInteraction : MonoBehaviour
         foreach (Collider spot in hidingSpots) CheckAimAssist(spot, ray, ref best, ref bestAngle);
         foreach (Collider spot in holdingPoints) CheckAimAssist(spot, ray, ref best, ref bestAngle);
 
-        return best != null ? best : FindTree(ray);
+        return best != null ? best : FindBranch(ray);
     }
 
-    // Only the trunks have colliders, so a thick ray is used: looking at the branches is enough.
-    private Collider FindTree(Ray ray)
+    // A thick ray, so looking close to a branch is enough.
+    private Collider FindBranch(Ray ray)
     {
         if (forest == null || !hasGrappleGun) return null;
 
-        float reach = Vector3.Distance(ray.origin, transform.position) + treeRange;
-        int count = Physics.SphereCastNonAlloc(ray, treeAimRadius, treeHits, reach, aimLayers, QueryTriggerInteraction.Ignore);
+        float reach = Vector3.Distance(ray.origin, transform.position) + branchRange;
+        int count = Physics.SphereCastNonAlloc(ray, branchAimRadius, branchHits, reach, aimLayers, QueryTriggerInteraction.Ignore);
         Collider best = null;
         Vector3 bestPoint = Vector3.zero;
         float bestAngle = Mathf.Infinity;
         for (int i = 0; i < count; i++)
         {
-            Collider tree = treeHits[i].collider;
-            if (treeHits[i].distance <= 0f || tree == currentSpot || !IsTree(tree)) continue;
-            if (Vector3.Distance(transform.position, treeHits[i].point) > treeRange) continue;
+            Collider branch = branchHits[i].collider;
+            if (branchHits[i].distance <= 0f || branch == currentSpot || !IsBranch(branch)) continue;
+            if (Vector3.Distance(transform.position, branch.transform.position) > branchRange) continue;
 
-            float angle = Vector3.Angle(ray.direction, treeHits[i].point - ray.origin);
+            float angle = Vector3.Angle(ray.direction, branch.transform.position - ray.origin);
             if (angle >= bestAngle) continue;
-            best = tree;
-            bestPoint = treeHits[i].point;
+            best = branch;
+            bestPoint = branch.transform.position + Vector3.up * 0.3f;
             bestAngle = angle;
         }
         if (best == null) return null;
 
-        // Something between the camera and the tree (a wall, the ground) blocks it.
+        // Something between the camera and the branch (a wall, another tree) blocks it. Its own tree does not.
         RaycastHit block;
         bool blocked = Physics.Linecast(ray.origin, bestPoint, out block, aimLayers, QueryTriggerInteraction.Ignore)
-            && block.collider != best && !block.transform.IsChildOf(transform);
+            && !block.transform.IsChildOf(best.transform.parent) && !block.transform.IsChildOf(transform);
         return blocked ? null : best;
     }
 
-    private bool IsTree(Collider spot)
+    // Forest > tree > branch. The trunk's collider is on the tree itself, so it is not a branch.
+    private bool IsBranch(Collider spot)
     {
-        return forest != null && spot.transform.parent == forest;
+        Transform tree = spot.transform.parent;
+        return forest != null && tree != null && tree.parent == forest;
     }
 
     // The first thing the ray touches (not the player). A wall in front blocks the spot behind it.
@@ -487,15 +488,15 @@ public class PlayerInteraction : MonoBehaviour
             state = InteractionState.Dashing;
             Say(vaulting ? vaultWord : hideWord, from + Vector3.up * 1.5f);
         }
-        else if (IsTree(spot))
+        else if (IsBranch(spot))
         {
             if (cameraRig != null) cameraRig.StopPeek();
 
-            Transform tree = spot.transform;
-            Vector3 top = tree.position + Vector3.up * (treeStandHeight * tree.localScale.y);
-            float time = Vector3.Distance(from, top) / Mathf.Max(0.01f, treePullSpeed);
-            StartMove(top, Quaternion.LookRotation(-outward), normalScale, time, 1f, InteractionState.OnTree);
-            ropeAnchor = top;
+            // The branch object sits where the feet go. A little higher, so the controller does not start inside it.
+            Vector3 place = spot.transform.position + Vector3.up * 0.05f;
+            float time = Vector3.Distance(from, place) / Mathf.Max(0.01f, branchPullSpeed);
+            StartMove(place, Quaternion.LookRotation(-outward), normalScale, time, 1f, InteractionState.OnBranch);
+            ropeAnchor = place;
             ropeTimer = 0f;
             if (rope != null) rope.enabled = true;
             state = InteractionState.Grappling;
@@ -678,9 +679,9 @@ public class PlayerInteraction : MonoBehaviour
             // Controller stays off while hanging so gravity does not pull the player down.
             if (rope != null) rope.enabled = keepRopeWhileHanging;
         }
-        else if (state == InteractionState.OnTree)
+        else if (state == InteractionState.OnBranch)
         {
-            // Controller stays off, so he stands still on the top until Space or WASD.
+            // Controller stays off, so he stands still until Space or WASD. Then the branch's collider carries him.
             moveReleased = false;
             if (rope != null) rope.enabled = false;
         }
@@ -720,10 +721,10 @@ public class PlayerInteraction : MonoBehaviour
     private void OnGUI()
     {
         string text = "";
-        if (target != null) text = IsHidingSpot(target) ? hidePrompt : IsTree(target) ? treePrompt : hangPrompt;
+        if (target != null) text = IsHidingSpot(target) ? hidePrompt : IsBranch(target) ? branchPrompt : hangPrompt;
         else if (state == InteractionState.Hidden) text = hiddenHint;
         else if (state == InteractionState.Hanging) text = hangingHint;
-        else if (state == InteractionState.OnTree) text = treeHint;
+        else if (state == InteractionState.OnBranch) text = branchHint;
         DrawCrosshair(target != null, text);
     }
 

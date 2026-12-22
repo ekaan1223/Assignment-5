@@ -12,8 +12,8 @@ using UnityEngine;
 /// </summary>
 public static class ForestTrees
 {
-    static string forestPath = "Assets/Environment/Prefabs/PF_Nature_PineForest_01a.prefab";
-    static string forestName = "PF_Nature_PineForest_01a";
+    static string forestPath = "Assets/Environment/Prefabs/PF_Nature_OakForest_01a.prefab";
+    static string forestName = "PF_Nature_OakForest_01a";
     static float terrainTreeDistance = 600f;
 
     [MenuItem("POW/Make Forest Fast")]

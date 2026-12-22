@@ -41,6 +41,10 @@ public class SkydiveIntro : MonoBehaviour
     public LineRenderer rope;
 
     [Header("Places (Inspector'dan ata)")]
+    [Tooltip("Uçağın arka kapağı. Yanında E'ye basınca açılır. Boşsa kapak açılmaz.")]
+    public PlaneRamp planeRamp;
+    [Tooltip("Oyuncu kapağa en fazla kaç metreden E ile açabilir.")]
+    public float rampRange = 6f;
     [Tooltip("Oyuncunun paraşütle ineceği yer. Paraşüt açılınca bunun üstünde belirir.")]
     public Transform landingPoint;
     [Tooltip("Oyuncuyla birlikte düşen her şeyin ana objesi. Atlayınca oyuncunun yanında açılır.")]
@@ -154,6 +158,8 @@ public class SkydiveIntro : MonoBehaviour
     public float fastFieldOfView = 14f;
 
     [Header("Texts")]
+    public string rampObjective = "OPEN THE RAMP";
+    public string rampPrompt = "E to open the ramp";
     public string planeObjective = "JUMP OUT OF THE PLANE";
     public string gunObjective = "FIND THE GRAPPLE GUN";
     public string parachuteObjective = "GRAPPLE TO THE PARACHUTE";
@@ -216,6 +222,8 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
+        if (planeRamp == null) Debug.LogWarning("SkydiveIntro: Plane Ramp boş, uçağın kapağı açılmaz.", this);
+
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         body = player.transform;
         planePosition = body.position;
@@ -230,7 +238,7 @@ public class SkydiveIntro : MonoBehaviour
         if (parachuteCanopy != null) parachuteCanopy.SetActive(false);
         rubbleRoot.gameObject.SetActive(false);
         interaction.hasGrappleGun = false;
-        SetSearchlights(true);
+        SetSearchlights(false); // they sweep the ground until he jumps
 
         if (skipIntro)
         {
@@ -255,6 +263,7 @@ public class SkydiveIntro : MonoBehaviour
         if (state == SkydiveState.OnPlane)
         {
             MoveEffects(body.position);
+            if (CanOpenRamp() && Keyboard.current != null && Keyboard.current[interaction.interactKey].wasPressedThisFrame) planeRamp.Open();
             if (body.position.y < planePosition.y - leavePlaneDrop) StartFalling();
             return;
         }
@@ -295,11 +304,18 @@ public class SkydiveIntro : MonoBehaviour
         }
     }
 
+    private bool CanOpenRamp()
+    {
+        if (planeRamp == null || planeRamp.isOpen || planeRamp.isOpening) return false;
+        return Vector3.Distance(body.position, planeRamp.ramp.position) <= rampRange;
+    }
+
     // ---------- Falling ----------
 
     private void StartFalling()
     {
         state = SkydiveState.Falling;
+        SetSearchlights(true);
         player.canMove = false;
         player.isSkydiving = true;
         interaction.enabled = false;
@@ -597,7 +613,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         state = SkydiveState.OnPlane;
         target = null;
-        SetSearchlights(true); // they lose him and search again
+        SetSearchlights(false); // they lose him and sweep the ground again
         player.isSkydiving = false;
         rubbleRoot.gameObject.SetActive(false);
         if (windLines != null) windLines.Stop();
@@ -702,7 +718,12 @@ public class SkydiveIntro : MonoBehaviour
         }
 
         bool falling = state == SkydiveState.Falling || state == SkydiveState.Pulling || state == SkydiveState.Holding;
-        if (state == SkydiveState.OnPlane) DrawObjective(planeObjective, Color.white);
+        if (state == SkydiveState.OnPlane)
+        {
+            bool closed = planeRamp != null && !planeRamp.isOpen;
+            DrawObjective(closed ? rampObjective : planeObjective, Color.white);
+            if (CanOpenRamp()) DrawText(new Rect(0f, Screen.height * 0.5f + 30f, Screen.width, 50f), rampPrompt, interaction.promptFontSize, Color.white);
+        }
         if (falling)
         {
             bool hasGun = interaction.hasGrappleGun;
