@@ -60,6 +60,8 @@ public class BondAnimations : EditorWindow
             case PlayerPose.Dash: return new[] { "sprint", "running" };
             case PlayerPose.Jump: return new[] { "jumping", "sprint" };
             case PlayerPose.Fall: return new[] { "jumping", "sprint" };
+            case PlayerPose.Vault: return new[] { "jumping", "sprint" };
+            case PlayerPose.Climb: return new[] { "jumping", "sprint" };
             case PlayerPose.Slide: return new[] { "falling", "hangingidle" };
             case PlayerPose.FreeFall: return new[] { "falling", "hangingidle" };
             case PlayerPose.Crouch: return new[] { "crouchidle", "crouchingidle", "idle" };
