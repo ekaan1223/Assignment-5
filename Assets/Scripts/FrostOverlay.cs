@@ -43,6 +43,11 @@ public class FrostOverlay : MonoBehaviour
     private int builtSteps;
     private int builtSize;
 
+    private void Awake()
+    {
+        useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
+    }
+
     private void Update()
     {
         bool slow = player != null && player.isSlowMotion;

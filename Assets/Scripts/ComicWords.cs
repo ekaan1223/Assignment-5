@@ -40,6 +40,11 @@ public class ComicWords : MonoBehaviour
     private List<Word> words = new List<Word>();
     private GUIStyle style;
 
+    private void Awake()
+    {
+        useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
+    }
+
     public void Show(string text, Vector3 position)
     {
         if (string.IsNullOrEmpty(text)) return;

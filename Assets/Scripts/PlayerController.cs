@@ -190,10 +190,10 @@ public class PlayerController : MonoBehaviour
     {
         bool rightMouse = Mouse.current != null && Mouse.current.rightButton.isPressed;
         bool falling = !controller.isGrounded && verticalSpeed < 0f;
-        bool high = falling && !HitsSomethingElse(Vector3.down, slowMotionMinHeight);
 
         // Once started, it lasts while falling with the right mouse held, even below the height.
-        bool slow = rightMouse && falling && (high || isSlowMotion);
+        // The height is measured only when it matters (right mouse held in the air).
+        bool slow = rightMouse && falling && (isSlowMotion || !HitsSomethingElse(Vector3.down, slowMotionMinHeight));
         SetSlowMotion(slow);
     }
 

@@ -141,6 +141,7 @@ public class PlayerInteraction : MonoBehaviour
     public float lean;
 
     private Vector3 normalScale;
+    private float longestSpot;
 
     // Movement between two points (dash, pull, climb).
     private Vector3 moveStart;
@@ -180,8 +181,17 @@ public class PlayerInteraction : MonoBehaviour
             return;
         }
 
+        useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         normalScale = transform.localScale;
         if (rope != null) rope.enabled = false;
+
+        foreach (Collider spot in hidingSpots) MeasureSpot(spot);
+        foreach (Collider spot in holdingPoints) MeasureSpot(spot);
+    }
+
+    private void MeasureSpot(Collider spot)
+    {
+        if (spot != null) longestSpot = Mathf.Max(longestSpot, spot.bounds.size.magnitude);
     }
 
     private void Update()
@@ -239,23 +249,7 @@ public class PlayerInteraction : MonoBehaviour
     private Collider FindTarget()
     {
         Ray ray = viewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-        RaycastHit[] hits;
-        if (aimRadius > 0f) hits = Physics.SphereCastAll(ray, aimRadius, 200f, aimLayers, QueryTriggerInteraction.Ignore);
-        else hits = Physics.RaycastAll(ray, 200f, aimLayers, QueryTriggerInteraction.Ignore);
-
-        // The first thing the ray touches (not the player). A wall in front blocks the spot behind it.
-        float nearest = Mathf.Infinity;
-        Collider found = null;
-        foreach (RaycastHit hit in hits)
-        {
-            if (hit.transform.IsChildOf(transform)) continue;
-            if (hit.distance < nearest)
-            {
-                nearest = hit.distance;
-                found = hit.collider;
-            }
-        }
-
+        Collider found = FindFirstHit(ray);
         if (IsUsable(found)) return found;
         if (!useAimAssist) return null;
 
@@ -268,13 +262,46 @@ public class PlayerInteraction : MonoBehaviour
         return best;
     }
 
+    // The first thing the ray touches (not the player). A wall in front blocks the spot behind it.
+    private Collider FindFirstHit(Ray ray)
+    {
+        // A spot further than this can never be in range, so the ray does not need to search the whole level every frame.
+        float reach = Vector3.Distance(ray.origin, transform.position) + Mathf.Max(hideRange, hangRange) + longestSpot + aimRadius;
+        RaycastHit first;
+        bool touched = aimRadius > 0f
+            ? Physics.SphereCast(ray, aimRadius, out first, reach, aimLayers, QueryTriggerInteraction.Ignore)
+            : Physics.Raycast(ray, out first, reach, aimLayers, QueryTriggerInteraction.Ignore);
+        if (!touched) return null;
+        if (!first.transform.IsChildOf(transform)) return first.collider;
+
+        // The player is in the way (rare): look at everything along the ray and skip the player.
+        RaycastHit[] hits;
+        if (aimRadius > 0f) hits = Physics.SphereCastAll(ray, aimRadius, reach, aimLayers, QueryTriggerInteraction.Ignore);
+        else hits = Physics.RaycastAll(ray, reach, aimLayers, QueryTriggerInteraction.Ignore);
+
+        float nearest = Mathf.Infinity;
+        Collider found = null;
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.transform.IsChildOf(transform)) continue;
+            if (hit.distance < nearest)
+            {
+                nearest = hit.distance;
+                found = hit.collider;
+            }
+        }
+
+        return found;
+    }
+
     private void CheckAimAssist(Collider spot, Ray ray, ref Collider best, ref float bestAngle)
     {
-        if (!IsUsable(spot)) return;
+        if (spot == null) return;
 
+        // The quick angle check first, so the slower checks run only for spots near the middle of the screen.
         Vector3 center = spot.bounds.center;
         float angle = Vector3.Angle(ray.direction, center - ray.origin);
-        if (angle > bestAngle) return;
+        if (angle > bestAngle || !IsUsable(spot)) return;
 
         RaycastHit block;
         if (Physics.Linecast(ray.origin, center, out block, aimLayers, QueryTriggerInteraction.Ignore))
