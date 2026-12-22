@@ -1,16 +1,40 @@
 using UnityEngine;
 
+public enum MusicSection
+{
+    Plane,
+    Falling,
+    Parachute,
+    Game
+}
+
 /// <summary>
 /// All music and sounds of the game in one place, in segments: drag a clip into its field and it plays at the right moment.
 /// SkydiveIntro and PlayerInteraction say when. An empty field only gives a warning at the start.
-/// Pause menu: the music goes on quietly, everything else stops. Slow motion: everything except the music gets deeper.
+/// Only one music plays at a time, the one of the current section; the next one fades in while the old one fades out.
+/// Pause menu: its own music, which has been running silently since the start. Everything else stops.
+/// Slow motion: everything except the music gets deeper.
 /// </summary>
 public class GameAudio : MonoBehaviour
 {
-    [Header("PLANE EXPLOSION AND FALLING SEQUENCE")]
-    [Tooltip("Uçağın içinde çalan müzik. Uçak patlayınca susar, yerine aşağıdaki Music gelir.")]
+    [Header("MUSIC (aynı anda sadece biri çalar)")]
+    [Tooltip("1) Uçağın içinde. Uçak patlayınca susar.")]
     public AudioClip planeMusic;
     [Range(0f, 1f)] public float planeMusicVolume = 0.5f;
+    [Tooltip("2) Düşerken, kancayı ve paraşütü ararken. Paraşüt alınınca susar.")]
+    public AudioClip fallingMusic;
+    [Range(0f, 1f)] public float fallingMusicVolume = 0.8f;
+    [Tooltip("3) Paraşütü alınca başlar.")]
+    public AudioClip parachuteMusic;
+    [Range(0f, 1f)] public float parachuteMusicVolume = 0.5f;
+    [Tooltip("4) Yere indikten sonra oyunun geri kalanı. Boşsa paraşüt müziği devam eder.")]
+    public AudioClip gameMusic;
+    [Range(0f, 1f)] public float gameMusicVolume = 0.5f;
+    [Tooltip("Pause ekranının müziği. Oyun başından beri sessizce ilerler, pause açılınca kaldığı yerden duyulur. Boşsa pause'da oyunun müziği kısık devam eder.")]
+    public AudioClip pauseMusic;
+    [Range(0f, 1f)] public float pauseMusicVolume = 0.5f;
+
+    [Header("PLANE EXPLOSION AND FALLING SEQUENCE")]
     [Tooltip("Uçak hata / arıza sesi. Patlamaya kadar tekrar tekrar çalar.")]
     public AudioClip planeMalfunction;
     [Range(0f, 1f)] public float planeMalfunctionVolume = 0.4f;
@@ -20,9 +44,9 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Uçağın patlaması. İki kez çalar: önce eşyaların yanında kısık, sonra uçak parçalanırken tam.")]
     public AudioClip explosion;
     [Range(0f, 1f)] public float explosionVolume = 1f;
-    [Tooltip("Düşerken süzülme / rüzgar sesi. Shift ile hızlanınca yükselir, paraşütte kısılır, inince susar.")]
-    public AudioClip falling;
-    [Range(0f, 1f)] public float fallingVolume = 0.8f;
+    [Tooltip("Düşerken süzülme / rüzgar sesi (müzik değil). Shift ile hızlanınca yükselir, paraşütte kısılır, inince susar.")]
+    public AudioClip fallingWind;
+    [Range(0f, 1f)] public float fallingWindVolume = 0.8f;
     [Tooltip("Mor kutuyu (kanca) toplama sesi.")]
     public AudioClip pickUp;
     [Range(0f, 1f)] public float pickUpVolume = 0.8f;
@@ -34,7 +58,7 @@ public class GameAudio : MonoBehaviour
     [Range(0f, 1f)] public float parachuteVolume = 0.9f;
 
     [Header("LANDING")]
-    [Tooltip("Paraşütle yere inmek.")]
+    [Tooltip("Paraşütle yere inmek. Bu çalarken müzik susar, bitince yavaşça geri gelir.")]
     public AudioClip landing;
     [Range(0f, 1f)] public float landingVolume = 0.9f;
     [Tooltip("İnince M'in sesi. Yazısı ve videosu: BriefingScreen > Landing Briefing.")]
@@ -42,9 +66,6 @@ public class GameAudio : MonoBehaviour
     [Range(0f, 1f)] public float landingBriefingVolume = 1f;
 
     [Header("WHOLE GAME")]
-    [Tooltip("Uçaktan sonra bütün oyun boyunca çalan müzik. Plane Music boşsa uçakta da bu çalar.")]
-    public AudioClip music;
-    [Range(0f, 1f)] public float musicVolume = 0.5f;
     [Tooltip("Orman gecesi (rüzgar, cırcır böceği...). Paraşüt açılınca yavaşça gelir, sonra hep çalar.")]
     public AudioClip ambience;
     [Range(0f, 1f)] public float ambienceVolume = 0.6f;
@@ -55,68 +76,87 @@ public class GameAudio : MonoBehaviour
     [Header("Mix")]
     [Tooltip("Buradaki bütün seslerin ortak yüksekliği.")]
     [Range(0f, 1f)] public float masterVolume = 1f;
-    [Tooltip("Pause menüsünde müziğin yüksekliği bununla çarpılır. 0 = müzik de susar.")]
+    [Tooltip("Pause Music boşken: oyunun müziği pause'da bununla çarpılır. 0 = susar.")]
     [Range(0f, 1f)] public float pausedMusic = 0.35f;
     [Tooltip("M konuşurken müziğin ve arıza sesinin yüksekliği bununla çarpılır, sesi duyulsun diye.")]
     [Range(0f, 1f)] public float loweredByVoice = 0.4f;
     [Tooltip("Yavaş çekimde müzik dışındaki seslerin kalınlığı. 1 = değişmez, küçük = daha kalın ve yavaş.")]
     [Range(0.1f, 1f)] public float slowMotionPitch = 0.5f;
-    [Tooltip("Sürekli seslerin açılıp kısılma süresi (saniye).")]
+    [Tooltip("Müziklerin ve sürekli seslerin birbirine geçme süresi (saniye).")]
     public float loopFadeTime = 1.5f;
+    [Tooltip("Pause açılıp kapanınca müziklerin birbirine geçme süresi (saniye).")]
+    public float pauseFadeTime = 0.6f;
 
     [Header("Audio Sources (Inspector'dan ata)")]
     public AudioSource planeMusicSource;
+    public AudioSource fallingMusicSource;
+    public AudioSource parachuteMusicSource;
+    public AudioSource gameMusicSource;
+    public AudioSource pauseMusicSource;
     public AudioSource malfunctionSource;
     public AudioSource voiceSource;
-    public AudioSource musicSource;
     public AudioSource ambienceSource;
-    public AudioSource fallingSource;
+    public AudioSource windSource;
     public AudioSource effectSource;
 
     [Header("State (oyun sırasında izlemek için)")]
-    [Tooltip("Açıkken uçak müziği ve arıza sesi çalar. SkydiveIntro ayarlar.")]
-    public bool inPlane;
+    [Tooltip("Hangi bölümün müziği çalıyor. SkydiveIntro ayarlar.")]
+    public MusicSection section = MusicSection.Game;
     [Tooltip("0 = orman sesi yok, 1 = tam. SkydiveIntro ayarlar.")]
     public float ambienceAmount;
     [Tooltip("0 = rüzgar yok, 1 = en hızlı düşüş. SkydiveIntro ayarlar.")]
     public float fallingAmount;
+    [Tooltip("İniş sesi bitene kadar müziğin sustuğu süre (saniye).")]
+    public float landingTimeLeft;
 
     private void Start()
     {
-        if (planeMusicSource == null || malfunctionSource == null || voiceSource == null
-            || musicSource == null || ambienceSource == null || fallingSource == null || effectSource == null)
+        if (planeMusicSource == null || fallingMusicSource == null || parachuteMusicSource == null || gameMusicSource == null
+            || pauseMusicSource == null || malfunctionSource == null || voiceSource == null
+            || ambienceSource == null || windSource == null || effectSource == null)
         {
-            Debug.LogWarning("GameAudio: yedi Audio Source da Inspector'dan atanmalı. Ses çalmaz.", this);
+            Debug.LogWarning("GameAudio: on Audio Source da Inspector'dan atanmalı. Ses çalmaz.", this);
             enabled = false;
             return;
         }
 
         string empty = "";
         if (planeMusic == null) empty += " Plane Music,";
+        if (fallingMusic == null) empty += " Falling Music,";
+        if (parachuteMusic == null) empty += " Parachute Music,";
+        if (gameMusic == null) empty += " Game Music,";
+        if (pauseMusic == null) empty += " Pause Music,";
         if (planeMalfunction == null) empty += " Plane Malfunction,";
         if (planeBriefing == null) empty += " Plane Briefing,";
         if (explosion == null) empty += " Explosion,";
-        if (falling == null) empty += " Falling,";
+        if (fallingWind == null) empty += " Falling Wind,";
         if (pickUp == null) empty += " Pick Up,";
         if (parachutePickUp == null) empty += " Parachute Pick Up,";
         if (parachute == null) empty += " Parachute,";
         if (landing == null) empty += " Landing,";
         if (landingBriefing == null) empty += " Landing Briefing,";
-        if (music == null) empty += " Music,";
         if (ambience == null) empty += " Ambience,";
         if (grapple == null) empty += " Grapple,";
         if (empty != "") Debug.LogWarning("GameAudio: şu ses alanları boş, bunlar çalmaz:" + empty.TrimEnd(','), this);
 
-        // The pause menu pauses all other sound.
-        planeMusicSource.ignoreListenerPause = true;
-        musicSource.ignoreListenerPause = true;
-        StartLoop(planeMusicSource, planeMusic);
+        SetUpMusic(planeMusicSource, planeMusic);
+        SetUpMusic(fallingMusicSource, fallingMusic);
+        SetUpMusic(parachuteMusicSource, parachuteMusic);
+        SetUpMusic(gameMusicSource, gameMusic);
+        SetUpMusic(pauseMusicSource, pauseMusic);
+        if (pauseMusic != null) pauseMusicSource.Play(); // silent, but it goes on all the time
         StartLoop(malfunctionSource, planeMalfunction);
         StartLoop(ambienceSource, ambience);
-        StartLoop(fallingSource, falling);
-        musicSource.clip = music;
-        musicSource.loop = true;
-        musicSource.volume = 0f;
+        StartLoop(windSource, fallingWind);
+    }
+
+    // The pause menu pauses all other sound, so the music has to ignore that.
+    private void SetUpMusic(AudioSource source, AudioClip clip)
+    {
+        source.clip = clip;
+        source.loop = true;
+        source.volume = 0f;
+        source.ignoreListenerPause = true;
     }
 
     private void StartLoop(AudioSource source, AudioClip clip)
@@ -132,21 +172,49 @@ public class GameAudio : MonoBehaviour
     {
         float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, loopFadeTime);
         float voice = voiceSource.isPlaying ? loweredByVoice : 1f;
-        float musicAmount = (AudioListener.pause ? pausedMusic : 1f) * voice * masterVolume;
-        bool planeMusicOn = inPlane && planeMusic != null;
-        planeMusicSource.volume = Mathf.MoveTowards(planeMusicSource.volume, planeMusicOn ? planeMusicVolume * musicAmount : 0f, step);
+        UpdateMusic(voice * masterVolume, step);
+        bool inPlane = section == MusicSection.Plane;
         malfunctionSource.volume = Mathf.MoveTowards(malfunctionSource.volume, inPlane ? planeMalfunctionVolume * voice * masterVolume : 0f, step);
-        if (!planeMusicOn && music != null && !musicSource.isPlaying) musicSource.Play(); // from its beginning when the plane is gone
-        musicSource.volume = Mathf.MoveTowards(musicSource.volume, planeMusicOn ? 0f : musicVolume * musicAmount, step);
         ambienceSource.volume = Mathf.MoveTowards(ambienceSource.volume, ambienceVolume * ambienceAmount * masterVolume, step);
-        fallingSource.volume = Mathf.MoveTowards(fallingSource.volume, fallingVolume * fallingAmount * masterVolume, step);
+        windSource.volume = Mathf.MoveTowards(windSource.volume, fallingWindVolume * fallingAmount * masterVolume, step);
 
         bool slow = Time.timeScale > 0f && Time.timeScale < 0.99f;
         float pitch = Mathf.MoveTowards(effectSource.pitch, slow ? slowMotionPitch : 1f, Time.unscaledDeltaTime * 3f);
         effectSource.pitch = pitch;
         malfunctionSource.pitch = pitch;
         ambienceSource.pitch = pitch;
-        fallingSource.pitch = pitch;
+        windSource.pitch = pitch;
+    }
+
+    private void UpdateMusic(float amount, float step)
+    {
+        bool paused = AudioListener.pause;
+        if (!paused) landingTimeLeft = Mathf.Max(0f, landingTimeLeft - Time.unscaledDeltaTime);
+
+        // The pause music goes up and the game music goes down, and the other way round when the menu closes.
+        float pauseStep = Time.unscaledDeltaTime / Mathf.Max(0.01f, pauseFadeTime);
+        pauseMusicSource.volume = Mathf.MoveTowards(pauseMusicSource.volume, paused ? pauseMusicVolume * masterVolume : 0f, pauseStep);
+        bool pauseMusicHeard = paused || pauseMusicSource.volume > 0f;
+        if (pauseMusicHeard) step = pauseStep;
+
+        if (landingTimeLeft > 0f) amount = 0f;
+        if (paused) amount *= pauseMusic != null ? 0f : pausedMusic;
+
+        MusicSection playing = section == MusicSection.Game && gameMusic == null ? MusicSection.Parachute : section;
+        FadeMusic(planeMusicSource, playing == MusicSection.Plane, planeMusicVolume * amount, step);
+        FadeMusic(fallingMusicSource, playing == MusicSection.Falling, fallingMusicVolume * amount, step);
+        FadeMusic(parachuteMusicSource, playing == MusicSection.Parachute, parachuteMusicVolume * amount, step);
+        FadeMusic(gameMusicSource, playing == MusicSection.Game, gameMusicVolume * amount, step);
+    }
+
+    // The music of the current section starts from its beginning. The others fade out and stop.
+    private void FadeMusic(AudioSource source, bool isCurrent, float goal, float step)
+    {
+        if (source.clip == null) return;
+
+        if (isCurrent && !source.isPlaying) source.Play();
+        source.volume = Mathf.MoveTowards(source.volume, isCurrent ? goal : 0f, step);
+        if (!isCurrent && source.isPlaying && source.volume <= 0f) source.Stop();
     }
 
     /// <summary>strength 1 = full volume.</summary>
@@ -155,7 +223,11 @@ public class GameAudio : MonoBehaviour
     public void PlayGrapple() { PlayOnce(grapple, grappleVolume); }
     public void PlayParachutePickUp() { PlayOnce(parachutePickUp, parachutePickUpVolume); }
     public void PlayParachute() { PlayOnce(parachute, parachuteVolume); }
-    public void PlayLanding() { PlayOnce(landing, landingVolume); }
+    public void PlayLanding()
+    {
+        PlayOnce(landing, landingVolume);
+        if (landing != null) landingTimeLeft = landing.length;
+    }
 
     /// <summary>M's voice; BriefingScreen starts and stops it. One voice at a time.</summary>
     public void PlayVoice(AudioClip clip)

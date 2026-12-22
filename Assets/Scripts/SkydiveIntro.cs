@@ -263,7 +263,7 @@ public class SkydiveIntro : MonoBehaviour
         }
 
         if (sounds == null) Debug.LogWarning("SkydiveIntro: Sounds boş, açılışta ses çalmaz.", this);
-        else sounds.inPlane = !skipIntro;
+        else sounds.section = skipIntro ? MusicSection.Game : MusicSection.Plane;
         if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
         if (kneelPose == null) Debug.LogWarning("SkydiveIntro: Kneel Pose boş, Bond brief'i ayakta dinler.", this);
         if (planeCrash == null)
@@ -453,7 +453,7 @@ public class SkydiveIntro : MonoBehaviour
         if (sounds != null)
         {
             sounds.PlayExplosion(0.6f);
-            sounds.inPlane = false;
+            sounds.section = MusicSection.Falling;
         }
         SetWind(0.6f);
         flash = 1f;
@@ -508,7 +508,7 @@ public class SkydiveIntro : MonoBehaviour
         if (sounds != null)
         {
             sounds.PlayExplosion(1f);
-            sounds.inPlane = false;
+            sounds.section = MusicSection.Falling;
         }
         flash = 1f;
         Say(bigBlastWord);
@@ -774,6 +774,7 @@ public class SkydiveIntro : MonoBehaviour
         player.isSkydiving = false;
         if (sounds != null)
         {
+            sounds.section = MusicSection.Parachute;
             sounds.PlayParachutePickUp();
             sounds.PlayParachute();
         }
@@ -857,6 +858,7 @@ public class SkydiveIntro : MonoBehaviour
         if (sounds != null)
         {
             sounds.ambienceAmount = 1f;
+            sounds.section = MusicSection.Game;
             if (!skipIntro) sounds.PlayLanding();
         }
 
