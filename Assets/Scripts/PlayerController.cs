@@ -190,11 +190,21 @@ public class PlayerController : MonoBehaviour
     {
         bool rightMouse = Mouse.current != null && Mouse.current.rightButton.isPressed;
         bool falling = !controller.isGrounded && verticalSpeed < 0f;
-        bool high = falling && !Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down, slowMotionMinHeight + 0.1f, ~0, QueryTriggerInteraction.Ignore);
+        bool high = falling && !HitsSomethingElse(Vector3.down, slowMotionMinHeight);
 
         // Once started, it lasts while falling with the right mouse held, even below the height.
         bool slow = rightMouse && falling && (high || isSlowMotion);
         SetSlowMotion(slow);
+    }
+
+    // True when a ray from the feet hits something that is not part of the player (e.g. the character model's colliders).
+    private bool HitsSomethingElse(Vector3 direction, float distance)
+    {
+        foreach (RaycastHit hit in Physics.RaycastAll(transform.position + Vector3.up * 0.1f, direction, distance + 0.1f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (!hit.transform.IsChildOf(transform)) return true;
+        }
+        return false;
     }
 
     private void SetSlowMotion(bool on)
@@ -217,7 +227,7 @@ public class PlayerController : MonoBehaviour
         if (!wantCrouch && isCrouching)
         {
             float standHeight = controller.height * standScale.y;
-            if (Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.up, standHeight, ~0, QueryTriggerInteraction.Ignore)) wantCrouch = true;
+            if (HitsSomethingElse(Vector3.up, standHeight)) wantCrouch = true;
         }
         isCrouching = wantCrouch;
 
