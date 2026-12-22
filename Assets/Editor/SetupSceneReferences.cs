@@ -117,7 +117,7 @@ public static class SetupSceneReferences
             spy.groups.Add(NewSpyGroup("Enemies", new Color(1f, 0.12f, 0.1f), true, 30f, "Character_Enemy"));
             spy.groups.Add(NewSpyGroup("Intel", new Color(1f, 0.5f, 0.1f), false, 40f, "ValuableInfo"));
             spy.groups.Add(NewSpyGroup("Hiding Spots", new Color(1f, 0.3f, 0.9f), false, 40f, "HidingSpot"));
-            spy.groups.Add(NewSpyGroup("Grab Points", new Color(0.15f, 0.85f, 1f), false, 40f, "HoldingPoint"));
+            spy.groups.Add(NewSpyGroup("Grab Points", new Color(0.15f, 0.85f, 1f), false, 40f, "HoldingPoint, CargoPallet, WingPanel, Prop_Container"));
             report.Add("Added SpyVision to Main Camera");
         }
         Undo.RecordObject(spy, "POW setup");
