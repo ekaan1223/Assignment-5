@@ -25,22 +25,37 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BandSoftness: 0.18
-    - _Bands: 5
+    - _BandSoftness: 0.08
+    - _Bands: 4.5
+    - _BorderWidth: 6
     - _DepthThreshold: 0.06
-    - _Exposure: 2.7
+    - _DetailDistance: 28
+    - _DetailInk: 0.9
+    - _DetailRadius: 5
+    - _DetailThreshold: 0.16
+    - _DotSpacing: 9
+    - _DotStrength: 0.4
+    - _Exposure: 3.8
+    - _GutterWidth: 16
     - _HatchLevel: 0.24
     - _HatchSpacing: 7
     - _HatchStrength: 0.7
     - _InkLevel: 0.13
     - _LineDistance: 60
     - _LineStrength: 1
-    - _LineWidth: 2.2
+    - _LineWidth: 3.4
+    - _LineWidthFar: 1.2
+    - _LineWobble: 1.2
     - _NormalLineDistance: 30
     - _NormalThreshold: 0.45
-    - _PaintRadius: 2
-    - _Saturation: 1.25
+    - _PaintRadius: 3
+    - _Saturation: 1.1
+    - _TintStrength: 0.6
+    - _WobbleSpeed: 0
     m_Colors:
+    - _GutterColor: {r: 0.41999996, g: 0.02, b: 0.04, a: 1}
     - _InkColor: {r: 0.01, g: 0.01, b: 0.02, a: 1}
+    - _LightTint: {r: 1.18, g: 1, b: 0.78, a: 1}
+    - _ShadowTint: {r: 0.8, g: 0.97999996, b: 1.05, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

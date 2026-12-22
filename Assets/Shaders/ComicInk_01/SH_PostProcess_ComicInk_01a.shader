@@ -6,19 +6,40 @@ Shader "POW/PostProcess/ComicInk"
     {
         [Header(Contour)]
         _InkColor ("Ink Color", Color) = (0.01, 0.01, 0.02, 1)
-        _LineWidth ("Line Width (pixels at 1080p)", Float) = 2.2
+        _LineWidth ("Line Width Near (pixels at 1080p)", Float) = 3.4
+        _LineWidthFar ("Line Width Far (pixels at 1080p)", Float) = 1.2
+        _LineWobble ("Hand Drawn Wobble (pixels)", Float) = 1.2
+        _WobbleSpeed ("Wobble Redraws Per Second (0 = still)", Float) = 0
         _LineStrength ("Line Strength", Float) = 1
         _DepthThreshold ("Depth Threshold", Float) = 0.06
         _NormalThreshold ("Normal Threshold", Float) = 0.45
         _NormalLineDistance ("Inner Line Distance (m)", Float) = 30
         _LineDistance ("Outer Line Distance (m)", Float) = 60
 
+        [Header(Texture Ink)]
+        _DetailInk ("Detail Ink Strength", Float) = 0.9
+        _DetailThreshold ("Detail Ink Threshold", Float) = 0.16
+        _DetailRadius ("Detail Ink Radius (pixels)", Float) = 5
+        _DetailDistance ("Detail Ink Distance (m)", Float) = 28
+
         [Header(Paint)]
-        _PaintRadius ("Paint Radius (0 to 5)", Float) = 2
-        _Exposure ("Exposure", Float) = 2.7
-        _Saturation ("Saturation", Float) = 1.25
-        _Bands ("Color Bands", Float) = 5
-        _BandSoftness ("Band Softness", Float) = 0.18
+        _PaintRadius ("Paint Radius (0 to 5)", Float) = 3
+        _Exposure ("Exposure", Float) = 3.8
+        _Saturation ("Saturation", Float) = 1.1
+        _Bands ("Color Bands", Float) = 4.5
+        _BandSoftness ("Band Softness", Float) = 0.08
+
+        [Header(Print)]
+        _ShadowTint ("Shadow Tint", Color) = (0.8, 0.98, 1.05, 1)
+        _LightTint ("Light Tint", Color) = (1.18, 1.0, 0.78, 1)
+        _TintStrength ("Tint Strength", Float) = 0.6
+        _DotStrength ("Halftone Dot Strength", Float) = 0.4
+        _DotSpacing ("Halftone Dot Spacing (pixels at 1080p)", Float) = 9
+
+        [Header(Panel Frame)]
+        _GutterColor ("Gutter Color", Color) = (0.42, 0.02, 0.04, 1)
+        _GutterWidth ("Gutter Width (pixels at 1080p, 0 = off)", Float) = 16
+        _BorderWidth ("Panel Border Width (pixels at 1080p)", Float) = 6
 
         [Header(Ink Shadows)]
         _InkLevel ("Ink Shadow Level", Float) = 0.13
@@ -43,7 +64,9 @@ Shader "POW/PostProcess/ComicInk"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-            float4 _InkColor;
+            float4 _InkColor, _ShadowTint, _LightTint, _GutterColor;
+            float _LineWidthFar, _LineWobble, _WobbleSpeed, _DetailInk, _DetailThreshold, _DetailRadius, _DetailDistance;
+            float _TintStrength, _DotStrength, _DotSpacing, _GutterWidth, _BorderWidth;
             float _LineWidth, _LineStrength, _DepthThreshold, _NormalThreshold, _NormalLineDistance, _LineDistance;
             float _PaintRadius, _Exposure, _Saturation, _Bands, _BandSoftness;
             float _InkLevel, _HatchLevel, _HatchSpacing, _HatchStrength;
@@ -75,11 +98,36 @@ Shader "POW/PostProcess/ComicInk"
                 return best * best;
             }
 
+            float Noise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
+                #define H(q) frac(sin(dot(q, float2(127.1, 311.7))) * 43758.5453)
+                return lerp(lerp(H(i), H(i + float2(1, 0)), f.x), lerp(H(i + float2(0, 1)), H(i + 1), f.x), f.y);
+            }
+
+            float LogLum(float2 uv) { return log2(Luminance(Src(uv)) + 0.004); }
+
+            // Inks thin dark details of the texture itself: mortar between stones, gaps between planks, folds in cloth.
+            float DetailInk(float2 uv, float2 px, float eye)
+            {
+                float centre = 0, around = 0;
+                for (int k = 0; k < 4; k++)
+                {
+                    float2 d = float2(k & 1 ? 0.7 : -0.7, k & 2 ? 0.7 : -0.7);
+                    centre += LogLum(uv + d * px);
+                    around += LogLum(uv + d * px * _DetailRadius * 1.4) + LogLum(uv + float2(k < 2 ? d.x + d.y : 0, k < 2 ? 0 : d.x + d.y) * px * _DetailRadius * 1.4);
+                }
+                float diff = around / 8 - centre / 4;
+                return smoothstep(_DetailThreshold, _DetailThreshold * 2, diff) * _DetailInk * (1 - smoothstep(_DetailDistance * 0.4, _DetailDistance, eye));
+            }
+
             float Contour(float2 uv, float2 px)
             {
                 float d = Eye(uv);
                 if (d > _LineDistance * 1.2) d = min(d, _ProjectionParams.z);
-                float2 o = px * _LineWidth * 0.5;
+                float w = lerp(_LineWidth, _LineWidthFar, saturate(d / 25));
+                w *= 0.7 + 0.6 * Noise(uv / px / 40);
+                float2 o = px * w * 0.5;
                 float2 a = uv + float2(-o.x, -o.y), b = uv + float2(o.x, o.y), c = uv + float2(-o.x, o.y), e = uv + float2(o.x, -o.y);
                 float da = Eye(a), db = Eye(b), dc = Eye(c), de = Eye(e);
                 // Second difference of 1/depth is zero on any flat surface, so floors seen at a low angle draw no false lines.
@@ -123,8 +171,30 @@ Shader "POW/PostProcess/ComicInk"
                 float solid = 1 - smoothstep(_InkLevel * 0.8, _InkLevel, v);
                 float ink = sky ? 0 : max(hatch, solid) * (1 - vivid);
 
-                ink = max(ink, Contour(uv, px));
-                return float4(lerp(col, _InkColor.rgb, ink), 1);
+
+                // Printed colour: cool shadows, warm lights, and dots where one colour band turns into the next.
+                float3 tint = lerp(_ShadowTint.rgb, _LightTint.rgb, smoothstep(0.25, 0.75, v));
+                col *= lerp(1, tint, _TintStrength * (1 - vivid));
+                float2 g = float2(p.x + p.y, p.x - p.y) * 0.7071 / _DotSpacing;
+                float dotSize = saturate(1 - abs(f - 0.5) * 2) * 0.62;
+                float dots = 1 - smoothstep(dotSize - 0.12, dotSize + 0.12, length(frac(g) - 0.5) * 1.6);
+                if (!sky) col *= 1 - dots * _DotStrength * (1 - dark) * step(v, 1);
+
+                // Slightly shaky sampling makes the contour look drawn by hand.
+                float beat = floor(_Time.y * _WobbleSpeed) * 17.3;
+                float2 shake = (float2(Noise(p / 22 + beat), Noise(p / 22 + 91.7 + beat)) - 0.5) * 2 * _LineWobble * px;
+                if (!sky) ink = max(ink, DetailInk(uv, px, Eye(uv)) * (1 - vivid));
+                ink = max(ink, Contour(uv + shake, px));
+
+                float3 result = lerp(col, _InkColor.rgb, ink);
+                float2 size = _ScreenParams.xy / scale;
+                float edge = min(min(p.x, size.x - p.x), min(p.y, size.y - p.y)) + (Noise(p / 30) - 0.5) * 2;
+                if (_GutterWidth > 0)
+                {
+                    result = lerp(_InkColor.rgb, result, smoothstep(-0.7, 0.7, edge - _GutterWidth - _BorderWidth));
+                    result = lerp(_GutterColor.rgb, result, smoothstep(-0.7, 0.7, edge - _GutterWidth));
+                }
+                return float4(result, 1);
             }
             ENDHLSL
         }
