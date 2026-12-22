@@ -38,13 +38,17 @@ public class PoseRow
     public float modelTurn;
     [Tooltip("Klibin kendi yürüme hızı (metre/saniye). Klip, karakterin gerçek hızına göre hızlanır. 0 = klip hep normal hızda.")]
     public float clipSpeed;
+    [Tooltip("Eğilme klibi yoksa aç: model, eski kod pozundaki gibi boydan kısalır. Kapalı: model tam boyda kalır, çünkü klip zaten eğilir.")]
+    public bool keepSquash;
 }
 
 /// <summary>
 /// Plays the character's animation clips. It only reads what the other scripts are doing and tells the Animator;
 /// the Character Controller and the other scripts still do all the moving.
-/// Which poses use a clip and which keep the old code pose is the "Poses" list. Every reference is assigned in the Inspector.
+/// There are two lists: "Poses" before he has the grappling gun and "Gun Poses" while he holds it. Each line says if the
+/// pose uses a clip or keeps the old code pose. Every reference is assigned in the Inspector.
 /// </summary>
+[DefaultExecutionOrder(-50)] // the model is in its place before the rope is drawn from the gun
 public class PlayerAnimation : MonoBehaviour
 {
     [Header("References (Inspector'dan ata)")]
@@ -62,11 +66,16 @@ public class PlayerAnimation : MonoBehaviour
     public List<Transform> bones = new List<Transform>();
 
     [Header("Poses (hangi durumda klip, hangisinde kod)")]
+    [Tooltip("Silahı almadan önce (uçak, düşüşün başı). Klipler: POW > Bond Animations.")]
     public List<PoseRow> poses = new List<PoseRow>();
+    [Tooltip("Grappling gun elindeyken. Klipler: POW > Bond Animations.")]
+    public List<PoseRow> gunPoses = new List<PoseRow>();
 
     [Header("Animator parameters")]
     public string poseParameter = "Pose";
     public string speedParameter = "MoveSpeed";
+    [Tooltip("Silahlı pozların Pose sayısı bu kadar büyüktür. Animator Controller ile aynı olmalı.")]
+    public int gunPoseNumber = 100;
 
     [Header("When does it change")]
     [Tooltip("Bundan yavaşsa duruyor sayılır (metre/saniye).")]
@@ -80,6 +89,8 @@ public class PlayerAnimation : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public PlayerPose pose = PlayerPose.Stand;
+    [Tooltip("Açık: Gun Poses listesi geçerli.")]
+    public bool isArmed;
     [Tooltip("Açık: şu an klip oynuyor. Kapalı: şu an kod pozu geçerli.")]
     public bool isClipPlaying;
 
@@ -92,6 +103,7 @@ public class PlayerAnimation : MonoBehaviour
     private Quaternion modelRotation;
     private Vector3 offset;
     private float turn;
+    private float squash;
     private Vector3[] bonePositions;
     private Quaternion[] boneRotations;
 
@@ -99,11 +111,15 @@ public class PlayerAnimation : MonoBehaviour
     private void Reset()
     {
         poses.Clear();
+        gunPoses.Clear();
         foreach (PlayerPose value in System.Enum.GetValues(typeof(PlayerPose)))
         {
             PoseRow newRow = new PoseRow();
             newRow.pose = value;
             poses.Add(newRow);
+            PoseRow gunRow = new PoseRow();
+            gunRow.pose = value;
+            gunPoses.Add(gunRow);
         }
     }
 
@@ -125,6 +141,8 @@ public class PlayerAnimation : MonoBehaviour
         if (skydive == null) Debug.LogWarning("PlayerAnimation: Skydive boş, düşüş ve paraşüt pozları oynamaz.", this);
         if (kneelPose == null) Debug.LogWarning("PlayerAnimation: Kneel Pose boş.", this);
 
+        if (gunPoses.Count == 0) Debug.LogWarning("PlayerAnimation: Gun Poses boş, silah eldeyken animasyon oynamaz.", this);
+
         standHeight = transform.localScale.y;
         modelPosition = model.localPosition;
         modelScale = model.localScale;
@@ -138,11 +156,13 @@ public class PlayerAnimation : MonoBehaviour
         }
 
         // Only one of them may move the bones while he kneels, unless Kneel Pose is made to go on top of the clip.
-        PoseRow kneelRow = FindRow(PlayerPose.Kneel);
+        // The briefing where he kneels comes after the fall, so he always has the gun there.
+        PoseRow kneelRow = FindRow(PlayerPose.Kneel, true);
         if (kneelPose != null && kneelRow != null && kneelRow.useClip && !kneelPose.blendFromAnimation) kneelPose.enabled = false;
 
         animator.enabled = false;
-        row = FindRow(pose);
+        isArmed = interaction.hasGrappleGun;
+        row = FindRow(pose, isArmed);
     }
 
     // After the Update of the other scripts, so it sees what they decided in this frame.
@@ -151,10 +171,11 @@ public class PlayerAnimation : MonoBehaviour
         if (Time.timeScale == 0f) return; // the pause menu turns the other scripts off
 
         PlayerPose newPose = ReadPose();
-        if (row == null || newPose != pose)
+        if (row == null || newPose != pose || isArmed != interaction.hasGrappleGun)
         {
             pose = newPose;
-            row = FindRow(pose);
+            isArmed = interaction.hasGrappleGun;
+            row = FindRow(pose, isArmed);
         }
 
         bool useClip = row != null && row.useClip;
@@ -166,22 +187,23 @@ public class PlayerAnimation : MonoBehaviour
         }
         if (!useClip) return;
 
-        animator.SetInteger(poseParameter, (int)pose);
+        animator.SetInteger(poseParameter, (int)pose + (isArmed ? gunPoseNumber : 0));
         animator.SetFloat(speedParameter, row.clipSpeed > 0f ? moveSpeed / row.clipSpeed : 1f);
 
-        // The old code makes the whole player shorter to crouch. The clip already crouches, so the model keeps its full height.
-        float unsquash = standHeight / Mathf.Max(0.01f, transform.localScale.y);
-        model.localScale = new Vector3(modelScale.x, modelScale.y * unsquash, modelScale.z);
+        // The old code makes the whole player shorter to crouch. A clip that crouches itself keeps the model at its full height.
         float blend = 1f - Mathf.Exp(-modelBlendSpeed * Time.deltaTime);
+        squash = Mathf.Lerp(squash, row.keepSquash ? 1f : 0f, blend);
+        float unsquash = Mathf.Lerp(standHeight / Mathf.Max(0.01f, transform.localScale.y), 1f, squash);
+        model.localScale = new Vector3(modelScale.x, modelScale.y * unsquash, modelScale.z);
         offset = Vector3.Lerp(offset, row.modelOffset, blend);
         turn = Mathf.LerpAngle(turn, row.modelTurn, blend);
         model.localPosition = modelPosition + new Vector3(offset.x, offset.y * unsquash, offset.z);
         model.localRotation = modelRotation * Quaternion.Euler(0f, turn, 0f);
     }
 
-    private PoseRow FindRow(PlayerPose wanted)
+    private PoseRow FindRow(PlayerPose wanted, bool armed)
     {
-        foreach (PoseRow candidate in poses)
+        foreach (PoseRow candidate in armed ? gunPoses : poses)
         {
             if (candidate.pose == wanted) return candidate;
         }
@@ -193,6 +215,7 @@ public class PlayerAnimation : MonoBehaviour
     {
         offset = Vector3.zero;
         turn = 0f;
+        squash = 0f;
         model.localPosition = modelPosition;
         model.localRotation = modelRotation;
         model.localScale = modelScale;
@@ -235,7 +258,7 @@ public class PlayerAnimation : MonoBehaviour
             case InteractionState.Grappling: return PlayerPose.GrapplePull;
             case InteractionState.Hanging: return PlayerPose.Hang;
             case InteractionState.Climbing: return PlayerPose.Climb;
-            case InteractionState.OnBranch: return interaction.hangsOnTree ? PlayerPose.Hang : PlayerPose.Stand;
+            case InteractionState.OnBranch: return interaction.hangsOnTree && !interaction.standsUnderHook ? PlayerPose.Hang : PlayerPose.Stand;
         }
 
         if (!player.canMove)

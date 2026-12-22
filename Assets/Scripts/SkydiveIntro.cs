@@ -20,7 +20,7 @@ public enum SkydiveState
 /// <summary>
 /// The opening of the level. The plane is on fire and its ramp opens. The player climbs up the tilted floor to his gear;
 /// just before he reaches it the plane blows up and he slides out together with the gear. Then he falls with the rubble:
-/// Shift falls faster (to catch up with things below), releasing it slows down. First the purple box (grapple gun, E),
+/// Shift falls faster (to catch up with things below), releasing it slows down. First the grappling gun (E),
 /// then grapple from piece to piece to the yellow box (parachute, E), then glide down to the landing point.
 /// Burning debris shoots at him on the way (DebrisStorm). Too low without a parachute, or no health left: the fall starts again. Every reference is assigned in the Inspector.
 /// </summary>
@@ -61,7 +61,7 @@ public class SkydiveIntro : MonoBehaviour
     public Transform landingPoint;
     [Tooltip("Oyuncuyla birlikte düşen her şeyin ana objesi. Atlayınca oyuncunun yanında açılır.")]
     public Transform rubbleRoot;
-    [Tooltip("Mor kutu: grapple gun.")]
+    [Tooltip("Havadaki grappling gun (eskiden mor kutuydu). E ile alınır.")]
     public Transform grappleGunBox;
     [Tooltip("Sarı kutu: paraşüt.")]
     public Transform parachuteBox;
@@ -690,6 +690,7 @@ public class SkydiveIntro : MonoBehaviour
         float lean = Vector3.Dot(steer, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.right);
         Quaternion wanted = Quaternion.Euler(diving ? fastBodyAngle : slowBodyAngle, bodyYaw, 0f);
         wanted = Quaternion.AngleAxis(-lean * steerLean, Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.forward) * wanted;
+        if (holding) wanted = TowardsPiece();
         SetBody(Quaternion.Slerp(body.rotation, wanted, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
 
         // Shake and wide view grow with the falling speed.
@@ -701,6 +702,15 @@ public class SkydiveIntro : MonoBehaviour
         UpdateCameraTurn();
         UpdateRope();
         MoveEffects(middle);
+    }
+
+    // Head and raised arms point to the piece, so he hangs on the rope that comes out of his gun.
+    private Quaternion TowardsPiece()
+    {
+        Vector3 direction = -holdSide;
+        bool upright = new Vector2(direction.x, direction.z).magnitude < 0.1f;
+        float yaw = upright ? bodyYaw : Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+        return Quaternion.Euler(Vector3.Angle(Vector3.up, direction), yaw, 0f);
     }
 
     // Turns the body around its middle, so it does not swing around the feet.
@@ -800,6 +810,12 @@ public class SkydiveIntro : MonoBehaviour
         currentRadius = Mathf.Max(steerRadius, fromCenter.magnitude + steerExtra);
     }
 
+    // Once more after the animation of this frame, so the rope starts exactly at the end of the gun.
+    private void LateUpdate()
+    {
+        if (heldPiece != null) UpdateRope();
+    }
+
     private void UpdateRope()
     {
         if (rope == null) return;
@@ -811,7 +827,7 @@ public class SkydiveIntro : MonoBehaviour
         rope.positionCount = 2;
         rope.startWidth = interaction.ropeWidth;
         rope.endWidth = interaction.ropeWidth;
-        rope.SetPosition(0, middle);
+        rope.SetPosition(0, interaction.ropeOrigin != null ? interaction.ropeOrigin.position : middle);
         rope.SetPosition(1, heldPiece.position);
     }
 

@@ -9,42 +9,70 @@ using UnityEngine;
 /// <summary>
 /// Editor-only window (never runs in the game). Menu: POW > Bond Animations.
 /// 1. Takes the needed Mixamo clips out of a folder (FBX files, also inside ZIPs) and imports them as Humanoid.
-/// 2. Shows one clip field for every pose; the choice is stored in the Animator Controller.
+/// 2. Shows two clip fields for every pose, without and with the grappling gun; the choice is stored in the Animator Controller.
 /// 3. Connects the controller and PlayerAnimation to Mr. Bond in the open scene. The scene is not saved.
 /// </summary>
 public class BondAnimations : EditorWindow
 {
     static string animationFolder = "Assets/ImportedAssets/Characters/MrBond_01/Animations";
     static string controllerPath = animationFolder + "/AC_MrBond_01a.controller";
+    // Its import settings hold the real T-pose of the Mixamo skeleton; every other clip copies it (see CopyTPose).
+    static string tPosePath = animationFolder + "/A_MrBond@PistolIdle.fbx";
+    static int gunPoseNumber = 100; // the armed state of a pose has this much more in the "Pose" parameter
     static string sourceFolderKey = "POW.BondAnimations.SourceFolder";
 
-    // Which Mixamo names fit a pose, best first. Only a suggestion: every pose has its own field in the window.
-    static string[] Suggestions(PlayerPose pose)
+    // Which clip names fit a pose, best first. Only a suggestion: every pose has its own two fields in the window.
+    // armed = he has the grappling gun: pistol clips. There is no pistol clip for hanging on the rope, so there it is a plain one.
+    static string[] Suggestions(PlayerPose pose, bool armed)
     {
+        if (armed)
+        {
+            switch (pose)
+            {
+                case PlayerPose.Stand: return new[] { "pistolidle" };
+                case PlayerPose.Walk: return new[] { "pistolwalk" };
+                case PlayerPose.Run: return new[] { "pistolrun" };
+                case PlayerPose.Dash: return new[] { "pistolrun" };
+                case PlayerPose.Jump: return new[] { "pistoljump" };
+                case PlayerPose.Vault: return new[] { "pistoljump" };
+                case PlayerPose.Climb: return new[] { "pistoljump" };
+                case PlayerPose.Fall: return new[] { "pistolair" };
+                case PlayerPose.Slide: return new[] { "pistolair" };
+                case PlayerPose.FreeFall: return new[] { "pistolair" };
+                case PlayerPose.Crouch: return new[] { "pistolkneelingidle" };
+                case PlayerPose.Hide: return new[] { "pistolkneelingidle" };
+                case PlayerPose.Kneel: return new[] { "pistolkneelingidle" };
+                case PlayerPose.CrouchWalk: return new[] { "pistolcrouchwalk", "crouchedwalking", "walkcrouchingforward", "pistolwalk" };
+                case PlayerPose.GrapplePull: return new[] { "hangingidle" };
+                case PlayerPose.Hang: return new[] { "hangingidle" };
+                case PlayerPose.AirPull: return new[] { "hangingidle" };
+                case PlayerPose.AirHold: return new[] { "hangingidle" };
+                case PlayerPose.Parachute: return new[] { "hangingidle" };
+            }
+            return new string[0];
+        }
+
         switch (pose)
         {
             case PlayerPose.Stand: return new[] { "idle", "breathingidle", "standingidle" };
-            case PlayerPose.Walk: return new[] { "jog", "jogging", "slowrun", "walking", "walk", "walkforward" };
-            case PlayerPose.Run: return new[] { "sprint", "running", "run", "runforward", "fastrun", "standardrun" };
-            case PlayerPose.Jump: return new[] { "jumpingup", "jumpup", "jump", "jumping" };
-            case PlayerPose.Fall: return new[] { "fallingidle", "falling", "fallidle" };
-            case PlayerPose.Crouch: return new[] { "crouchidle", "crouchingidle", "idlecrouching", "crouchcoveridle" };
-            case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "crouchwalking", "crouchwalk", "walkcrouchingforward", "sneakwalk", "sneaking", "crouchedsneakingleft" };
-            case PlayerPose.Dash: return new[] { "jog", "running", "run", "runforward", "fastrun", "standardrun" };
-            case PlayerPose.Hide: return new[] { "crouchcoveridle", "crouchidle", "crouchingidle", "idlecrouching" };
-            case PlayerPose.Vault: return new[] { "jumpingup", "fallingidle", "jump", "jumping" };
-            case PlayerPose.GrapplePull: return new[] { "hangingidle", "fallingidle" };
-            case PlayerPose.Hang: return new[] { "hangingidle", "hangidle" };
-            case PlayerPose.Climb: return new[] { "jumpingup", "hangingidle", "jump" };
-            case PlayerPose.Slide: return new[] { "fallingidle", "falling", "fallidle" };
-            case PlayerPose.FreeFall: return new[] { "fallingidle", "falling", "fallidle" };
-            case PlayerPose.AirPull: return new[] { "hangingidle", "fallingidle" };
-            case PlayerPose.AirHold: return new[] { "hangingidle", "fallingidle" };
-            case PlayerPose.Parachute: return new[] { "hangingidle", "fallingidle" };
-            // "idle": no kneeling clip, so he stands and Kneel Pose bends him on top of it (see Connect).
-            case PlayerPose.Kneel: return new[] { "kneelingidle", "kneeling", "kneelidle", "idle" };
+            case PlayerPose.Walk: return new[] { "jogging", "sprint" };
+            case PlayerPose.Run: return new[] { "sprint", "running" };
+            case PlayerPose.Dash: return new[] { "sprint", "running" };
+            case PlayerPose.Jump: return new[] { "jumping", "sprint" };
+            case PlayerPose.Crouch: return new[] { "crouchidle", "crouchingidle", "idle" };
+            case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "walkcrouchingforward", "sprint" };
+            case PlayerPose.Hide: return new[] { "crouchidle", "crouchingidle", "idle" };
+            case PlayerPose.Kneel: return new[] { "kneelingidle", "idle" };
         }
-        return new string[0];
+        return new[] { "falling", "hangingidle" }; // everything in the air
+    }
+
+    // No crouching clip: the model gets shorter like in the old code pose.
+    static bool NeedsSquash(PlayerPose pose, string clip)
+    {
+        bool crouches = pose == PlayerPose.Crouch || pose == PlayerPose.CrouchWalk || pose == PlayerPose.Hide;
+        string name = Plain(clip);
+        return crouches && !name.Contains("crouch") && !name.Contains("kneel");
     }
 
     // These play faster or slower with the real speed of the character.
@@ -121,15 +149,18 @@ public class BondAnimations : EditorWindow
         }
         else
         {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.PrefixLabel(" ");
+            EditorGUILayout.LabelField("Silahsız", GUILayout.MinWidth(80f));
+            EditorGUILayout.LabelField("Silahlı", GUILayout.MinWidth(80f));
+            EditorGUILayout.EndHorizontal();
             foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
             {
-                AnimatorState state = FindState(controller, pose);
-                if (state == null) continue;
-                AnimationClip clip = (AnimationClip)EditorGUILayout.ObjectField(pose.ToString(), state.motion as AnimationClip, typeof(AnimationClip), false);
-                if (clip == state.motion) continue;
-                Undo.RecordObject(state, "Bond clip");
-                state.motion = clip;
-                EditorUtility.SetDirty(state);
+                EditorGUILayout.BeginHorizontal();
+                EditorGUILayout.PrefixLabel(pose.ToString());
+                DrawClipField(FindState(controller, pose, false));
+                DrawClipField(FindState(controller, pose, true));
+                EditorGUILayout.EndHorizontal();
             }
             if (GUILayout.Button("Boş pozlara klip öner")) FillEmptyPoses();
             if (GUILayout.Button("Döngü ve kök hareketi ayarlarını kliplere uygula")) ApplyClipSettings();
@@ -148,6 +179,16 @@ public class BondAnimations : EditorWindow
         EditorGUI.EndDisabledGroup();
 
         EditorGUILayout.EndScrollView();
+    }
+
+    static void DrawClipField(AnimatorState state)
+    {
+        if (state == null) return;
+        AnimationClip clip = (AnimationClip)EditorGUILayout.ObjectField(state.motion as AnimationClip, typeof(AnimationClip), false, GUILayout.MinWidth(80f));
+        if (clip == state.motion) return;
+        Undo.RecordObject(state, "Bond clip");
+        state.motion = clip;
+        EditorUtility.SetDirty(state);
     }
 
     // ---------- 1. Files ----------
@@ -219,7 +260,7 @@ public class BondAnimations : EditorWindow
         string plain = Plain(ClipName(file));
         foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
         {
-            if (System.Array.IndexOf(Suggestions(pose), plain) >= 0) return true;
+            if (System.Array.IndexOf(Suggestions(pose, false), plain) >= 0 || System.Array.IndexOf(Suggestions(pose, true), plain) >= 0) return true;
         }
         return false;
     }
@@ -270,6 +311,8 @@ public class BondAnimations : EditorWindow
         importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         importer.SaveAndReimport();
 
+        CopyTPose(importer, AssetImporter.GetAtPath(tPosePath) as ModelImporter);
+
         Avatar avatar = null;
         foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path)) if (asset is Avatar) avatar = (Avatar)asset;
         if (avatar == null || !avatar.isValid || !avatar.isHuman)
@@ -294,6 +337,44 @@ public class BondAnimations : EditorWindow
         importer.SaveAndReimport();
     }
 
+    /// <summary>
+    /// A Mixamo file without skin has no T-pose: Unity takes the first frame of the clip for it, and then the hands come out
+    /// twisted by up to 90 degrees. So the T-pose of the skeleton is copied from a file that has the right one.
+    /// </summary>
+    public static void CopyTPose(ModelImporter importer, ModelImporter source)
+    {
+        if (source == null)
+        {
+            Debug.LogWarning("Bond Animations: T-duruşu alınacak dosya yok, eller dönük olabilir: " + importer.assetPath);
+            return;
+        }
+        if (source.assetPath == importer.assetPath) return;
+
+        HumanDescription description = source.humanDescription;
+        List<SkeletonBone> skeleton = new List<SkeletonBone>();
+        GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(importer.assetPath);
+        foreach (Transform part in model.GetComponentsInChildren<Transform>(true))
+        {
+            SkeletonBone bone = new SkeletonBone();
+            bone.name = part.name;
+            bone.position = part.localPosition;
+            bone.rotation = part.localRotation;
+            bone.scale = part.localScale;
+            int index = System.Array.FindIndex(description.skeleton, candidate => candidate.name == part.name);
+            if (index >= 0 && part != model.transform)
+            {
+                // Only the pose: a copied bone would also carry the name of its parent in the other file.
+                bone.position = description.skeleton[index].position;
+                bone.rotation = description.skeleton[index].rotation;
+                bone.scale = description.skeleton[index].scale;
+            }
+            skeleton.Add(bone);
+        }
+        description.skeleton = skeleton.ToArray();
+        importer.humanDescription = description;
+        importer.SaveAndReimport();
+    }
+
     public static AnimationClip LoadClip(string path)
     {
         foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
@@ -306,11 +387,17 @@ public class BondAnimations : EditorWindow
 
     // ---------- 2. Animator Controller ----------
 
-    public static AnimatorState FindState(AnimatorController controller, PlayerPose pose)
+    // "Walk" without the gun, "GunWalk" with it.
+    static string StateName(PlayerPose pose, bool armed)
+    {
+        return (armed ? "Gun" : "") + pose;
+    }
+
+    public static AnimatorState FindState(AnimatorController controller, PlayerPose pose, bool armed)
     {
         foreach (ChildAnimatorState child in controller.layers[0].stateMachine.states)
         {
-            if (child.state.name == pose.ToString()) return child.state;
+            if (child.state.name == StateName(pose, armed)) return child.state;
         }
         return null;
     }
@@ -332,24 +419,28 @@ public class BondAnimations : EditorWindow
 
         // One state per pose. "Any State" goes to the state whose number is in Pose.
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
-        foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
+        foreach (bool armed in new[] { false, true })
         {
-            if (FindState(controller, pose) != null) continue;
-            int number = (int)pose;
-            AnimatorState state = machine.AddState(pose.ToString(), new Vector3(350f + number / 10 * 250f, number % 10 * 60f, 0f));
-            if (FollowsSpeed(pose))
+            foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
             {
-                state.speedParameter = "MoveSpeed";
-                state.speedParameterActive = true;
+                if (FindState(controller, pose, armed) != null) continue;
+                int number = (int)pose;
+                Vector3 place = new Vector3(350f + number / 10 * 250f + (armed ? 600f : 0f), number % 10 * 60f, 0f);
+                AnimatorState state = machine.AddState(StateName(pose, armed), place);
+                if (FollowsSpeed(pose))
+                {
+                    state.speedParameter = "MoveSpeed";
+                    state.speedParameterActive = true;
+                }
+                AnimatorStateTransition transition = machine.AddAnyStateTransition(state);
+                transition.AddCondition(AnimatorConditionMode.Equals, number + (armed ? gunPoseNumber : 0), "Pose");
+                transition.hasExitTime = false;
+                transition.hasFixedDuration = true;
+                transition.duration = pose == PlayerPose.Kneel ? 0.5f : 0.15f; // M is on the radio: he kneels down calmly
+                transition.canTransitionToSelf = false;
             }
-            AnimatorStateTransition transition = machine.AddAnyStateTransition(state);
-            transition.AddCondition(AnimatorConditionMode.Equals, number, "Pose");
-            transition.hasExitTime = false;
-            transition.hasFixedDuration = true;
-            transition.duration = 0.15f;
-            transition.canTransitionToSelf = false;
         }
-        machine.defaultState = FindState(controller, PlayerPose.Stand);
+        machine.defaultState = FindState(controller, PlayerPose.Stand, false);
         EditorUtility.SetDirty(controller);
         return controller;
     }
@@ -362,8 +453,11 @@ public class BondAnimations : EditorWindow
         {
             foreach (string file in Directory.GetFiles(animationFolder, "*.fbx"))
             {
-                AnimationClip clip = LoadClip(file.Replace('\\', '/'));
-                if (clip != null) clips[Plain(clip.name)] = clip;
+                foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(file.Replace('\\', '/')))
+                {
+                    AnimationClip clip = asset as AnimationClip;
+                    if (clip != null && !clip.name.StartsWith("__preview__")) clips[Plain(clip.name)] = clip;
+                }
             }
         }
         if (clips.Count == 0)
@@ -374,15 +468,18 @@ public class BondAnimations : EditorWindow
 
         AnimatorController controller = GetController();
         List<string> report = new List<string>();
-        foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
+        foreach (bool armed in new[] { false, true })
         {
-            AnimatorState state = FindState(controller, pose);
-            foreach (string name in Suggestions(pose))
+            foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
             {
-                if (state.motion == null && clips.ContainsKey(name)) state.motion = clips[name];
+                AnimatorState state = FindState(controller, pose, armed);
+                foreach (string name in Suggestions(pose, armed))
+                {
+                    if (state.motion == null && clips.ContainsKey(name)) state.motion = clips[name];
+                }
+                EditorUtility.SetDirty(state);
+                report.Add(state.name + ": " + (state.motion != null ? state.motion.name : "klip yok, kod pozu"));
             }
-            EditorUtility.SetDirty(state);
-            report.Add(pose + ": " + (state.motion != null ? state.motion.name : "klip yok, kod pozu"));
         }
         ApplyClipSettings();
         AssetDatabase.SaveAssets();
@@ -397,19 +494,29 @@ public class BondAnimations : EditorWindow
     public static void ApplyClipSettings()
     {
         AnimatorController controller = GetController();
-        List<string> done = new List<string>();
-        foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
+        Dictionary<string, PlayerPose> firstPose = new Dictionary<string, PlayerPose>(); // file|clip -> pose
+        List<string> paths = new List<string>();
+        foreach (bool armed in new[] { false, true })
         {
-            Motion motion = FindState(controller, pose).motion;
-            string path = motion != null ? AssetDatabase.GetAssetPath(motion) : "";
-            if (path == "" || done.Contains(path)) continue;
-            done.Add(path);
+            foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
+            {
+                Motion motion = FindState(controller, pose, armed).motion;
+                string path = motion != null ? AssetDatabase.GetAssetPath(motion) : "";
+                if (path == "") continue;
+                if (!paths.Contains(path)) paths.Add(path);
+                if (!firstPose.ContainsKey(path + "|" + motion.name)) firstPose.Add(path + "|" + motion.name, pose);
+            }
+        }
 
+        foreach (string path in paths)
+        {
             ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
             if (importer == null) continue;
             ModelImporterClipAnimation[] clips = importer.clipAnimations;
             foreach (ModelImporterClipAnimation clip in clips)
             {
+                if (!firstPose.ContainsKey(path + "|" + clip.name)) continue;
+                PlayerPose pose = firstPose[path + "|" + clip.name];
                 clip.loopTime = !GoesUp(pose);
                 clip.loopPose = !GoesUp(pose);
 
@@ -417,9 +524,11 @@ public class BondAnimations : EditorWindow
                 clip.keepOriginalPositionXZ = false;
 
                 // The height of a jump comes from the Character Controller, so the clip's own height is not added to it.
+                // A pose cut out of the middle of a jump stands on its feet.
+                bool inAir = Plain(clip.name).EndsWith("air");
                 clip.lockRootHeightY = !GoesUp(pose);
-                clip.keepOriginalPositionY = true;
-                clip.heightFromFeet = false;
+                clip.keepOriginalPositionY = !inAir;
+                clip.heightFromFeet = inAir;
 
                 clip.lockRootRotation = true;
                 clip.keepOriginalOrientation = true;
@@ -457,31 +566,16 @@ public class BondAnimations : EditorWindow
             if (bone != null) animation.bones.Add(bone);
         }
 
-        // A pose uses the clip when its state has one. The offsets typed by hand stay.
-        foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
-        {
-            PoseRow row = animation.poses.Find(candidate => candidate.pose == pose);
-            if (row == null)
-            {
-                row = new PoseRow();
-                row.pose = pose;
-                animation.poses.Add(row);
-            }
-            AnimationClip clip = FindState(controller, pose).motion as AnimationClip;
-            row.useClip = clip != null;
-            if (FollowsSpeed(pose) && clip != null && row.clipSpeed == 0f)
-            {
-                Vector3 speed = clip.averageSpeed;
-                row.clipSpeed = new Vector2(speed.x, speed.z).magnitude;
-            }
-        }
+        FillRows(controller, animation.poses, false);
+        FillRows(controller, animation.gunPoses, true);
+        animation.gunPoseNumber = gunPoseNumber;
 
         // No real kneeling clip: Kneel Pose goes on top of the standing clip.
         if (kneelPose != null)
         {
             Undo.RecordObject(kneelPose, "Bond animations");
-            Motion kneel = FindState(controller, PlayerPose.Kneel).motion;
-            kneelPose.blendFromAnimation = kneel != null && kneel == FindState(controller, PlayerPose.Stand).motion;
+            Motion kneel = FindState(controller, PlayerPose.Kneel, true).motion;
+            kneelPose.blendFromAnimation = kneel != null && kneel == FindState(controller, PlayerPose.Stand, true).motion;
             EditorUtility.SetDirty(kneelPose);
         }
 
@@ -489,5 +583,29 @@ public class BondAnimations : EditorWindow
         EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
         Debug.Log("Bond Animations: bağlandı, " + animation.bones.Count + " kemik. Sahne kaydedilmedi.", animation);
         return animation;
+    }
+
+    // A pose uses the clip when its state has one. The offsets typed by hand stay.
+    static void FillRows(AnimatorController controller, List<PoseRow> rows, bool armed)
+    {
+        foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
+        {
+            PoseRow row = rows.Find(candidate => candidate.pose == pose);
+            if (row == null)
+            {
+                row = new PoseRow();
+                row.pose = pose;
+                rows.Add(row);
+            }
+            AnimationClip clip = FindState(controller, pose, armed).motion as AnimationClip;
+            row.useClip = clip != null;
+            row.keepSquash = clip != null && NeedsSquash(pose, clip.name);
+            if (FollowsSpeed(pose) && clip != null && row.clipSpeed == 0f)
+            {
+                Vector3 speed = clip.averageSpeed;
+                float metres = new Vector2(speed.x, speed.z).magnitude;
+                if (metres > 0.1f) row.clipSpeed = metres; // an "In Place" clip has no speed of its own: type it by hand
+            }
+        }
     }
 }

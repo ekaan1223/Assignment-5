@@ -1,0 +1,12 @@
+Model Information:
+* title:	Grappling Gun
+* source:	CGTrader (free model); the exact page link is not in the files: sayfadan doğrulanacak
+* author:	AssetDude
+
+Model License:
+* license type:	sayfadan doğrulanacak (the downloaded files have no licence text)
+
+Changes made for P.O.W.:
+* files renamed; new toon material made from the original 2K color and normal textures
+* SM_Prop_GrapplingGun_01a: original size (35 cm), in Mr. Bond's hand
+* SM_Prop_GrapplingGun_01b: Scale Factor 3, the gun he picks up in the plane and in the air

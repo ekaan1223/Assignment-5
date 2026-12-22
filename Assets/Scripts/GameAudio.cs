@@ -47,7 +47,7 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Düşerken süzülme / rüzgar sesi (müzik değil). Shift ile hızlanınca yükselir, paraşütte kısılır, inince susar.")]
     public AudioClip fallingWind;
     [Range(0f, 1f)] public float fallingWindVolume = 0.8f;
-    [Tooltip("Mor kutuyu (kanca) toplama sesi.")]
+    [Tooltip("Grappling gun'ı toplama sesi.")]
     public AudioClip pickUp;
     [Range(0f, 1f)] public float pickUpVolume = 0.8f;
     [Tooltip("Sarı kutuyu (paraşüt) toplama sesi.")]

@@ -11,7 +11,7 @@ public class PlaneCrash : MonoBehaviour
     [Header("References (Inspector'dan ata)")]
     [Tooltip("Uçağın arka kapağı. Oyun başlayınca kendiliğinden açılır.")]
     public PlaneRamp ramp;
-    [Tooltip("Uçağın içindeki eşyalar: önce mor kutu, sonra sarı kutu. Patlayınca oyuncuyla birlikte kayarlar.")]
+    [Tooltip("Uçağın içindeki eşyalar: önce grappling gun, sonra sarı kutu. Patlayınca oyuncuyla birlikte kayarlar.")]
     public List<Transform> gear = new List<Transform>();
     [Tooltip("Patlayınca kayılan yol: kapağın başı, kapağın ucu, uçağın dışı. Uçak, ikinci noktada parçalanır.")]
     public List<Transform> slidePath = new List<Transform>();

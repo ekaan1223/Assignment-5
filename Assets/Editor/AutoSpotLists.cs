@@ -118,6 +118,7 @@ public static class AutoSpotLists
         {
             if (r.gameObject.scene != spy.gameObject.scene) continue;
             if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
+            if (spy.playerRenderers.Contains(r)) continue; // the character and the gun in his hand have their own color
             string name = r.name.Replace(" ", "").ToLowerInvariant();
             if (name.Contains("vision")) continue; // the enemies' view cones
             GameObject root = PrefabUtility.GetOutermostPrefabInstanceRoot(r);

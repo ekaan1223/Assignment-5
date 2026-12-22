@@ -99,9 +99,9 @@ public class PlayerInteraction : MonoBehaviour
     public float vaultRoll = 90f;
 
     [Header("Grappling hook")]
-    [Tooltip("Kapalıyken kanca atılamaz. Açılıştaki mor kutu (SkydiveIntro) bunu açar.")]
+    [Tooltip("Kapalıyken kanca atılamaz. Düşerken alınan silah (SkydiveIntro) bunu açar.")]
     public bool hasGrappleGun = true;
-    [Tooltip("İpin çıktığı nokta (silahın ucu). Boşsa karakterin sağ elinin yanı kullanılır.")]
+    [Tooltip("İpin ve kancanın çıktığı nokta: eldeki silahın ucundaki Muzzle objesi. Boşsa karakterin yanından çıkar.")]
     public Transform ropeOrigin;
     [Tooltip("İpin hedefe ulaşma süresi (saniye).")]
     public float ropeShootTime = 0.15f;
@@ -165,6 +165,8 @@ public class PlayerInteraction : MonoBehaviour
     public bool vaulting;
     [Tooltip("Açık: ağaçta asılı. Kapalı: dalın üstünde duruyor.")]
     public bool hangsOnTree;
+    [Tooltip("Açık: kanca ağacın alçak bir yerinde, ayakları yere değiyor. Asılma yerine duruş pozu oynar.")]
+    public bool standsUnderHook;
 
     private Vector3 normalScale;
     private float longestSpot;
@@ -211,6 +213,7 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         if (sounds == null) Debug.LogWarning("PlayerInteraction: Sounds boş, kanca sesi çalmaz.", this);
+        if (ropeOrigin == null) Debug.LogWarning("PlayerInteraction: Rope Origin boş, ip silahın ucundan değil karakterin yanından çıkar.", this);
         if (forest == null) Debug.LogWarning("PlayerInteraction: Forest boş, ağaçlara kanca atılamaz.", this);
 
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
@@ -288,7 +291,11 @@ public class PlayerInteraction : MonoBehaviour
         {
             UpdateMove();
         }
+    }
 
+    // After the animation of this frame, so the rope starts exactly at the end of the gun.
+    private void LateUpdate()
+    {
         if (rope != null) UpdateRope();
     }
 
@@ -373,6 +380,7 @@ public class PlayerInteraction : MonoBehaviour
     {
         // The hook hit the top of a branch, or the top is right above the hook: stand there.
         hangsOnTree = false;
+        standsUnderHook = false;
         if (hookNormal.y > 0.5f) return hookPoint + Vector3.up * 0.05f;
 
         RaycastHit top;
@@ -384,7 +392,11 @@ public class PlayerInteraction : MonoBehaviour
         Vector3 hands = hookPoint + away * (controller.radius + 0.05f);
         Vector3 feet = hands + Vector3.down * hangDepth;
         RaycastHit ground;
-        if (Physics.Raycast(hands, Vector3.down, out ground, hangDepth, aimLayers, QueryTriggerInteraction.Ignore)) feet.y = ground.point.y + 0.05f;
+        if (Physics.Raycast(hands, Vector3.down, out ground, hangDepth, aimLayers, QueryTriggerInteraction.Ignore))
+        {
+            feet.y = ground.point.y + 0.05f;
+            standsUnderHook = true;
+        }
         return feet;
     }
 
