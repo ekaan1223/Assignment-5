@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// The cargo ramp at the back of the plane. Open() swings the ramp down and folds the rear door up under the ceiling.
-/// SkydiveIntro calls it when the player presses E near the ramp. Every reference is assigned in the Inspector.
+/// SkydiveIntro calls it when the level starts. Every reference is assigned in the Inspector.
 /// </summary>
 public class PlaneRamp : MonoBehaviour
 {

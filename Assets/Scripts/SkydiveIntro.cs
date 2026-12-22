@@ -4,7 +4,9 @@ using UnityEngine.InputSystem;
 
 public enum SkydiveState
 {
+    PlaneOpening,
     OnPlane,
+    Sliding,
     Falling,
     Pulling,
     Holding,
@@ -15,10 +17,11 @@ public enum SkydiveState
 }
 
 /// <summary>
-/// The opening of the level. The player steps off the plane and falls together with the rubble:
+/// The opening of the level. The plane is on fire and its ramp opens. The player climbs up the tilted floor to his gear;
+/// just before he reaches it the plane blows up and he slides out together with the gear. Then he falls with the rubble:
 /// Shift falls faster (to catch up with things below), releasing it slows down. First the purple box (grapple gun, E),
 /// then grapple from piece to piece to the yellow box (parachute, E), then glide down to the landing point.
-/// Too low without a parachute: back to the plane. Every reference is assigned in the Inspector.
+/// Too low without a parachute: the fall starts again. Every reference is assigned in the Inspector.
 /// </summary>
 public class SkydiveIntro : MonoBehaviour
 {
@@ -41,10 +44,8 @@ public class SkydiveIntro : MonoBehaviour
     public LineRenderer rope;
 
     [Header("Places (Inspector'dan ata)")]
-    [Tooltip("Uçağın arka kapağı. Yanında E'ye basınca açılır. Boşsa kapak açılmaz.")]
-    public PlaneRamp planeRamp;
-    [Tooltip("Oyuncu kapağa en fazla kaç metreden E ile açabilir.")]
-    public float rampRange = 6f;
+    [Tooltip("Yanan uçak. Boşsa patlama olmaz, oyuncu kapaktan atlayınca düşüş başlar.")]
+    public PlaneCrash planeCrash;
     [Tooltip("Oyuncunun paraşütle ineceği yer. Paraşüt açılınca bunun üstünde belirir.")]
     public Transform landingPoint;
     [Tooltip("Oyuncuyla birlikte düşen her şeyin ana objesi. Atlayınca oyuncunun yanında açılır.")]
@@ -79,9 +80,28 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("Bu yükseklikten sonra sis tamamen seyrek (metre).")]
     public float skyFogHeight = 100f;
 
+    [Tooltip("Bu yüksekliğin altında yeni bulut oluşmaz, ormanın içinde kalmasınlar diye (iniş noktasından metre).")]
+    public float cloudStopHeight = 400f;
+
+    [Header("Burning plane")]
+    [Tooltip("Oyun başlayınca kameranın açılan kapağa baktığı süre (saniye).")]
+    public float doorLookTime = 2.6f;
+    [Tooltip("Sonra kameranın eşyalara döndüğü süre (saniye). Bundan sonra oyuncu yürüyebilir.")]
+    public float gearLookTime = 1.4f;
+    [Tooltip("Uçaktaki sarsıntı. 1 = tam. Eşyalara yaklaştıkça tama çıkar.")]
+    public float planeShake = 0.6f;
+    [Tooltip("Oyuncu eşyalara bu kadar yaklaşınca uçak patlar (metre).")]
+    public float explodeRange = 3f;
+    [Tooltip("Patlayınca kaymanın ilk hızı (metre/saniye).")]
+    public float slideStartSpeed = 3f;
+    [Tooltip("Kayarken hızlanma.")]
+    public float slideAcceleration = 13f;
+    [Tooltip("Uçaktan çıkınca kutuların enkazdaki yerlerine dağılma süresi (saniye). Bu sırada alınamazlar.")]
+    public float gearSpreadTime = 3f;
+    [Tooltip("Kapaktan erken atlayıp bu kadar alçalınca uçak patlar ve düşüş başlar (metre).")]
+    public float leavePlaneDrop = 7f;
+
     [Header("Falling")]
-    [Tooltip("Uçaktan bu kadar aşağı düşünce serbest düşüş başlar (metre).")]
-    public float leavePlaneDrop = 1.5f;
     [Tooltip("Shift'e basmadan düşme hızı (metre/saniye).")]
     public float slowFallSpeed = 14f;
     [Tooltip("Shift basılıyken düşme hızı (metre/saniye).")]
@@ -149,7 +169,9 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("Paraşüt açılınca kameranın aşağı bakma açısı.")]
     public float parachutePitch = 22f;
     [Tooltip("Kameranın kendiliğinden döndüğü süre (saniye). Sonra fare serbest.")]
-    public float cameraTurnTime = 1.2f;
+    public float cameraTurnTime = 1.4f;
+    [Tooltip("Kameranın kendiliğinden dönme hızı (derece/saniye).")]
+    public float cameraTurnSpeed = 150f;
     [Tooltip("Yavaş düşerken sarsıntı. 1 = tam.")]
     public float slowShake = 0.35f;
     [Tooltip("Shift ile dalarken sarsıntı. 1 = tam.")]
@@ -158,9 +180,10 @@ public class SkydiveIntro : MonoBehaviour
     public float fastFieldOfView = 14f;
 
     [Header("Texts")]
-    public string rampObjective = "OPEN THE RAMP";
-    public string rampPrompt = "E to open the ramp";
-    public string planeObjective = "JUMP OUT OF THE PLANE";
+    [Tooltip("Uçaktayken en üstte yazan uyarı.")]
+    public string planeWarning = "WE'RE GOING DOWN! GRAB YOUR GEAR AND JUMP!";
+    public string firstBlastWord = "BOOM!";
+    public string bigBlastWord = "KABOOM!";
     public string gunObjective = "FIND THE GRAPPLE GUN";
     public string parachuteObjective = "GRAPPLE TO THE PARACHUTE";
     public string gunPrompt = "E to take the grapple gun";
@@ -177,7 +200,7 @@ public class SkydiveIntro : MonoBehaviour
     public float fadeTime = 0.4f;
 
     [Header("State (oyun sırasında izlemek için)")]
-    public SkydiveState state = SkydiveState.OnPlane;
+    public SkydiveState state = SkydiveState.PlaneOpening;
     public float fallSpeed;
     [Tooltip("İniş noktasından yükseklik (metre).")]
     public float height;
@@ -197,6 +220,16 @@ public class SkydiveIntro : MonoBehaviour
     private float cameraTurnLeft;
     private float cameraTurnPitch;
     private float fade;
+    private float flash;
+    private float openingTime;
+    private float slideSpeed;
+    private int slideStep;
+    private int[] gearSteps;
+    private float gearTime;
+    private Vector3 gunHome;
+    private Vector3 parachuteHome;
+    private Vector3 gunStart;
+    private Vector3 parachuteStart;
     private float litTime;
     private float safeTimeLeft;
     private float currentRadius;
@@ -222,7 +255,17 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
-        if (planeRamp == null) Debug.LogWarning("SkydiveIntro: Plane Ramp boş, uçağın kapağı açılmaz.", this);
+        if (planeCrash == null)
+        {
+            Debug.LogWarning("SkydiveIntro: Plane Crash boş, uçak patlamaz.", this);
+            state = SkydiveState.OnPlane;
+        }
+        else
+        {
+            state = SkydiveState.PlaneOpening;
+            player.canMove = false;
+            gearSteps = new int[planeCrash.gear.Count];
+        }
 
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         body = player.transform;
@@ -234,6 +277,9 @@ public class SkydiveIntro : MonoBehaviour
         normalMaxPitch = cameraRig.maxPitch;
         normalCollision = cameraRig.collisionLayers;
         normalFog = RenderSettings.fogDensity;
+        gunHome = grappleGunBox.localPosition;
+        parachuteHome = parachuteBox.localPosition;
+        gearTime = gearSpreadTime;
 
         if (parachuteCanopy != null) parachuteCanopy.SetActive(false);
         rubbleRoot.gameObject.SetActive(false);
@@ -242,6 +288,7 @@ public class SkydiveIntro : MonoBehaviour
 
         if (skipIntro)
         {
+            if (planeCrash != null) planeCrash.gameObject.SetActive(false);
             middle = landingPoint.position + Vector3.up * bodyMiddle;
             bodyYaw = landingPoint.eulerAngles.y;
             interaction.hasGrappleGun = true;
@@ -260,11 +307,16 @@ public class SkydiveIntro : MonoBehaviour
         bool fading = state == SkydiveState.OpeningParachute || state == SkydiveState.Restarting;
         fade = Mathf.MoveTowards(fade, fading ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime));
 
-        if (state == SkydiveState.OnPlane)
+        flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime / 0.5f);
+
+        if (state == SkydiveState.PlaneOpening || state == SkydiveState.OnPlane)
         {
-            MoveEffects(body.position);
-            if (CanOpenRamp() && Keyboard.current != null && Keyboard.current[interaction.interactKey].wasPressedThisFrame) planeRamp.Open();
-            if (body.position.y < planePosition.y - leavePlaneDrop) StartFalling();
+            UpdatePlane();
+            return;
+        }
+        if (state == SkydiveState.Sliding)
+        {
+            UpdateSlide();
             return;
         }
         if (state == SkydiveState.Landed)
@@ -290,7 +342,7 @@ public class SkydiveIntro : MonoBehaviour
         }
         else if (state == SkydiveState.Restarting)
         {
-            if (fade >= 1f) BackToPlane();
+            if (fade >= 1f) RestartFall();
         }
         else
         {
@@ -304,49 +356,202 @@ public class SkydiveIntro : MonoBehaviour
         }
     }
 
-    private bool CanOpenRamp()
+    // ---------- Burning plane ----------
+
+    private void UpdatePlane()
     {
-        if (planeRamp == null || planeRamp.isOpen || planeRamp.isOpening) return false;
-        return Vector3.Distance(body.position, planeRamp.ramp.position) <= rampRange;
+        middle = body.position + Vector3.up * bodyMiddle;
+        MoveEffects(middle);
+        if (planeCrash == null)
+        {
+            if (body.position.y < planePosition.y - leavePlaneDrop) StartFalling();
+            return;
+        }
+
+        Vector3 gearCenter = GearCenter();
+        float gearDistance = Vector3.Distance(middle, gearCenter);
+        cameraRig.shakeAmount = Mathf.Lerp(1f, planeShake, Mathf.InverseLerp(explodeRange, explodeRange + 6f, gearDistance));
+
+        if (state == SkydiveState.PlaneOpening)
+        {
+            // First look at the opening ramp, then turn to the gear. The keyboard works after that.
+            if (openingTime == 0f) planeCrash.ramp.Open();
+            openingTime += Time.deltaTime;
+            if (openingTime > doorLookTime)
+            {
+                float gearYaw = YawTowards(gearCenter);
+                cameraRig.TurnTowards(gearYaw, 2f, cameraTurnSpeed * Time.deltaTime);
+                body.rotation = Quaternion.RotateTowards(body.rotation, Quaternion.Euler(0f, gearYaw, 0f), cameraTurnSpeed * Time.deltaTime);
+            }
+            if (openingTime > doorLookTime + gearLookTime)
+            {
+                state = SkydiveState.OnPlane;
+                player.canMove = true;
+            }
+            return;
+        }
+
+        if (gearDistance <= explodeRange)
+        {
+            StartSlide(YawTowards(gearCenter));
+        }
+        else if (body.position.y < planePosition.y - leavePlaneDrop)
+        {
+            // He jumped without his gear: the plane blows up behind him and the fall starts all the same.
+            BlowUpPlane();
+            foreach (Transform item in planeCrash.gear) item.gameObject.SetActive(false);
+            StartFalling();
+        }
+    }
+
+    private Vector3 GearCenter()
+    {
+        Vector3 center = Vector3.zero;
+        foreach (Transform item in planeCrash.gear) center += item.position / planeCrash.gear.Count;
+        return center;
+    }
+
+    private float YawTowards(Vector3 point)
+    {
+        Vector3 direction = point - body.position;
+        return Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+    }
+
+    private void StartSlide(float gearYaw)
+    {
+        state = SkydiveState.Sliding;
+        TakeControl();
+        bodyYaw = gearYaw;
+        slideSpeed = slideStartSpeed;
+        slideStep = 0;
+        planeCrash.FirstBlast();
+        flash = 1f;
+        Say(firstBlastWord);
+    }
+
+    // He slides on his back, down the floor and out over the ramp, and keeps seeing the fire he is leaving.
+    private void UpdateSlide()
+    {
+        float dt = Time.deltaTime;
+        slideSpeed += slideAcceleration * dt;
+        cameraRig.shakeAmount = 1f;
+        cameraRig.TurnTowards(bodyYaw, 8f, cameraTurnSpeed * dt);
+
+        middle = FollowPath(middle, ref slideStep, Vector3.zero, slideSpeed * dt);
+        Quaternion wanted = Quaternion.Euler(-75f, bodyYaw, 0f);
+        SetBody(Quaternion.Slerp(body.rotation, wanted, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
+
+        for (int i = 0; i < planeCrash.gear.Count; i++)
+        {
+            // The boxes start further up, so they are a little faster and come out next to him.
+            Transform item = planeCrash.gear[i];
+            Vector3 side = planeCrash.transform.forward * (i % 2 == 0 ? 1.3f : -1.3f);
+            item.position = FollowPath(item.position, ref gearSteps[i], side, slideSpeed * 1.12f * dt);
+            if (gearSteps[i] > 0) item.Rotate(Vector3.right, 200f * dt, Space.World);
+        }
+
+        MoveEffects(middle);
+        if (slideStep >= 2 && !planeCrash.isBroken) BlowUpPlane();
+        if (slideStep >= planeCrash.slidePath.Count) StartFalling();
+    }
+
+    // Moves a point along the slide path and counts the places it has passed.
+    private Vector3 FollowPath(Vector3 position, ref int step, Vector3 side, float distance)
+    {
+        while (step < planeCrash.slidePath.Count)
+        {
+            Vector3 goal = planeCrash.slidePath[step].position + side;
+            float left = Vector3.Distance(position, goal);
+            if (left > distance) return Vector3.MoveTowards(position, goal, distance);
+
+            position = goal;
+            distance -= left;
+            step++;
+        }
+        return position;
+    }
+
+    private void BlowUpPlane()
+    {
+        planeCrash.BreakApart();
+        flash = 1f;
+        Say(bigBlastWord);
     }
 
     // ---------- Falling ----------
 
-    private void StartFalling()
+    // From here on this script moves the body and sets up the camera.
+    private void TakeControl()
     {
-        state = SkydiveState.Falling;
-        SetSearchlights(true);
         player.canMove = false;
         player.isSkydiving = true;
         interaction.enabled = false;
         controller.enabled = false;
         body.localScale = normalScale;
 
-        middle = body.position + Vector3.up * bodyMiddle;
-        bodyYaw = body.eulerAngles.y;
-        fallSpeed = slowFallSpeed * 0.5f;
-        steerVelocity = Vector3.zero;
-        safeTimeLeft = safeTime;
-        currentRadius = steerRadius;
-        letGoTimer = letGoTime;
-
-        // Turned toward the view, so the purple box falls in front of the player.
-        rubbleRoot.SetPositionAndRotation(middle, Quaternion.Euler(0f, cameraRig.transform.eulerAngles.y, 0f));
-        rubbleRoot.gameObject.SetActive(true);
-        grappleGunBox.gameObject.SetActive(!interaction.hasGrappleGun);
-        parachuteBox.gameObject.SetActive(true);
-        if (windLines != null) windLines.Play();
-
         cameraRig.maxDistance = cameraDistance;
         cameraRig.maxPitch = 88f;
         cameraRig.collisionLayers = 0; // nothing to bump into in the air
         cameraRig.followExactly = true; // the body turns around its middle; a late camera would jump with every turn
+    }
+
+    private void StartFalling()
+    {
+        bool slidOut = state == SkydiveState.Sliding;
+        state = SkydiveState.Falling;
+        SetSearchlights(true);
+        TakeControl();
+
+        float fallYaw = planeRotation.eulerAngles.y;
+        steerVelocity = Vector3.zero;
+        fallSpeed = slowFallSpeed * 0.5f;
+        if (slidOut)
+        {
+            // Keep the speed of the slide for a moment.
+            steerVelocity = Quaternion.Euler(0f, fallYaw, 0f) * Vector3.forward * steerSpeed;
+        }
+        else
+        {
+            middle = body.position + Vector3.up * bodyMiddle;
+            bodyYaw = body.eulerAngles.y;
+        }
+        safeTimeLeft = safeTime;
+        currentRadius = steerRadius;
+        letGoTimer = letGoTime;
+
+        // The rubble always falls on the castle side, and the camera turns that way.
+        rubbleRoot.SetPositionAndRotation(middle, Quaternion.Euler(0f, fallYaw, 0f));
+        gearTime = gearSpreadTime;
+        grappleGunBox.localPosition = gunHome;
+        parachuteBox.localPosition = parachuteHome;
+        if (slidOut && planeCrash.gear.Count >= 2)
+        {
+            // The boxes that slid out with him move on to their places in the rubble.
+            gearTime = 0f;
+            gunStart = rubbleRoot.InverseTransformPoint(planeCrash.gear[0].position);
+            parachuteStart = rubbleRoot.InverseTransformPoint(planeCrash.gear[1].position);
+            grappleGunBox.localPosition = gunStart;
+            parachuteBox.localPosition = parachuteStart;
+            foreach (Transform item in planeCrash.gear) item.gameObject.SetActive(false);
+        }
+        rubbleRoot.gameObject.SetActive(true);
+        grappleGunBox.gameObject.SetActive(!interaction.hasGrappleGun);
+        parachuteBox.gameObject.SetActive(true);
+        if (windLines != null) windLines.Play();
+        if (clouds != null) clouds.Play();
         TurnCamera(cameraPitch);
     }
 
     private void MoveRubble()
     {
         rubbleRoot.position += Vector3.down * (rubbleFallSpeed * Time.deltaTime);
+        if (gearTime < gearSpreadTime)
+        {
+            gearTime += Time.deltaTime;
+            float spread = Mathf.SmoothStep(0f, 1f, gearTime / gearSpreadTime);
+            grappleGunBox.localPosition = Vector3.Lerp(gunStart, gunHome, spread);
+            parachuteBox.localPosition = Vector3.Lerp(parachuteStart, parachuteHome, spread);
+        }
         for (int i = 0; i < tumblingPieces.Count; i++)
         {
             if (tumblingPieces[i] == null) continue;
@@ -448,6 +653,7 @@ public class SkydiveIntro : MonoBehaviour
 
     private bool CanPickUp(Transform box)
     {
+        if (gearTime < gearSpreadTime) return false; // still flying to their places
         bool isBox = box == grappleGunBox || box == parachuteBox;
         return isBox && Vector3.Distance(middle, box.position) <= pickUpRange;
     }
@@ -537,8 +743,9 @@ public class SkydiveIntro : MonoBehaviour
         UpdateRope();
         rubbleRoot.gameObject.SetActive(false);
         if (parachuteCanopy != null) parachuteCanopy.SetActive(true);
-        if (windLines != null) windLines.Stop();
-        if (clouds != null) clouds.Stop();
+        if (windLines != null) windLines.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        // The clouds made during the fall would still hang here and hide everything, so they are removed at once.
+        if (clouds != null) clouds.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
         middle = landingPoint.position + Vector3.up * (parachuteHeight + bodyMiddle);
         bodyYaw = landingPoint.eulerAngles.y;
@@ -609,23 +816,15 @@ public class SkydiveIntro : MonoBehaviour
         Say(landWord);
     }
 
-    private void BackToPlane()
+    // The plane is gone, so another try starts in the air where the plane was.
+    private void RestartFall()
     {
-        state = SkydiveState.OnPlane;
         target = null;
-        SetSearchlights(false); // they lose him and sweep the ground again
-        player.isSkydiving = false;
-        rubbleRoot.gameObject.SetActive(false);
-        if (windLines != null) windLines.Stop();
         if (caughtLight != null) caughtLight.enabled = false;
+        if (clouds != null) clouds.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         UpdateRope();
-
         body.SetPositionAndRotation(planePosition, planeRotation);
-        RestoreCamera();
-        cameraRig.TurnTowards(planeRotation.eulerAngles.y, 12f, 360f);
-        controller.enabled = true;
-        player.canMove = true;
-        interaction.enabled = true;
+        StartFalling();
     }
 
     // ---------- Camera and effects ----------
@@ -641,7 +840,7 @@ public class SkydiveIntro : MonoBehaviour
         if (cameraTurnLeft <= 0f) return;
 
         cameraTurnLeft -= Time.deltaTime;
-        cameraRig.TurnTowards(cameraRig.transform.eulerAngles.y, cameraTurnPitch, 90f * Time.deltaTime);
+        cameraRig.TurnTowards(planeRotation.eulerAngles.y, cameraTurnPitch, cameraTurnSpeed * Time.deltaTime);
     }
 
     private void RestoreCamera()
@@ -668,7 +867,11 @@ public class SkydiveIntro : MonoBehaviour
     // The clouds and wind lines are made in a box around this object; made particles stay in the world and pass by.
     private void MoveEffects(Vector3 position)
     {
-        if (clouds != null) clouds.transform.position = position;
+        if (clouds != null)
+        {
+            clouds.transform.position = position;
+            if (height < cloudStopHeight && clouds.isEmitting) clouds.Stop();
+        }
         if (windLines != null) windLines.transform.position = position;
         UpdateCaught();
     }
@@ -683,7 +886,8 @@ public class SkydiveIntro : MonoBehaviour
 
         // One light held on him long enough: all of them stay on him until he lands.
         safeTimeLeft -= Time.deltaTime;
-        bool safe = state == SkydiveState.OnPlane || safeTimeLeft > 0f;
+        bool onPlane = state == SkydiveState.PlaneOpening || state == SkydiveState.OnPlane || state == SkydiveState.Sliding;
+        bool safe = onPlane || safeTimeLeft > 0f;
         litTime = caught > 0.5f && !safe ? litTime + Time.deltaTime : 0f;
         if (!isCaught && litTime >= catchTime)
         {
@@ -718,11 +922,14 @@ public class SkydiveIntro : MonoBehaviour
         }
 
         bool falling = state == SkydiveState.Falling || state == SkydiveState.Pulling || state == SkydiveState.Holding;
-        if (state == SkydiveState.OnPlane)
+        if (state == SkydiveState.PlaneOpening || state == SkydiveState.OnPlane)
         {
-            bool closed = planeRamp != null && !planeRamp.isOpen;
-            DrawObjective(closed ? rampObjective : planeObjective, Color.white);
-            if (CanOpenRamp()) DrawText(new Rect(0f, Screen.height * 0.5f + 30f, Screen.width, 50f), rampPrompt, interaction.promptFontSize, Color.white);
+            DrawObjective(planeWarning, Color.white);
+            if (planeCrash != null && state == SkydiveState.OnPlane && planeCrash.gear.Count >= 2)
+            {
+                DrawMarker(planeCrash.gear[0], gunColor);
+                DrawMarker(planeCrash.gear[1], parachuteColor);
+            }
         }
         if (falling)
         {
@@ -737,6 +944,12 @@ public class SkydiveIntro : MonoBehaviour
             interaction.DrawCrosshair(target != null, text);
         }
 
+        if (flash > 0f)
+        {
+            GUI.color = new Color(1f, 0.85f, 0.6f, flash);
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+        }
         if (fade > 0f)
         {
             GUI.color = new Color(0f, 0f, 0f, fade);
@@ -747,7 +960,8 @@ public class SkydiveIntro : MonoBehaviour
 
     private void DrawObjective(string text, Color color)
     {
-        string line = state == SkydiveState.OnPlane ? text : text + "    " + Mathf.Max(0, Mathf.RoundToInt(height)) + " m";
+        bool onPlane = state == SkydiveState.PlaneOpening || state == SkydiveState.OnPlane;
+        string line = onPlane ? text : text + "    " + Mathf.Max(0, Mathf.RoundToInt(height)) + " m";
         DrawText(new Rect(0f, 40f, Screen.width, objectiveFontSize * 2f), line, objectiveFontSize, color);
     }
 

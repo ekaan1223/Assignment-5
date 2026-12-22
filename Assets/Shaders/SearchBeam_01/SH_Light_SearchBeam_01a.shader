@@ -1,14 +1,15 @@
-// Light beam of the sky searchlights: a cone that adds light, soft at its sides, fading toward its end.
+// Light beam of the sky searchlights: a bright cone, soft at its sides, fading toward its end.
+// Beams do not add up: where many cross (all of them on the player), only the brightest one counts, so they never hide the view.
 // Fog does not hide it, so the beams can be seen through the night haze from high above.
 Shader "POW/SearchBeam_01a"
 {
     Properties
     {
         [HDR] _Color ("Color", Color) = (0.75, 0.85, 1, 1)
-        _Strength ("Strength", Float) = 0.26
+        _Strength ("Strength", Float) = 0.36
         _EdgeSoftness ("Edge Softness", Float) = 2
         _EndFade ("Fade Toward The End", Float) = 1
-        _NearFade ("Fade Near The Camera (m)", Float) = 25
+        _NearFade ("Fade Near The Camera (m)", Float) = 70
         _InsideStrength ("Strength Seen From Inside", Float) = 0.025
     }
     SubShader
@@ -17,6 +18,7 @@ Shader "POW/SearchBeam_01a"
         Pass
         {
             Blend One One
+            BlendOp Max
             ZWrite Off
             Cull Off
 
