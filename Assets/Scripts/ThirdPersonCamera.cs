@@ -13,7 +13,7 @@ public class ThirdPersonCamera : MonoBehaviour
     public InputActionReference lookAction;
     [Tooltip("Bu objedeki Camera (zoom için).")]
     public Camera viewCamera;
-    [Tooltip("Karakterin Renderer'ları (bean'in Mesh Renderer'ı). Kamera yaklaşınca gizlenir, zoom'da saydamlaşır.")]
+    [Tooltip("Karakterin Renderer'ları (modelin bütün Skinned Mesh Renderer'ları). Kamera yaklaşınca gizlenir, zoom'da saydamlaşır.")]
     public Renderer[] characterRenderers;
 
     [Header("Follow")]
@@ -218,6 +218,19 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void MakeTransparent(Material material)
     {
+        if (material.HasProperty("_Tweak_transparency"))
+        {
+            // Unity Toon Shader: "Tweak Transparency" is the alpha. It only works with Clipping = Clip Transparency on the material.
+            if (!material.IsKeywordEnabled("_IS_CLIPPING_TRANSMODE"))
+            {
+                Debug.LogWarning("ThirdPersonCamera: " + material.name + " zoom'da saydamlaşamaz. Toon materyalinde Clipping ayarını Clip Transparency yap.", this);
+            }
+            material.SetShaderPassEnabled("SRPDefaultUnlit", false); // no outline while see-through
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.renderQueue = (int)RenderQueue.Transparent;
+            return;
+        }
+
         // Same settings as choosing Surface Type = Transparent on a URP Lit material.
         material.SetFloat("_Surface", 1f);
         material.SetFloat("_Blend", 0f);
@@ -228,6 +241,7 @@ public class ThirdPersonCamera : MonoBehaviour
         material.SetFloat("_ZWrite", 0f);
         material.SetOverrideTag("RenderType", "Transparent");
         material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.DisableKeyword("_ALPHATEST_ON"); // cutout (hair) would vanish at low alpha; blend it instead
         material.renderQueue = (int)RenderQueue.Transparent;
     }
 
@@ -250,7 +264,14 @@ public class ThirdPersonCamera : MonoBehaviour
         {
             foreach (Material material in materials)
             {
-                if (material == null || !material.HasProperty("_BaseColor")) continue;
+                if (material == null) continue;
+                if (material.HasProperty("_Tweak_transparency"))
+                {
+                    material.SetFloat("_Tweak_transparency", alpha - 1f);
+                    continue;
+                }
+
+                if (!material.HasProperty("_BaseColor")) continue;
                 Color color = material.GetColor("_BaseColor");
                 color.a = alpha;
                 material.SetColor("_BaseColor", color);

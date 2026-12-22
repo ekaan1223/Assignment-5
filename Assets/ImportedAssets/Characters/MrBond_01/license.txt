@@ -1,0 +1,14 @@
+Model Information:
+* title:	Male Character in Suit
+* source:	https://sketchfab.com/3d-models/male-character-in-suit-14d3dd2000cf46cca34a4f5fc621ce74
+* author:	sthaarpit
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+Changes made for P.O.W.:
+* files renamed; imported as Humanoid and scaled to 1.60 m; new toon materials made from the original textures
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "Male Character in Suit" (https://sketchfab.com/3d-models/male-character-in-suit-14d3dd2000cf46cca34a4f5fc621ce74) by sthaarpit licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Changes were made.
