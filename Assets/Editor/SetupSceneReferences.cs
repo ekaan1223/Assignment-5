@@ -130,16 +130,8 @@ public static class SetupSceneReferences
         if (interaction.cameraRig == null) { interaction.cameraRig = cameraRig; report.Add("PlayerInteraction.cameraRig"); }
         if (interaction.comicWords == null) { interaction.comicWords = comicWords; report.Add("PlayerInteraction.comicWords"); }
 
-        // Spot lists, refilled from the scene: objects whose name has HidingSpot / HoldingPoint.
-        interaction.hidingSpots = new List<Collider>();
-        interaction.holdingPoints = new List<Collider>();
-        foreach (Collider col in Object.FindObjectsByType<Collider>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
-        {
-            string name = col.name.Replace(" ", "").ToLowerInvariant();
-            if (name.Contains("hidingspot")) interaction.hidingSpots.Add(col);
-            else if (name.Contains("holdingpoint")) interaction.holdingPoints.Add(col);
-        }
-        interaction.hidePoints = new List<HidePoint>(Object.FindObjectsByType<HidePoint>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID));
+        // Spot lists: same filling as the automatic one (AutoSpotLists).
+        AutoSpotLists.FillLists(interaction);
         report.Add("Lists: " + interaction.hidingSpots.Count + " hiding spots, " + interaction.holdingPoints.Count + " holding points, " + interaction.hidePoints.Count + " hide points");
         EditorUtility.SetDirty(interaction);
 
