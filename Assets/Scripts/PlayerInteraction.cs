@@ -161,6 +161,10 @@ public class PlayerInteraction : MonoBehaviour
     public Collider currentSpot;
     [Tooltip("-1 = tam sola, 1 = tam sağa eğik.")]
     public float lean;
+    [Tooltip("Açık: kutunun üstünden atlıyor.")]
+    public bool vaulting;
+    [Tooltip("Açık: ağaçta asılı. Kapalı: dalın üstünde duruyor.")]
+    public bool hangsOnTree;
 
     private Vector3 normalScale;
     private float longestSpot;
@@ -183,13 +187,11 @@ public class PlayerInteraction : MonoBehaviour
     private float coverTop;
     private bool moveReleased;
     private Quaternion hideRotation;
-    private bool vaulting;
     private Vector3 vaultAxis;
 
     private RaycastHit[] treeHits = new RaycastHit[64];
     private Vector3 hookPoint;
     private Vector3 hookNormal;
-    private bool hangsOnTree;
 
     private Vector3 ropeAnchor;
     private float ropeTimer;

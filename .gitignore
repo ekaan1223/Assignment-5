@@ -73,3 +73,7 @@ crashlytics-build.properties
 # Temporary auto-generated Android Assets
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
+
+# Mixamo pack characters: over 100 MB, GitHub refuses them. The game does not use them.
+/Assets/ImportedAssets/Animations/*/Ch49_nonPBR.fbx
+/Assets/ImportedAssets/Animations/*/Ch49_nonPBR.fbx.meta
