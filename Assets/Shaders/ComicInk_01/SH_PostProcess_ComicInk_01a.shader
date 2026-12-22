@@ -210,13 +210,17 @@ Shader "POW/PostProcess/ComicInk"
                 {
                     float aspect = _ScreenParams.x / _ScreenParams.y;
                     float2 q = float2(uv.x * aspect, uv.y);
-                    float radius = max(_FrostWidth * 1.6, 1e-3);
-                    float corner = 1 - min(min(length(q), length(q - float2(aspect, 0))), min(length(q - float2(0, 1)), length(q - float2(aspect, 1)))) / radius;
+                    float radius = max(_FrostWidth * 1.2, 1e-3);
+                    float cornerDist = min(min(length(q), length(q - float2(aspect, 0))), min(length(q - float2(0, 1)), length(q - float2(aspect, 1))));
+                    float corner = 1 - cornerDist / radius;
                     float sideDist = min(uv.x, 1 - uv.x) * aspect;
                     float bulge = smoothstep(0.55, 0.8, Noise(float2(uv.y * 5, uv.x < 0.5 ? 3 : 11)));
-                    float side = (1 - sideDist / (radius * 0.45)) * bulge;
-                    float n = Noise(p / 26) * 0.6 + Noise(p / 7) * 0.4;
-                    float depth = max(corner, side) + (n - 0.5) * 0.4 - (1 - _POWFrost);
+                    // Rows without a bulge get a big minus, so nothing grows there.
+                    float side = 1 - sideDist / (radius * 0.35) - (1 - bulge) * 2;
+                    float n = Noise(p / 80) * 0.7 + Noise(p / 24) * 0.3;
+                    float depth = max(corner, side) + (n - 0.5) * 0.45 - (1 - saturate(_POWFrost));
+                    // Hard limit: frost never reaches further in than this, whatever the noise does.
+                    if (min(cornerDist, sideDist) > radius * 1.3) depth = -1;
                     if (depth > -0.02)
                     {
                         float mask = smoothstep(0, 0.06, depth);
