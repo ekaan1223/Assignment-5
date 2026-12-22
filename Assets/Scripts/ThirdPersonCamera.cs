@@ -69,6 +69,14 @@ public class ThirdPersonCamera : MonoBehaviour
     [Tooltip("Kamera peek sınırının dışındaysa sınıra dönme hızı (derece/saniye).")]
     public float peekTurnSpeed = 240f;
 
+    [Header("Shake (düşerken)")]
+    [Tooltip("Sarsıntı en güçlüyken kameranın dönme açısı (derece).")]
+    public float shakeAngle = 1.2f;
+    [Tooltip("Sarsıntı en güçlüyken kameranın kayması (metre).")]
+    public float shakeDistance = 0.08f;
+    [Tooltip("Sarsıntının hızı. Büyük = daha titrek.")]
+    public float shakeFrequency = 12f;
+
     [Header("Collision")]
     public LayerMask collisionLayers = ~0;
     [Tooltip("Size of the sphere that keeps the camera away from walls.")]
@@ -85,6 +93,10 @@ public class ThirdPersonCamera : MonoBehaviour
     [Tooltip("Saklanırken eğilince kameranın yana kayması. PlayerInteraction ayarlar.")]
     public float leanOffset;
     public bool isZooming;
+    [Tooltip("Sarsıntının şu anki gücü. 0 = yok, 1 = tam. SkydiveIntro ayarlar.")]
+    public float shakeAmount;
+    [Tooltip("Görüş açısına eklenen derece (hızlı düşme hissi). SkydiveIntro ayarlar.")]
+    public float extraFieldOfView;
     [Tooltip("Casus görüşünde karakterin ne kadar saydamlaştığı (0 = hiç). SpyVision ayarlar.")]
     public float spyFade;
 
@@ -144,6 +156,13 @@ public class ThirdPersonCamera : MonoBehaviour
         isPeeking = false;
     }
 
+    /// <summary>Turns the view toward a direction by at most this many degrees (used while the mouse should not decide alone).</summary>
+    public void TurnTowards(float wantedYaw, float wantedPitch, float degrees)
+    {
+        yaw = Mathf.MoveTowardsAngle(yaw, wantedYaw, degrees);
+        pitch = Mathf.MoveTowards(pitch, wantedPitch, degrees);
+    }
+
     // Real time (unscaled) everywhere, so the camera and zoom stay at normal speed during slow motion.
     private void LateUpdate()
     {
@@ -151,7 +170,7 @@ public class ThirdPersonCamera : MonoBehaviour
         isZooming = Mouse.current != null && Mouse.current.rightButton.isPressed;
         if (Keyboard.current != null && Keyboard.current[shoulderSwapKey].wasPressedThisFrame) shoulderLeft = !shoulderLeft;
         zoomAmount = Mathf.MoveTowards(zoomAmount, isZooming ? 1f : 0f, zoomSpeed * Time.unscaledDeltaTime);
-        if (viewCamera != null) viewCamera.fieldOfView = Mathf.Lerp(normalFieldOfView, zoomFieldOfView, zoomAmount);
+        if (viewCamera != null) viewCamera.fieldOfView = Mathf.Lerp(normalFieldOfView + extraFieldOfView, zoomFieldOfView, zoomAmount);
 
         float sensitivity = lookSensitivity * Mathf.Lerp(1f, zoomSensitivityMultiplier, zoomAmount);
         Vector2 look = lookAction.action.ReadValue<Vector2>() * sensitivity;
@@ -196,8 +215,23 @@ public class ThirdPersonCamera : MonoBehaviour
         }
 
         UpdateCharacterFade();
-        transform.SetPositionAndRotation(pivot + back * currentDistance, rotation);
+        Vector3 position = pivot + back * currentDistance;
+        if (shakeAmount > 0f)
+        {
+            // Game time, so the shake also slows down in slow motion.
+            float t = Time.time * shakeFrequency;
+            Vector3 noise = new Vector3(Noise(t, 1f), Noise(t, 2f), Noise(t, 3f));
+            position += rotation * noise * (shakeDistance * shakeAmount);
+            rotation *= Quaternion.Euler(noise.y * shakeAngle * shakeAmount, noise.x * shakeAngle * shakeAmount, noise.z * shakeAngle * shakeAmount);
+        }
+        transform.SetPositionAndRotation(position, rotation);
         SetCharacterHidden(currentDistance < hideCharacterDistance);
+    }
+
+    // Smooth random value between -1 and 1.
+    private float Noise(float time, float row)
+    {
+        return Mathf.PerlinNoise(time, row * 10f) * 2f - 1f;
     }
 
     private float GetFreeDistance(Vector3 pivot, Vector3 direction, float wantedDistance)

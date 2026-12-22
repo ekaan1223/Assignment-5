@@ -94,6 +94,8 @@ public class PlayerInteraction : MonoBehaviour
     public float vaultRoll = 90f;
 
     [Header("Grappling hook")]
+    [Tooltip("Kapalıyken kanca atılamaz. Açılıştaki mor kutu (SkydiveIntro) bunu açar.")]
+    public bool hasGrappleGun = true;
     [Tooltip("İpin çıktığı nokta (silahın ucu). Boşsa karakterin sağ elinin yanı kullanılır.")]
     public Transform ropeOrigin;
     [Tooltip("İpin hedefe ulaşma süresi (saniye).")]
@@ -340,7 +342,7 @@ public class PlayerInteraction : MonoBehaviour
         if (spot == null || spot == currentSpot) return false;
 
         bool isHide = IsHidingSpot(spot);
-        if (!isHide && !holdingPoints.Contains(spot)) return false;
+        if (!isHide && (!hasGrappleGun || !holdingPoints.Contains(spot))) return false;
 
         // The other boxes of the group we are already hiding behind are not a new target.
         if (isHide && currentSpot != null)
@@ -631,6 +633,16 @@ public class PlayerInteraction : MonoBehaviour
 
     private void OnGUI()
     {
+        string text = "";
+        if (target != null) text = IsHidingSpot(target) ? hidePrompt : hangPrompt;
+        else if (state == InteractionState.Hidden) text = hiddenHint;
+        else if (state == InteractionState.Hanging) text = hangingHint;
+        DrawCrosshair(target != null, text);
+    }
+
+    /// <summary>The small circle and the text under it. SkydiveIntro uses it too, so both look the same.</summary>
+    public void DrawCrosshair(bool onTarget, string text)
+    {
         if (ringTexture == null || ringTextureSize != crosshairSize || ringTextureThickness != crosshairThickness)
         {
             MakeRingTexture();
@@ -638,14 +650,9 @@ public class PlayerInteraction : MonoBehaviour
 
         Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
         Rect ringRect = new Rect(center.x - crosshairSize * 0.5f, center.y - crosshairSize * 0.5f, crosshairSize, crosshairSize);
-        GUI.color = target != null ? crosshairTargetColor : crosshairColor;
+        GUI.color = onTarget ? crosshairTargetColor : crosshairColor;
         GUI.DrawTexture(ringRect, ringTexture);
         GUI.color = Color.white;
-
-        string text = "";
-        if (target != null) text = IsHidingSpot(target) ? hidePrompt : hangPrompt;
-        else if (state == InteractionState.Hidden) text = hiddenHint;
-        else if (state == InteractionState.Hanging) text = hangingHint;
         if (text == "") return;
 
         if (promptStyle == null)

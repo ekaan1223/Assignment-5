@@ -74,6 +74,8 @@ public class PlayerController : MonoBehaviour
     public bool isSprinting;
     public bool isCrouching;
     public bool isSlowMotion;
+    [Tooltip("Uçaktan düşerken SkydiveIntro açar: sağ tık yerden yükseklik ölçmeden oyunu yavaşlatır.")]
+    public bool isSkydiving;
     public float currentSpeed;
 
     private float verticalSpeed;
@@ -126,7 +128,7 @@ public class PlayerController : MonoBehaviour
     {
         if (!canMove)
         {
-            SetSlowMotion(false);
+            SetSlowMotion(isSkydiving && Mouse.current != null && Mouse.current.rightButton.isPressed);
             isSprinting = false;
             isCrouching = false;
             currentSpeed = 0f;
