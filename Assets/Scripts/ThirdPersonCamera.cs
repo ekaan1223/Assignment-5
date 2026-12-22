@@ -47,6 +47,14 @@ public class ThirdPersonCamera : MonoBehaviour
     [Tooltip("Sağ tık basılıyken karakterin görünürlüğü. 1 = tam görünür, 0 = tamamen görünmez.")]
     public float zoomCharacterAlpha = 0.3f;
 
+    [Header("Shoulder (Q ile sağ/sol)")]
+    [Tooltip("Normal oynarken kameranın omuz üstü yana kayması (metre). 0 = tam arkada.")]
+    public float normalShoulder = 0.5f;
+    [Tooltip("Kamerayı sağ omuzdan sol omuza (ve geri) alan tuş.")]
+    public Key shoulderSwapKey = Key.Q;
+    [Tooltip("Açıksa kamera sol omuzda.")]
+    public bool shoulderLeft;
+
     [Header("Peek (saklanırken)")]
     [Tooltip("Saklanırken kameranın karaktere uzaklığı.")]
     public float peekDistance = 1.3f;
@@ -134,11 +142,13 @@ public class ThirdPersonCamera : MonoBehaviour
         isPeeking = false;
     }
 
+    // Real time (unscaled) everywhere, so the camera and zoom stay at normal speed during slow motion.
     private void LateUpdate()
     {
         // Right mouse button: zoom in.
         isZooming = Mouse.current != null && Mouse.current.rightButton.isPressed;
-        zoomAmount = Mathf.MoveTowards(zoomAmount, isZooming ? 1f : 0f, zoomSpeed * Time.deltaTime);
+        if (Keyboard.current != null && Keyboard.current[shoulderSwapKey].wasPressedThisFrame) shoulderLeft = !shoulderLeft;
+        zoomAmount = Mathf.MoveTowards(zoomAmount, isZooming ? 1f : 0f, zoomSpeed * Time.unscaledDeltaTime);
         if (viewCamera != null) viewCamera.fieldOfView = Mathf.Lerp(normalFieldOfView, zoomFieldOfView, zoomAmount);
 
         float sensitivity = lookSensitivity * Mathf.Lerp(1f, zoomSensitivityMultiplier, zoomAmount);
@@ -151,18 +161,19 @@ public class ThirdPersonCamera : MonoBehaviour
             // Keep the view pointing forward over the cover; turn back to the limit smoothly instead of snapping.
             float yawDelta = Mathf.DeltaAngle(peekYaw, yaw);
             float clampedYaw = Mathf.Clamp(yawDelta, -peekYawLimit, peekYawLimit);
-            yaw = peekYaw + Mathf.MoveTowards(yawDelta, clampedYaw, peekTurnSpeed * Time.deltaTime);
-            pitch = Mathf.MoveTowards(pitch, Mathf.Clamp(pitch, peekMinPitch, peekMaxPitch), peekTurnSpeed * Time.deltaTime);
+            yaw = peekYaw + Mathf.MoveTowards(yawDelta, clampedYaw, peekTurnSpeed * Time.unscaledDeltaTime);
+            pitch = Mathf.MoveTowards(pitch, Mathf.Clamp(pitch, peekMinPitch, peekMaxPitch), peekTurnSpeed * Time.unscaledDeltaTime);
         }
         else
         {
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
         }
 
-        float blend = 1f - Mathf.Exp(-viewBlendSpeed * Time.deltaTime);
+        float blend = 1f - Mathf.Exp(-viewBlendSpeed * Time.unscaledDeltaTime);
         Vector3 wantedOffset = isPeeking ? new Vector3(0f, peekHeight, 0f) : targetOffset;
         currentOffset = Vector3.Lerp(currentOffset, wantedOffset, blend);
-        currentShoulder = Mathf.Lerp(currentShoulder, isPeeking ? peekShoulder : 0f, blend);
+        float side = shoulderLeft ? -1f : 1f;
+        currentShoulder = Mathf.Lerp(currentShoulder, (isPeeking ? peekShoulder : normalShoulder) * side, blend);
         float wantedDistance = isPeeking ? peekDistance : maxDistance;
         wantedDistance *= Mathf.Lerp(1f, zoomDistanceMultiplier, zoomAmount);
 
@@ -174,7 +185,7 @@ public class ThirdPersonCamera : MonoBehaviour
         float smoothTime = freeDistance < currentDistance ? moveInTime : moveOutTime;
         if (smoothTime > 0f)
         {
-            currentDistance = Mathf.SmoothDamp(currentDistance, freeDistance, ref distanceVelocity, smoothTime);
+            currentDistance = Mathf.SmoothDamp(currentDistance, freeDistance, ref distanceVelocity, smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
         }
         else
         {

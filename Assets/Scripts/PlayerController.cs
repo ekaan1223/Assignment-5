@@ -38,6 +38,12 @@ public class PlayerController : MonoBehaviour
     [Tooltip("Eğilip kalkma hızı. Büyük = hızlı.")]
     public float crouchBlendSpeed = 12f;
 
+    [Header("Slow motion (düşerken sağ tık)")]
+    [Tooltip("Yerden en az bu kadar yüksekte düşerken sağ tık basılıysa oyun yavaşlar (metre).")]
+    public float slowMotionMinHeight = 3f;
+    [Tooltip("Yavaş çekimde oyunun hızı. 1 = normal, 0.3 = %30 hız.")]
+    public float slowMotionScale = 0.3f;
+
     [Header("Jump")]
     [Tooltip("Zıplama yüksekliği (metre).")]
     public float jumpHeight = 1.2f;
@@ -57,10 +63,12 @@ public class PlayerController : MonoBehaviour
     public bool canMove = true;
     public bool isSprinting;
     public bool isCrouching;
+    public bool isSlowMotion;
     public float currentSpeed;
 
     private float verticalSpeed;
     private Vector3 standScale;
+    private float normalFixedDeltaTime;
 
     private void Awake()
     {
@@ -72,6 +80,7 @@ public class PlayerController : MonoBehaviour
         }
 
         standScale = transform.localScale;
+        normalFixedDeltaTime = Time.fixedDeltaTime;
     }
 
     private void OnEnable()
@@ -86,6 +95,7 @@ public class PlayerController : MonoBehaviour
         moveAction.action.Disable();
         jumpAction.action.Disable();
         sprintAction.action.Disable();
+        SetSlowMotion(false);
     }
 
     /// <summary>WASD input, also read by PlayerInteraction while the character is hidden.</summary>
@@ -98,6 +108,7 @@ public class PlayerController : MonoBehaviour
     {
         if (!canMove)
         {
+            SetSlowMotion(false);
             isSprinting = false;
             isCrouching = false;
             currentSpeed = 0f;
@@ -153,9 +164,30 @@ public class PlayerController : MonoBehaviour
         }
 
         SetDust(isSprinting && controller.isGrounded);
+        UpdateSlowMotion();
 
         CollisionFlags hit = controller.Move((direction * currentSpeed + Vector3.up * verticalSpeed) * Time.deltaTime);
         if ((hit & CollisionFlags.Above) != 0 && verticalSpeed > 0f) verticalSpeed = 0f;
+    }
+
+    private void UpdateSlowMotion()
+    {
+        bool rightMouse = Mouse.current != null && Mouse.current.rightButton.isPressed;
+        bool falling = !controller.isGrounded && verticalSpeed < 0f;
+        bool high = falling && !Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down, slowMotionMinHeight + 0.1f, ~0, QueryTriggerInteraction.Ignore);
+
+        // Once started, it lasts while falling with the right mouse held, even below the height.
+        bool slow = rightMouse && falling && (high || isSlowMotion);
+        SetSlowMotion(slow);
+    }
+
+    private void SetSlowMotion(bool on)
+    {
+        if (on == isSlowMotion) return;
+
+        isSlowMotion = on;
+        Time.timeScale = on ? slowMotionScale : 1f;
+        Time.fixedDeltaTime = on ? normalFixedDeltaTime * slowMotionScale : normalFixedDeltaTime;
     }
 
     private void UpdateCrouch()
