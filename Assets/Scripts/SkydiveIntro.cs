@@ -588,12 +588,30 @@ public class SkydiveIntro : MonoBehaviour
         {
             if (sounds != null) sounds.PlayQuickTimeStart();
         }
-        else if (rockEscape.step == RockStep.Aim && rockEscape.MoveGrapple(middle, InteractPressed()) == RockResult.Hooked)
+        else if (rockEscape.step == RockStep.Aim)
         {
-            LetGoOfTow();
-            interaction.reloadLeft = 0f; // the gun is always ready for this shot
-            Grapple(parachuteBox, false);
-            return;
+            RockResult result = rockEscape.MoveGrapple(middle, InteractPressed());
+            if (result == RockResult.Hooked)
+            {
+                LetGoOfTow();
+                interaction.reloadLeft = 0f; // the gun is always ready for this shot
+                Grapple(parachuteBox, false);
+                return;
+            }
+            if (result == RockResult.Hit)
+            {
+                // Too late: it hurts like at the rocks, but he still hangs on the rope.
+                if (health != null) health.safeTimeLeft = 0f;
+                if (debrisStorm != null) debrisStorm.Hurt(rockEscape.damage);
+                if (health != null && health.isDead)
+                {
+                    rockEscape.EndTow(middle);
+                    FailFall(deadWord);
+                    return;
+                }
+                freezeLeft = hitFreezeTime;
+                Say(hitWord);
+            }
         }
         if (TowHitsGround())
         {

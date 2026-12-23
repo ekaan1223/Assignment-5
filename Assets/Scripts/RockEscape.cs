@@ -477,7 +477,7 @@ public class RockEscape : MonoBehaviour
         return true;
     }
 
-    /// <summary>Called every frame until it returns something else than Waiting. Hit = too late, the piece takes him past the parachute.</summary>
+    /// <summary>Called every frame until it returns something else than Waiting. Hit = too late: it hurts, and the piece takes him past the parachute.</summary>
     public RockResult MoveGrapple(Vector3 middle, bool pressed)
     {
         Time.timeScale = slowTime; // every frame, because the pause menu sets it back to 1
