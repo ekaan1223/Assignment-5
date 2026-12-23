@@ -34,6 +34,7 @@ public class RadioTalk : MonoBehaviour
 
     private void Update()
     {
+        if (mission.state == MissionState.Running) briefingScreen.LoadVideo(screen.video); // does nothing when it already waits
         if (Keyboard.current == null || !Keyboard.current[talkKey].wasPressedThisFrame) return;
         if (mission.state != MissionState.Running || briefingScreen.isPlaying) return;
 

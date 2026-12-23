@@ -21,7 +21,8 @@ public class Briefing
 /// <summary>
 /// M talks to Bond over the radio, like in Star Fox: a square picture on the left, the text next to it.
 /// SkydiveIntro plays one briefing in the plane and one after the landing, RadioTalk one whenever Bond calls M. A briefing with no voice, text or picture is skipped.
-/// The video is made ready long before it is needed, and voice and text start together with its first picture.
+/// The next video waits in the background, already opened and paused on its first picture.
+/// Voice and text start together with the moving video.
 /// </summary>
 public class BriefingScreen : MonoBehaviour
 {
@@ -55,13 +56,19 @@ public class BriefingScreen : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool isPlaying;
-    [Tooltip("Açık: videonun ilk karesi bekleniyor, ses ve yazı onunla başlayacak.")]
+    [Tooltip("Açık: sıradaki video arkada yüklendi, ilk karesinde bekliyor.")]
+    public bool isVideoReady;
+    [Tooltip("Açık: videonun oynamaya başlaması bekleniyor, ses ve yazı onunla başlayacak.")]
     public bool isWaiting;
+    [Tooltip("Son brief'te ses ve yazının videoyu kaç saniye beklediği.")]
+    public float lastVideoWait;
     public float timer;
     public float length;
 
     private Briefing current;
     private AudioClip currentVoice;
+    private long readyFrame;
+    private bool isLoading;
 
     private void Awake()
     {
@@ -72,16 +79,53 @@ public class BriefingScreen : MonoBehaviour
             return;
         }
         if (sounds == null) Debug.LogWarning("BriefingScreen: Sounds boş, brief sessiz oynar.", this);
+        videoPlayer.sendFrameReadyEvents = true;
+        videoPlayer.frameReady += OnVideoFrame;
+        videoPlayer.errorReceived += OnVideoError;
         if (isPlaying) return;
         panel.SetActive(false);
-        PrepareVideo(planeBriefing.video != null ? planeBriefing.video : landingBriefing.video);
+        LoadVideo(planeBriefing.video != null ? planeBriefing.video : landingBriefing.video);
     }
 
-    // Opening a video takes a moment. Doing it early means it can start at once.
-    private void PrepareVideo(VideoClip video)
+    private void OnDestroy()
     {
-        if (videoPlayer.clip != video) videoPlayer.clip = video;
-        if (video != null && !videoPlayer.isPrepared) videoPlayer.Prepare();
+        if (videoPlayer == null) return;
+        videoPlayer.frameReady -= OnVideoFrame;
+        videoPlayer.errorReceived -= OnVideoError;
+    }
+
+    /// <summary>Opens a video in the background. It plays unseen up to its first picture and is paused there.</summary>
+    public void LoadVideo(VideoClip video)
+    {
+        if (video == null || isPlaying) return;
+        if (videoPlayer.clip == video && (isVideoReady || isLoading)) return;
+
+        isLoading = true;
+        isVideoReady = false;
+        videoPlayer.clip = video;
+        videoPlayer.Play();
+    }
+
+    // Unity calls this when a new picture of the video is really there.
+    private void OnVideoFrame(VideoPlayer source, long frame)
+    {
+        if (isPlaying && current.video != null)
+        {
+            // The waiting picture does not count: the screen opens when the video moves.
+            if (isWaiting && !(isVideoReady && frame == readyFrame)) ShowScreen();
+            return;
+        }
+        if (isVideoReady) return;
+
+        isLoading = false;
+        isVideoReady = true;
+        readyFrame = frame;
+        videoPlayer.Pause();
+    }
+
+    private void OnVideoError(VideoPlayer source, string message)
+    {
+        Debug.LogWarning("BriefingScreen: video açılamadı: " + message, this);
     }
 
     /// <summary>Starts a briefing. Returns false when it is empty, so nobody waits for it.</summary>
@@ -106,10 +150,18 @@ public class BriefingScreen : MonoBehaviour
 
         picture.texture = briefing.picture;
         picture.uvRect = SquarePart(briefing.picture);
-        PrepareVideo(briefing.video);
         isWaiting = briefing.video != null;
-        if (isWaiting) videoPlayer.Play();
-        else ShowScreen();
+        if (!isWaiting)
+        {
+            ShowScreen(); // the next video goes on loading meanwhile
+            return true;
+        }
+        if (videoPlayer.clip != briefing.video)
+        {
+            isVideoReady = false;
+            videoPlayer.clip = briefing.video;
+        }
+        videoPlayer.Play();
         return true;
     }
 
@@ -117,6 +169,7 @@ public class BriefingScreen : MonoBehaviour
     private void ShowScreen()
     {
         isWaiting = false;
+        lastVideoWait = timer;
         timer = 0f;
         panel.SetActive(true);
         if (sounds != null) sounds.PlayVoice(currentVoice);
@@ -130,8 +183,13 @@ public class BriefingScreen : MonoBehaviour
         isPlaying = false;
         isWaiting = false;
         panel.SetActive(false);
-        videoPlayer.Stop();
-        PrepareVideo(landingBriefing.video); // the next one
+        if (current.video != null)
+        {
+            videoPlayer.Stop();
+            isLoading = false;
+            isVideoReady = false;
+        }
+        LoadVideo(current == planeBriefing ? landingBriefing.video : current.video); // the next one
         if (sounds != null) sounds.StopVoice();
     }
 
@@ -143,7 +201,9 @@ public class BriefingScreen : MonoBehaviour
         timer += Time.unscaledDeltaTime;
         if (isWaiting)
         {
-            if (HasVideoPicture() || timer > longestVideoWait) ShowScreen();
+            if (timer < longestVideoWait) return;
+            Debug.LogWarning("BriefingScreen: video " + longestVideoWait + " saniyede başlamadı, brief onsuz başladı.", this);
+            ShowScreen();
             return;
         }
         bool skip = Keyboard.current != null && Keyboard.current[skipKey].wasPressedThisFrame;
@@ -156,15 +216,9 @@ public class BriefingScreen : MonoBehaviour
         ShowText();
     }
 
-    // Frame -1 = nothing is shown yet.
-    private bool HasVideoPicture()
-    {
-        return videoPlayer.texture != null && videoPlayer.frame >= 0;
-    }
-
     private void ShowPicture()
     {
-        if (current.video != null && HasVideoPicture())
+        if (current.video != null && videoPlayer.texture != null && videoPlayer.frame >= 0)
         {
             picture.texture = videoPlayer.texture;
             picture.uvRect = SquarePart(videoPlayer.texture);
