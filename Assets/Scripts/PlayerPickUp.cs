@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// <summary>
-/// Bond's hands: E takes a document or lifts a hostage, G puts the hostage down. While he carries someone he walks slowly,
-/// cannot sprint, and has no grappling gun, so no weapon either. At a drop point the hostage is safe.
+/// Bond's hands: E takes a document or lifts a hostage, G puts the hostage down. While he carries someone he stays crouched,
+/// walks slowly, cannot sprint, and has no grappling gun, so no weapon either; smoke bombs and stones still work (BondWeapons). At a drop point the hostage is safe.
 /// Put it on the Player. Every reference is assigned in the Inspector.
 /// </summary>
 [DefaultExecutionOrder(-40)] // after PlayerAnimation has moved the body, and before PlayerInteraction reads E

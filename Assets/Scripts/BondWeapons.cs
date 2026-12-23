@@ -15,6 +15,7 @@ public enum WeaponItem
 /// <summary>
 /// Bond's gun and gadgets. The left mouse button uses the chosen item: sleep darts and silenced bullets are quiet, normal bullets are loud,
 /// the silencer breaks after some shots, the smoke bomb hides him, the stone lures soldiers. R fills the magazine again.
+/// While he carries a hostage only the smoke bomb and the stone work.
 /// The soldiers hear the noise through the AlarmSystem; how far each noise is heard is set there.
 /// Put it on the Player. Every reference is assigned in the Inspector.
 /// </summary>
@@ -114,6 +115,8 @@ public class BondWeapons : MonoBehaviour
     private float waitLeft;
     private float aimPoseLeft;
     private float trailLeft;
+    private bool isHandFull;
+    private WeaponItem itemBeforeCarry;
     private float reloadLeft;
     private WeaponItem reloadingItem;
     private int nextStone;
@@ -161,16 +164,18 @@ public class BondWeapons : MonoBehaviour
         if (bulletTrail != null) bulletTrail.enabled = false;
     }
 
-    /// <summary>The mission runs, he has the gun in his hand, and he is not in the middle of a jump, a pull or a takedown.</summary>
+    /// <summary>The mission runs, he has the gun in his hand (or a hostage on his shoulder: then only gadgets), and he is not in the middle of a jump, a pull or a takedown.</summary>
     public bool CanUse()
     {
-        if (!isActiveAndEnabled || !alarm.isRunning || !interaction.hasGrappleGun || takedown.isActive) return false;
+        if (!isActiveAndEnabled || !alarm.isRunning || takedown.isActive) return false;
+        if (!interaction.hasGrappleGun && !player.isCarrying) return false;
         if (interaction.state == InteractionState.Free) return player.canMove;
         return interaction.state == InteractionState.Hidden || interaction.state == InteractionState.Hanging || interaction.state == InteractionState.OnBranch;
     }
 
     public bool IsAvailable(WeaponItem item)
     {
+        if (player.isCarrying && HasMagazine(item)) return false;
         return item != WeaponItem.SilencedBullet || silencerLeft > 0;
     }
 
@@ -208,6 +213,7 @@ public class BondWeapons : MonoBehaviour
         trailLeft -= Time.deltaTime;
         if (bulletTrail != null && trailLeft <= 0f) bulletTrail.enabled = false;
 
+        UpdateHand();
         UpdateReload();
 
         Mouse mouse = Mouse.current;
@@ -219,6 +225,22 @@ public class BondWeapons : MonoBehaviour
         {
             Play(emptySounds);
             Say(emptyWord, muzzle.position);
+        }
+    }
+
+    // A hostage on the shoulder: the gun goes away and a gadget takes its place. After that he has the same gun again.
+    private void UpdateHand()
+    {
+        if (player.isCarrying && HasMagazine(selected))
+        {
+            isHandFull = true;
+            itemBeforeCarry = selected;
+            selected = WeaponItem.SmokeBomb;
+        }
+        else if (!player.isCarrying && isHandFull)
+        {
+            isHandFull = false;
+            selected = itemBeforeCarry;
         }
     }
 

@@ -209,7 +209,7 @@ public class WeaponWheel : MonoBehaviour
 
     private string Title(WheelEntry entry)
     {
-        if (!weapons.IsAvailable(entry.item)) return entry.title + "\n" + brokenText;
+        if (entry.item == WeaponItem.SilencedBullet && weapons.silencerLeft <= 0) return entry.title + "\n" + brokenText;
         return weapons.HasMagazine(entry.item) ? entry.title + "\n" + Ammo(entry.item) : entry.title;
     }
 

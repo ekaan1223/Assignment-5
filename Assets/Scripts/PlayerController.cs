@@ -23,7 +23,7 @@ public class PlayerController : MonoBehaviour
     public float moveSpeed = 3.5f;
     [Tooltip("Shift basılıyken koşma hızı (metre/saniye).")]
     public float sprintSpeed = 6f;
-    [Tooltip("Rehine taşırken yürüme hızı (metre/saniye).")]
+    [Tooltip("Rehine taşırken eğik yürüme hızı (metre/saniye).")]
     public float carrySpeed = 2.4f;
     [Tooltip("Hızın yürüme ile koşma arasında ne kadar çabuk değiştiği. 0 = anında.")]
     public float acceleration = 20f;
@@ -78,7 +78,7 @@ public class PlayerController : MonoBehaviour
     public bool isSlowMotion;
     [Tooltip("Uçaktan düşerken SkydiveIntro açar: sağ tık yerden yükseklik ölçmeden oyunu yavaşlatır.")]
     public bool isSkydiving;
-    [Tooltip("Rehine taşıyor: yavaş yürür, koşamaz. PlayerPickUp ayarlar.")]
+    [Tooltip("Rehine taşıyor: hep eğilir, yavaş yürür, koşamaz. PlayerPickUp ayarlar.")]
     public bool isCarrying;
     public float currentSpeed;
 
@@ -162,8 +162,8 @@ public class PlayerController : MonoBehaviour
         isSprinting = sprintNow;
 
         float targetSpeed = isSprinting ? sprintSpeed : moveSpeed;
-        if (isCarrying) targetSpeed = carrySpeed;
         if (isCrouching) targetSpeed = crouchSpeed;
+        if (isCarrying) targetSpeed = carrySpeed;
         if (acceleration > 0f)
         {
             currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
@@ -237,7 +237,8 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateCrouch()
     {
-        bool wantCrouch = Keyboard.current != null && Keyboard.current[crouchKey].isPressed;
+        // With a hostage on his shoulder he always stays down.
+        bool wantCrouch = isCarrying || (Keyboard.current != null && Keyboard.current[crouchKey].isPressed);
 
         // Stay down if there is a ceiling right above the head.
         if (!wantCrouch && isCrouching)
