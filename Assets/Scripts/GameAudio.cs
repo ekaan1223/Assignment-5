@@ -65,12 +65,21 @@ public class GameAudio : MonoBehaviour
     [Range(0f, 1f)] public float parachuteVolume = 0.9f;
 
     [Header("BOND")]
-    [Tooltip("Bond'un canı acıyınca çıkardığı sesler. Her seferinde rastgele biri çalar, aynısı arka arkaya gelmez. Enkazın çarpma sesi ayrı: Debris Hit.")]
-    public List<AudioClip> hurt = new List<AudioClip>();
-    [Range(0f, 1f)] public float hurtVolume = 1f;
+    [Tooltip("Bond'un canı acıyınca çıkardığı sesler. Enkazın çarpma sesi ayrı: Debris Hit.")]
+    public SoundSet hurt = new SoundSet();
     [Tooltip("Canı bitince (K.O.) çıkardığı ses. Boşsa Hurt seslerinden biri çalar.")]
     public AudioClip death;
     [Range(0f, 1f)] public float deathVolume = 1f;
+
+    [Header("FOOTSTEPS AND CLIMBING (ne zaman: Player > Footstep Sounds)")]
+    [Tooltip("Kale, merdiven, tünel ve arazi olmayan her zemin.")]
+    public SoundSet stoneSteps = new SoundSet();
+    [Tooltip("Orman zemini ve ağaç dalları.")]
+    public SoundSet dirtSteps = new SoundSet();
+    [Tooltip("Uçağın içi.")]
+    public SoundSet metalSteps = new SoundSet();
+    [Tooltip("Asılı durduğu kenardan yukarı tırmanırken.")]
+    public SoundSet climb = new SoundSet();
 
     [Header("LANDING")]
     [Tooltip("Paraşütle yere inmek. Bu çalarken müzik susar, bitince yavaşça geri gelir.")]
@@ -84,6 +93,30 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Orman gecesi (rüzgar, cırcır böceği...). M'in iniş konuşması bitince yavaşça gelir, sonra hep çalar.")]
     public AudioClip ambience;
     [Range(0f, 1f)] public float ambienceVolume = 0.6f;
+    [Tooltip("Ambience'ın üstüne kısık çalan böcek sesleri. Onunla birlikte gelir.")]
+    public AudioClip forestLife;
+    [Range(0f, 1f)] public float forestLifeVolume = 0.2f;
+    [Tooltip("Arada bir, sağdan veya soldan öten baykuş.")]
+    public AudioClip owl;
+    [Range(0f, 1f)] public float owlVolume = 0.4f;
+    [Tooltip("İki baykuş sesi arasındaki en kısa ve en uzun süre (saniye).")]
+    public Vector2 owlPause = new Vector2(25f, 60f);
+
+    [Header("CASTLE")]
+    [Tooltip("Spot ışıklarının elektrik uğultusu. Sadece yanlarındayken duyulur.")]
+    public AudioClip lightHum;
+    [Range(0f, 1f)] public float lightHumVolume = 0.35f;
+    [Tooltip("Yerdeki iki spot ışığının jeneratörü.")]
+    public AudioClip machineHum;
+    [Range(0f, 1f)] public float machineHumVolume = 0.5f;
+    [Tooltip("Alarm sireni. Is Alarm açıkken çalar (düşmanlar SetAlarm ile açar).")]
+    public AudioClip siren;
+    [Range(0f, 1f)] public float sirenVolume = 0.5f;
+    [Tooltip("Yukarı açılan kale kapısı. Kapının kendi scripti PlayGateRaise ile çalar.")]
+    public AudioClip gateRaise;
+    [Tooltip("Aşağı açılan kale kapısı. Kapının kendi scripti PlayGateLower ile çalar.")]
+    public AudioClip gateLower;
+    [Range(0f, 1f)] public float gateVolume = 0.8f;
 
     [Header("GRAPPLING GUN (havada ve yerde)")]
     [Tooltip("Ateş etme: kanca silahtan çıkarken.")]
@@ -128,6 +161,15 @@ public class GameAudio : MonoBehaviour
     public AudioSource effectSource;
     [Tooltip("Kancanın çekme sesi.")]
     public AudioSource grappleWindSource;
+    [Tooltip("Numaralı sesler sırayla bunlardan çalar, böylece her birinin tonu ayrı olabilir.")]
+    public List<AudioSource> setSources = new List<AudioSource>();
+    public AudioSource forestLifeSource;
+    public AudioSource owlSource;
+    public AudioSource sirenSource;
+    [Tooltip("Spot ışıklarının üstündeki 3D kaynaklar.")]
+    public List<AudioSource> lightHumSources = new List<AudioSource>();
+    [Tooltip("Yerdeki spot ışıklarının yanındaki 3D kaynaklar.")]
+    public List<AudioSource> machineHumSources = new List<AudioSource>();
 
     [Header("State (oyun sırasında izlemek için)")]
     [Tooltip("Hangi bölümün müziği çalıyor. SkydiveIntro ayarlar.")]
@@ -138,11 +180,14 @@ public class GameAudio : MonoBehaviour
     public float fallingAmount;
     [Tooltip("Açık: kanca Bond'u çekiyor. PlayerInteraction ve SkydiveIntro ayarlar.")]
     public bool isPulling;
+    [Tooltip("Açık: siren çalar. SetAlarm ayarlar.")]
+    public bool isAlarm;
     [Tooltip("İniş sesi bitene kadar müziğin sustuğu süre (saniye).")]
     public float landingTimeLeft;
 
     private bool parachuteMusicStarted;
-    private int lastHurt = -1;
+    private int nextSetSource;
+    private float owlTimer;
     private float parachuteFadeSpeed;
 
     private void Start()
@@ -170,7 +215,18 @@ public class GameAudio : MonoBehaviour
         if (parachutePickUp == null) empty += " Parachute Pick Up,";
         if (debrisHit == null) empty += " Debris Hit,";
         if (parachute == null) empty += " Parachute,";
-        if (hurt.Count == 0) empty += " Hurt,";
+        if (hurt.clips.Count == 0) empty += " Hurt,";
+        if (stoneSteps.clips.Count == 0) empty += " Stone Steps,";
+        if (dirtSteps.clips.Count == 0) empty += " Dirt Steps,";
+        if (metalSteps.clips.Count == 0) empty += " Metal Steps,";
+        if (climb.clips.Count == 0) empty += " Climb,";
+        if (forestLife == null) empty += " Forest Life,";
+        if (owl == null) empty += " Owl,";
+        if (lightHum == null) empty += " Light Hum,";
+        if (machineHum == null) empty += " Machine Hum,";
+        if (siren == null) empty += " Siren,";
+        if (gateRaise == null) empty += " Gate Raise,";
+        if (gateLower == null) empty += " Gate Lower,";
         if (death == null) empty += " Death,";
         if (landing == null) empty += " Landing,";
         if (landingBriefing == null) empty += " Landing Briefing,";
@@ -183,6 +239,9 @@ public class GameAudio : MonoBehaviour
 
         if (grappleWindSource == null) Debug.LogWarning("GameAudio: Grapple Wind Source boş, kancanın çekme sesi çalmaz.", this);
 
+        if (setSources.Count == 0 || setSources.Contains(null)) Debug.LogWarning("GameAudio: Set Sources boş veya eksik, adım, tırmanma ve acı sesleri çalmaz.", this);
+        if (forestLifeSource == null || owlSource == null || sirenSource == null) Debug.LogWarning("GameAudio: Forest Life, Owl ve Siren Source atanmalı, yoksa o sesler çalmaz.", this);
+
         SetUpMusic(planeMusicSource, planeMusic);
         SetUpMusic(fallingMusicSource, fallingMusic);
         SetUpMusic(parachuteMusicSource, parachuteMusic);
@@ -193,6 +252,10 @@ public class GameAudio : MonoBehaviour
         StartLoop(malfunctionSource, planeMalfunction);
         StartLoop(ambienceSource, ambience);
         StartLoop(windSource, fallingWind);
+        if (forestLifeSource != null) StartLoop(forestLifeSource, forestLife);
+        StartHums(lightHumSources, lightHum, lightHumVolume);
+        StartHums(machineHumSources, machineHum, machineHumVolume);
+        owlTimer = Random.Range(owlPause.x, owlPause.y);
     }
 
     // The pause menu pauses all other sound, so the music has to ignore that.
@@ -210,6 +273,18 @@ public class GameAudio : MonoBehaviour
         source.loop = true;
         source.volume = 0f;
         if (clip != null) source.Play();
+    }
+
+    // These stand in the world: Unity makes them quieter with the distance.
+    private void StartHums(List<AudioSource> sources, AudioClip clip, float volume)
+    {
+        foreach (AudioSource source in sources)
+        {
+            if (source == null) continue;
+            StartLoop(source, clip);
+            source.volume = volume * masterVolume;
+            if (clip != null) source.time = Random.Range(0f, clip.length); // not all in step
+        }
     }
 
     // Real time (unscaled), so fades also work in the pause menu and in slow motion.
@@ -231,6 +306,44 @@ public class GameAudio : MonoBehaviour
         ambienceSource.pitch = pitch;
         windSource.pitch = pitch;
         UpdateGrappleWind(pitch);
+        if (!AudioListener.pause) UpdateNight(pitch);
+    }
+
+    private void UpdateNight(float pitch)
+    {
+        if (forestLifeSource != null)
+        {
+            // Goes up and down together with the ambience.
+            float share = ambienceVolume > 0f ? ambienceSource.volume / ambienceVolume : 0f;
+            forestLifeSource.volume = forestLifeVolume * share;
+            forestLifeSource.pitch = pitch;
+        }
+
+        if (owlSource != null && owl != null && ambienceAmount > 0f)
+        {
+            owlTimer -= Time.deltaTime;
+            if (owlTimer <= 0f)
+            {
+                owlTimer = owl.length + Random.Range(owlPause.x, owlPause.y);
+                owlSource.clip = owl;
+                owlSource.panStereo = Random.Range(-0.7f, 0.7f);
+                owlSource.volume = owlVolume * masterVolume * Random.Range(0.5f, 1f);
+                owlSource.Play();
+            }
+        }
+
+        if (sirenSource != null && siren != null)
+        {
+            if (isAlarm && !sirenSource.isPlaying)
+            {
+                sirenSource.clip = siren;
+                sirenSource.loop = true;
+                sirenSource.volume = 0f;
+                sirenSource.Play();
+            }
+            sirenSource.volume = Mathf.MoveTowards(sirenSource.volume, isAlarm ? sirenVolume * masterVolume : 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, loopFadeTime));
+            if (!isAlarm && sirenSource.isPlaying && sirenSource.volume <= 0f) sirenSource.Stop();
+        }
     }
 
     // Starts from the beginning with every pull. A very short fade at the end, so it does not click.
@@ -314,12 +427,45 @@ public class GameAudio : MonoBehaviour
             PlayOnce(death, deathVolume);
             return;
         }
-        if (hurt.Count == 0) return;
+        PlaySet(hurt, 1f);
+    }
 
-        int pick = Random.Range(0, hurt.Count);
-        if (pick == lastHurt) pick = (pick + 1) % hurt.Count;
-        lastHurt = pick;
-        PlayOnce(hurt[pick], hurtVolume);
+    /// <summary>loudness 1 = full volume. FootstepSounds chooses the set by the ground.</summary>
+    public void PlayStep(SoundSet steps, float loudness) { PlaySet(steps, loudness); }
+    public void PlayClimb() { PlaySet(climb, 1f); }
+
+    /// <summary>Starts or ends the castle's siren.</summary>
+    public void SetAlarm(bool on) { isAlarm = on; }
+
+    /// <summary>The gate gives its own 3D Audio Source, so the sound comes from the gate.</summary>
+    public void PlayGateRaise(AudioSource gate) { PlayAt(gate, gateRaise, gateVolume); }
+    public void PlayGateLower(AudioSource gate) { PlayAt(gate, gateLower, gateVolume); }
+
+    /// <summary>Plays the next recording of a set from the object's own 3D Audio Source (for guards).</summary>
+    public void PlaySetAt(AudioSource source, SoundSet set, float loudness)
+    {
+        AudioClip clip = set.Next();
+        if (source == null || clip == null) return;
+
+        // Every play has its own pitch and volume. In slow motion all sounds are deeper.
+        float slow = effectSource != null ? effectSource.pitch : 1f;
+        source.pitch = Random.Range(set.pitchRange.x, set.pitchRange.y) * slow;
+        source.clip = clip;
+        source.volume = set.volume * Random.Range(set.volumeRange.x, set.volumeRange.y) * loudness * masterVolume;
+        source.Play();
+    }
+
+    private void PlaySet(SoundSet set, float loudness)
+    {
+        if (setSources.Count == 0) return;
+
+        nextSetSource = (nextSetSource + 1) % setSources.Count;
+        PlaySetAt(setSources[nextSetSource], set, loudness);
+    }
+
+    private void PlayAt(AudioSource source, AudioClip clip, float volume)
+    {
+        if (source != null && clip != null) source.PlayOneShot(clip, volume * masterVolume);
     }
 
     public void PlayParachute() { PlayOnce(parachute, parachuteVolume); }
