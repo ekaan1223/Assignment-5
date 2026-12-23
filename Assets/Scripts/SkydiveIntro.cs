@@ -155,6 +155,9 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("Fırlayan parçanın yavaşlayıp durma süresi (saniye).")]
     public float pieceKnockTime = 2f;
 
+    [Tooltip("Shift'siz yavaş düşerken üstten gelen enkaz Bond'un en az bu kadar yanından geçer (metre). Küçük = daha çok çarpar.")]
+    public float rubbleGrazeDistance = 5f;
+
     [Tooltip("Paraşütsüz bu kadar alçalınca (iniş noktasından metre) uçağa geri dönülür.")]
     public float tooLowHeight = 130f;
 
@@ -163,8 +166,6 @@ public class SkydiveIntro : MonoBehaviour
     public float pickUpRange = 6f;
     [Tooltip("Havada kancanın menzili (metre).")]
     public float grappleRange = 30f;
-    [Tooltip("Kamyona asılıyken paraşüte bu kadar yaklaşınca E ile kanca atılır (metre). Nişan gerekmez. Büyük = basmak için daha çok zaman.")]
-    public float towGrappleRange = 150f;
     [Tooltip("Ekranın ortasından en fazla bu kadar derece uzaktaki parça hedef olur.")]
     public float aimAngle = 14f;
     [Tooltip("Kancayla çekilme hızı (metre/saniye).")]
@@ -221,8 +222,6 @@ public class SkydiveIntro : MonoBehaviour
     public string holdHint = "Look at the next piece    WASD / Space to let go";
     [Tooltip("Kamyon Bond'u çekerken yazar.")]
     public string towHint = "Space to let go";
-    [Tooltip("Kamyona asılıyken paraşüt kanca menziline girince yazar.")]
-    public string towGrapplePrompt = "E  GRAPPLE THE PARACHUTE!";
     [Tooltip("Kamyon paraşütü geçip yere çakılırken yazar.")]
     public string plungeHint = "LET GO!  SPACE";
     [Tooltip("Kamyonu bırakmayıp yere çakılınca çıkan yazı.")]
@@ -554,7 +553,7 @@ public class SkydiveIntro : MonoBehaviour
         ShowHit(rockEscape.hitDirection);
     }
 
-    // On the rope behind the piece. Space lets go at any moment; near the parachute E hooks it, without aiming.
+    // On the rope behind the piece. Space lets go at any moment; near the parachute time slows down and E hooks it.
     // The piece never stops: who never lets go hits the ground with it.
     private void UpdateTow()
     {
@@ -585,20 +584,15 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
-        target = Vector3.Distance(middle, parachuteBox.position) <= towGrappleRange ? parachuteBox : null;
-        if (target != null && InteractPressed())
+        if (rockEscape.ShouldGrapple(middle, parachuteBox))
         {
-            if (CanPickUp(target))
-            {
-                rockEscape.EndTow(middle);
-                OpenParachute();
-                heldPiece = null;
-            }
-            else if (interaction.HasGas())
-            {
-                LetGoOfTow();
-                nextPiece = parachuteBox; // the shot comes when the gun is loaded again
-            }
+            if (sounds != null) sounds.PlayQuickTimeStart();
+        }
+        else if (rockEscape.step == RockStep.Aim && rockEscape.MoveGrapple(middle, InteractPressed()) == RockResult.Hooked)
+        {
+            LetGoOfTow();
+            interaction.reloadLeft = 0f; // the gun is always ready for this shot
+            Grapple(parachuteBox, false);
             return;
         }
         if (TowHitsGround())
@@ -895,6 +889,14 @@ public class SkydiveIntro : MonoBehaviour
             if (piece == null) continue;
             Vector3 place = piece.position;
             Vector3 fromPlayer = place - middle;
+            // What falls on him from above, because he is slower now, slides aside and only brushes past.
+            Vector3 side = new Vector3(fromPlayer.x, 0f, fromPlayer.z);
+            if (fallSpeed < rubbleSpeed && fromPlayer.y > 0f && fromPlayer.y < 20f && side.magnitude < rubbleGrazeDistance && piece != heldPiece && piece != nextPiece)
+            {
+                place += (side.sqrMagnitude > 0.01f ? side.normalized : Vector3.right) * (4f * Time.deltaTime);
+                piece.position = place;
+                fromPlayer = place - middle;
+            }
             float half = endlessSize * 0.5f;
             Vector3 wrapped = new Vector3(
                 Mathf.Repeat(fromPlayer.x + half, endlessSize) - half,
@@ -1370,13 +1372,13 @@ public class SkydiveIntro : MonoBehaviour
 
             string text = "";
             if (target != null && CanPickUp(target)) text = target == grappleGunBox ? gunPrompt : parachutePrompt;
-            else if (target != null) text = state == SkydiveState.Towed ? towGrapplePrompt : grabPrompt;
+            else if (target != null) text = grabPrompt;
             else if (state == SkydiveState.Holding) text = holdHint;
-            if (state == SkydiveState.Towed && text == "") text = rockEscape.towArrived ? plungeHint : towHint;
+            if (state == SkydiveState.Towed && rockEscape.step == RockStep.Off) text = rockEscape.towArrived ? plungeHint : towHint;
             interaction.DrawCrosshair(target != null, text);
         }
 
-        if (state == SkydiveState.RockComing) rockEscape.Draw(interaction.interactKey.ToString());
+        if (state == SkydiveState.RockComing || state == SkydiveState.Towed) rockEscape.Draw(interaction.interactKey.ToString());
 
         if (flash > 0f)
         {

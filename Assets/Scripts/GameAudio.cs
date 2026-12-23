@@ -60,7 +60,7 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Yanan enkazın Bond'a çarpması.")]
     public AudioClip debrisHit;
     [Range(0f, 1f)] public float debrisHitVolume = 0.9f;
-    [Tooltip("Quick time event başlarken çalar: sağdan kaya, soldan kaya ve kamyon. Yavaş çekimde kalınlaşmaz.")]
+    [Tooltip("Quick time event başlarken çalar: sağdan kaya, soldan kaya, kamyon ve paraşüt. Yavaş çekimde kalınlaşmaz.")]
     public AudioClip quickTimeStart;
     [Range(0f, 1f)] public float quickTimeStartVolume = 1f;
     [Tooltip("Paraşütün açılması. Toplama sesiyle birlikte çalar.")]

@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Burning pieces of the plane that shoot at the falling player from all sides, mostly from below. A hit takes health.
-/// Some fly to where he falls, some also to where he is steering, so changing the direction, Shift or a grapple dodges them.
+/// Most only brush past him. A few fly to where he falls or steers; changing the direction, Shift or a grapple dodges them.
 /// Unlike the pieces to hold on to, they glow and leave a trail. SkydiveIntro starts, moves and stops the storm.
 /// </summary>
 public class DebrisStorm : MonoBehaviour
@@ -32,12 +32,12 @@ public class DebrisStorm : MonoBehaviour
     [Tooltip("Parçaların oyuncuya yaklaşma hızı (metre/saniye).")]
     public float slowSpeed = 40f;
     public float fastSpeed = 60f;
-    [Tooltip("Tam oyuncuya gelen parçaların payı. 0 = hepsi biraz ıskalar, 1 = hepsi üstüne gelir.")]
-    [Range(0f, 1f)] public float aimedShare = 0.6f;
-    [Tooltip("Oyuncunun WASD ile kaydığı yönü de hesaba katanların payı. 0 = hep aynı yöne kaymak hepsinden kaçırır, 1 = hepsi önünü keser.")]
+    [Tooltip("Tam oyuncuya gelen parçaların payı. 0 = hepsi sıyırıp geçer, 1 = hepsi üstüne gelir.")]
+    [Range(0f, 1f)] public float hitShare = 0.15f;
+    [Tooltip("Sıyıranlar Bond'un ortasından en az (x) ve en çok (y) bu kadar uzaktan geçer (metre). x, Hit Radius'tan büyük olsun.")]
+    public Vector2 grazeDistance = new Vector2(3f, 6f);
+    [Tooltip("Üstüne gelenlerden, oyuncunun WASD ile kaydığı yönü de hesaba katanların payı. 0 = hep aynı yöne kaymak hepsinden kaçırır, 1 = hepsi önünü keser.")]
     [Range(0f, 1f)] public float leadShare = 0.4f;
-    [Tooltip("Diğerleri oyuncunun en fazla bu kadar yanından geçer (metre).")]
-    public float missDistance = 8f;
     [Tooltip("Aşağıdan gelenlerin payı. Kalanı sağdan, soldan, önden, arkadan ve yukarıdan gelir.")]
     [Range(0f, 1f)] public float fromBelowShare = 0.4f;
     [Tooltip("Dönme hızı (derece/saniye).")]
@@ -170,9 +170,11 @@ public class DebrisStorm : MonoBehaviour
         if (Random.value < fromBelowShare) side = new Vector3(circle.x * 0.6f, -1f, circle.y * 0.6f);
         side.Normalize();
 
-        Vector3 miss = Random.value < aimedShare ? Vector3.zero : Random.onUnitSphere * Random.Range(hitRadius, missDistance);
+        // Most only brush past: beside his way, and as fast sideways as he is, so they come close but do not touch him.
+        bool hits = Random.value < hitShare;
+        Vector3 miss = hits ? Vector3.zero : Vector3.ProjectOnPlane(Random.onUnitSphere, side).normalized * Random.Range(grazeDistance.x, grazeDistance.y);
         pieces[i].position = target + side * startDistance + miss;
-        Vector3 follow = Random.value < leadShare ? targetVelocity : new Vector3(0f, targetVelocity.y, 0f);
+        Vector3 follow = !hits || Random.value < leadShare ? targetVelocity : new Vector3(0f, targetVelocity.y, 0f);
         velocities[i] = follow - side * Random.Range(slowSpeed, fastSpeed);
         ages[i] = 0f;
         bounced[i] = false;

@@ -118,6 +118,9 @@ public class RockEscape : MonoBehaviour
     public float ropeGrip = 12f;
     [Tooltip("Çekilmenin başında kameranın parçayı takip ettiği süre (saniye). Sonra fare serbest.")]
     public float towLookTime = 2.5f;
+    [Tooltip("Bond paraşüte bu kadar yaklaşınca son E gelir: zaman yavaşlar, basınca paraşüte kanca atar (metre). Süresi: Press Time.")]
+    public float grappleDistance = 80f;
+    public string grappleText = "GRAPPLE THE PARACHUTE!";
 
     [Header("Camera")]
     [Tooltip("Kayayı gösterirken kameranın yeri (metre): x = yan, y = yukarı, z = kayanın arkasına.")]
@@ -181,6 +184,7 @@ public class RockEscape : MonoBehaviour
     private float curve;
     private float curveWay;
     private float towFreeLeft;
+    private bool grappleCame; // only once in every tow
     private Texture2D ringTexture;
     private Texture2D discTexture;
     private GUIStyle textStyle;
@@ -228,6 +232,7 @@ public class RockEscape : MonoBehaviour
     /// <summary>A new fall: everything can come again.</summary>
     public void ResetRocks()
     {
+        if (step != RockStep.Off) EndSlow();
         step = RockStep.Off;
         index = 0;
         waitLeft = freeFallTime;
@@ -420,6 +425,7 @@ public class RockEscape : MonoBehaviour
         towDone = 0f;
         towBends = false;
         towArrived = false;
+        grappleCame = false;
         towSpeedNow = towStartSpeed;
         towDirection = ahead;
         wallDistance += Vector3.Dot(middle - towPiece.position, ahead); // from the piece to the wall
@@ -457,6 +463,36 @@ public class RockEscape : MonoBehaviour
         return Vector3.Lerp(middle, towPiece.position + fromPiece.normalized * ropeLength, 1f - Mathf.Exp(-grip * dt));
     }
 
+    /// <summary>True once, when he comes near the parachute. The key and the slow time are the same as at the rocks.</summary>
+    public bool ShouldGrapple(Vector3 middle, Transform parachute)
+    {
+        if (grappleCame || !towBends) return false;
+        if (!towArrived && Vector3.Distance(middle, parachute.position) > grappleDistance) return false;
+
+        grappleCame = true;
+        step = RockStep.Aim;
+        hook = parachute;
+        time = 0f;
+        timeShare = 1f;
+        return true;
+    }
+
+    /// <summary>Called every frame until it returns something else than Waiting. Hit = too late, the piece takes him past the parachute.</summary>
+    public RockResult MoveGrapple(Vector3 middle, bool pressed)
+    {
+        Time.timeScale = slowTime; // every frame, because the pause menu sets it back to 1
+        float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+        time += dt;
+        timeShare = 1f - time / Mathf.Max(0.01f, pressTime);
+        if (spyVision != null) spyVision.forceOn = true;
+        LookAt(middle, hook.position, 500f * dt);
+        if (!pressed && time < pressTime) return RockResult.Waiting;
+
+        EndSlow();
+        step = RockStep.Off;
+        return pressed ? RockResult.Hooked : RockResult.Hit;
+    }
+
     // Finds the bend (a parabola) that begins level, like the piece flies now, and goes past the parachute.
     private void StartBend()
     {
@@ -489,6 +525,8 @@ public class RockEscape : MonoBehaviour
     public void EndTow(Vector3 middle)
     {
         if (wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(middle, ahead * 15f); // the way is free for him
+        if (step != RockStep.Off) EndSlow();
+        step = RockStep.Off;
         if (!towBends) StartBend();
         towFreeLeft = towFreeTime;
     }
@@ -551,7 +589,8 @@ public class RockEscape : MonoBehaviour
     /// <summary>The key on the rock, with a ring that closes around it. SkydiveIntro calls it from OnGUI.</summary>
     public void Draw(string key)
     {
-        if (step != RockStep.Aim || time < rockLookTime + bondLookTime + cameraMoveTime) return;
+        bool grapple = hook == null || (hook != towPiece && IsWall());
+        if (step != RockStep.Aim || (!grapple && time < rockLookTime + bondLookTime + cameraMoveTime)) return;
         if (ringTexture == null) MakeTextures();
 
         Vector3 screen = viewCamera.WorldToScreenPoint(hook.position);
@@ -563,7 +602,7 @@ public class RockEscape : MonoBehaviour
         DrawTexture(center, keySize, discTexture, Color.black);
         DrawTexture(center, keySize, ringTexture, color);
         DrawText(new Rect(center.x - 60f, center.y - 40f, 120f, 80f), key, Mathf.RoundToInt(keySize * 0.55f), Color.white);
-        DrawText(new Rect(0f, Screen.height * 0.75f, Screen.width, textFontSize * 2f), IsWall() ? towText : rocks[index].text, textFontSize, color);
+        DrawText(new Rect(0f, Screen.height * 0.75f, Screen.width, textFontSize * 2f), grapple ? grappleText : IsWall() ? towText : rocks[index].text, textFontSize, color);
         GUI.color = Color.white;
     }
 
