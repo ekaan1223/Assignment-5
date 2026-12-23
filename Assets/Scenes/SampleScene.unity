@@ -187962,10 +187962,13 @@ MonoBehaviour:
   towStartSpeed: 40
   towSpeed: 110
   towAcceleration: 35
-  towBrake: 40
+  diveAcceleration: 15
+  passSide: 4
+  towFreeTime: 8
   ropeGrip: 12
   towLookTime: 2.5
-  holdTime: 8
+  grappleDistance: 80
+  grappleText: GRAPPLE THE PARACHUTE!
   rockCamera: {x: 4, y: 3, z: 8}
   bondCamera: {x: 2.2, y: 0.5, z: 2.8}
   wallCamera: {x: -2.2, y: 1.5, z: -5}
@@ -492289,9 +492292,9 @@ MonoBehaviour:
   startDistance: 90
   slowSpeed: 40
   fastSpeed: 60
-  aimedShare: 0.6
+  hitShare: 0.15
+  grazeDistance: {x: 3, y: 6}
   leadShare: 0.4
-  missDistance: 8
   fromBelowShare: 0.4
   spin: 200
   hitRadius: 1.7
@@ -494992,6 +494995,7 @@ MonoBehaviour:
   gearSpreadTime: 8
   leavePlaneDrop: 7
   slowFallSpeed: 14
+  noShiftFallSpeed: 8
   fastFallSpeed: 44
   rubbleFallSpeed: 26
   fallAcceleration: 45
@@ -495008,6 +495012,7 @@ MonoBehaviour:
   knockTime: 0.35
   pieceKnockSpeed: 35
   pieceKnockTime: 2
+  rubbleGrazeDistance: 5
   tooLowHeight: 130
   pickUpRange: 8
   grappleRange: 42
@@ -495040,6 +495045,9 @@ MonoBehaviour:
   grabPrompt: E to grapple
   holdHint: Look at the next piece    WASD / Space to let go
   towHint: Space to let go
+  plungeHint: LET GO!  SPACE
+  crashWord: CRASH!
+  crashTime: 1.2
   tooLowWord: TOO LOW!
   hitWord: OUCH!
   deadWord: K.O.!
@@ -556142,15 +556150,15 @@ MonoBehaviour:
   explosionVolume: 0.7
   fallingWind: {fileID: 8300000, guid: 9a3f8cee0f6345442914e7c50c87c177, type: 3}
   fallingWindVolume: 1
-  pickUp: {fileID: 0}
+  pickUp: {fileID: 8300000, guid: 2aeb789a6dea3d5438a65560ebb537cf, type: 3}
   pickUpVolume: 0.8
-  parachutePickUp: {fileID: 0}
+  parachutePickUp: {fileID: 8300000, guid: 2caca59ff3a31344aae865782542521f, type: 3}
   parachutePickUpVolume: 0.8
-  debrisHit: {fileID: 0}
+  debrisHit: {fileID: 8300000, guid: 78ee6f583876130409112d68e585e1fb, type: 3}
   debrisHitVolume: 0.9
-  quickTimeStart: {fileID: 0}
+  quickTimeStart: {fileID: 8300000, guid: 2ba2f9b676b68d64c8ac0375e20e72e4, type: 3}
   quickTimeStartVolume: 1
-  parachute: {fileID: 0}
+  parachute: {fileID: 8300000, guid: 7c6a57def1a3a2a49874c0011768d48b, type: 3}
   parachuteVolume: 0.9
   hurt:
     clips:
