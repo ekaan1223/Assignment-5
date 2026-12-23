@@ -80,6 +80,12 @@ public class BondWeapons : MonoBehaviour
     [Tooltip("Elin ayaklardan yüksekliği (metre).")]
     public float handHeight = 1.3f;
 
+    [Header("Recoil (0 = tepme ve sarsıntı yok, 1 = kameradaki tam güç)")]
+    [Tooltip("Tepmenin açısı ve sarsıntının gücü: Main Camera > Third Person Camera > Recoil.")]
+    public float bulletRecoil = 1f;
+    public float silencedRecoil = 0.7f;
+    public float dartRecoil = 0.4f;
+
     [Header("Comic words (boş = kapalı)")]
     public string bulletWord = "BANG!";
     public string silencedWord = "PFFT!";
@@ -98,6 +104,8 @@ public class BondWeapons : MonoBehaviour
     public SoundSet reloadSounds = new SoundSet();
     [Tooltip("Şarjör boşken tetiğe basınca çalar.")]
     public SoundSet emptySounds = new SoundSet();
+    [Tooltip("Mermi ya da dart askere değince çalar (Call of Duty'deki isabet sesi).")]
+    public SoundSet hitSounds = new SoundSet();
 
     [Header("State (oyun sırasında izlemek için)")]
     public WeaponItem selected = WeaponItem.SleepDart;
@@ -149,6 +157,7 @@ public class BondWeapons : MonoBehaviour
         if (throwSounds.clips.Count == 0) empty += " Throw Sounds,";
         if (reloadSounds.clips.Count == 0) empty += " Reload Sounds,";
         if (emptySounds.clips.Count == 0) empty += " Empty Sounds,";
+        if (hitSounds.clips.Count == 0) empty += " Hit Sounds,";
         if (empty != "") Debug.LogWarning("BondWeapons: şu ses listeleri boş, bunlar çalmaz:" + empty.TrimEnd(','), this);
     }
 
@@ -323,12 +332,22 @@ public class BondWeapons : MonoBehaviour
         {
             Play(dartSounds);
             Say(dartWord, muzzle.position);
-            if (guard != null) guard.HitBySleepBullet();
+            Recoil(dartRecoil);
+            if (guard != null)
+            {
+                guard.HitBySleepBullet();
+                ShowHit(guard);
+            }
             alarm.MakeNoise(bond, NoiseType.SleepShot);
             return;
         }
 
-        if (guard != null) guard.HitByBullet(line);
+        Recoil(selected == WeaponItem.Bullet ? bulletRecoil : silencedRecoil);
+        if (guard != null)
+        {
+            guard.HitByBullet(line);
+            ShowHit(guard);
+        }
         if (selected == WeaponItem.Bullet)
         {
             Play(bulletSounds);
@@ -347,6 +366,19 @@ public class BondWeapons : MonoBehaviour
         Play(silencerBreakSounds);
         Say(silencerBreaksWord, bond + Vector3.up * 1.8f);
         selected = WeaponItem.Bullet;
+    }
+
+    // The camera jumps up and shakes a little. The bullet is already away, so it still goes where he aimed.
+    private void Recoil(float strength)
+    {
+        if (wheel.cameraRig != null) wheel.cameraRig.Kick(strength);
+    }
+
+    // The small X on the crosshair and its sound. The sound has its own 2D source, so it does not cut the shot.
+    private void ShowHit(EnemyGuard guard)
+    {
+        wheel.ShowHit(guard.state == GuardState.Dead);
+        if (sounds != null) sounds.PlayStep(hitSounds, 1f);
     }
 
     private EnemyGuard FindGuard(Transform part)

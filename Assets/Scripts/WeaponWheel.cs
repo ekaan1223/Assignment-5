@@ -15,7 +15,7 @@ public class WheelEntry
 
 /// <summary>
 /// The menu for weapons and gadgets, like in Marvel's Spider-Man: hold F, the game slows down, push the mouse toward an item, let F go.
-/// It also shows the chosen item in the corner of the screen. Every reference is assigned in the Inspector.
+/// It also shows the chosen item in the corner of the screen, and a small X on the crosshair when a shot hits a soldier. Every reference is assigned in the Inspector.
 /// </summary>
 public class WeaponWheel : MonoBehaviour
 {
@@ -54,12 +54,25 @@ public class WeaponWheel : MonoBehaviour
     [Tooltip("Şarjör boşken köşedeki yazının rengi.")]
     public Color emptyColor = new Color(1f, 0.25f, 0.2f, 1f);
 
+    [Header("Hit marker (mermi askere değince çıkan X)")]
+    [Tooltip("X'in ekranda kalma süresi (saniye). 0 = X çıkmaz.")]
+    public float hitTime = 0.25f;
+    [Tooltip("Çizgilerin uzunluğu, kalınlığı ve ortadaki boşluk (1080p ekrana göre piksel).")]
+    public float hitLineLength = 10f;
+    public float hitLineThickness = 2.5f;
+    public float hitGap = 8f;
+    public Color hitColor = Color.white;
+    [Tooltip("Asker bu mermiyle öldüyse X'in rengi.")]
+    public Color killColor = new Color(1f, 0.2f, 0.15f, 1f);
+
     [Header("State (oyun sırasında izlemek için)")]
     public bool isOpen;
     public int highlighted;
 
     private float normalFixedDeltaTime;
     private Vector2 pointer;
+    private float hitLeft;
+    private bool hitKilled;
     private Texture2D disc;
     private GUIStyle style;
 
@@ -81,8 +94,16 @@ public class WeaponWheel : MonoBehaviour
         Close();
     }
 
+    /// <summary>Shows the X for a moment. BondWeapons calls it when a shot hits a soldier.</summary>
+    public void ShowHit(bool killed)
+    {
+        hitLeft = hitTime;
+        hitKilled = killed;
+    }
+
     private void Update()
     {
+        hitLeft = Mathf.Max(0f, hitLeft - Time.deltaTime);
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
@@ -143,6 +164,7 @@ public class WeaponWheel : MonoBehaviour
     private void OnGUI()
     {
         if (Event.current.type != EventType.Repaint) return;
+        if (hitLeft > 0f && !isOpen) DrawHit(Screen.height / 1080f);
         if (!isOpen && !weapons.CanUse()) return;
 
         if (disc == null) MakeDisc();
@@ -155,6 +177,31 @@ public class WeaponWheel : MonoBehaviour
         float size = Screen.height / 1080f;
         if (isOpen) DrawWheel(size);
         else DrawCorner(size);
+    }
+
+    // Four short lines around the crosshair. They start a little further out, close in and fade away.
+    private void DrawHit(float size)
+    {
+        float left = hitLeft / hitTime;
+        Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        float start = hitGap * size * Mathf.Lerp(1f, 1.4f, left);
+        float length = hitLineLength * size;
+        float thickness = Mathf.Max(1f, hitLineThickness * size);
+        Color color = hitKilled ? killColor : hitColor;
+        color.a *= Mathf.Clamp01(left * 2f);
+
+        Matrix4x4 normalMatrix = GUI.matrix;
+        for (int i = 0; i < 4; i++)
+        {
+            GUI.matrix = normalMatrix;
+            GUIUtility.RotateAroundPivot(45f + 90f * i, center);
+            GUI.color = new Color(0f, 0f, 0f, color.a * 0.6f); // dark edge, so it can be seen on snow and sky too
+            GUI.DrawTexture(new Rect(center.x + start - 1f, center.y - thickness * 0.5f - 1f, length + 2f, thickness + 2f), Texture2D.whiteTexture);
+            GUI.color = color;
+            GUI.DrawTexture(new Rect(center.x + start, center.y - thickness * 0.5f, length, thickness), Texture2D.whiteTexture);
+        }
+        GUI.matrix = normalMatrix;
+        GUI.color = Color.white;
     }
 
     private void DrawWheel(float size)
