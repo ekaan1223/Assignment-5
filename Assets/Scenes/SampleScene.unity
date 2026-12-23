@@ -649826,9 +649826,16 @@ MonoBehaviour:
   - {fileID: 717706337}
   alarmLights: {fileID: 1359066088}
   countdownTime: 120
-  calmDownTime: 15
-  maxChasers: 4
-  chaseRange: 35
+  calmDownTime: 10
+  watchOutTime: 45
+  shotRange: 25
+  silencedShotRange: 6
+  sleepShotRange: 3
+  stoneRange: 12
+  wallMultiplier: 0.6
+  maxListeners: 2
+  maxChasers: 3
+  chaseRange: 25
   shoutSpeaker: Asker
   alarmShouts:
   - Alarm! Kalede biri var!
@@ -649837,6 +649844,12 @@ MonoBehaviour:
   calmShouts:
   - "Kayboldu... Herkes yerine d\xF6ns\xFCn."
   - "Gitmi\u015F olmal\u0131. G\xF6z\xFCn\xFCz\xFC d\xF6rt a\xE7\u0131n."
+  bodyShouts:
+  - "Yerde biri yat\u0131yor! Herkes dikkat etsin!"
+  - "Adam\u0131m\u0131z vurulmu\u015F! G\xF6z\xFCn\xFCz\xFC a\xE7\u0131n!"
+  wakeUpShouts:
+  - "Biri beni uyuttu! Burada bir yabanc\u0131 var!"
+  - "Ba\u015F\u0131m... Dikkat edin, i\xE7eride biri var!"
   shotSounds:
     clips: []
     volume: 1
@@ -649854,12 +649867,16 @@ MonoBehaviour:
   hostageLostText: A HOSTAGE WAS KILLED
   documentLostText: A DOCUMENT WAS BURNT
   alarmOverText: THEY LOST YOU
+  watchOutText: WATCH OUT
+  watchOutColor: {r: 1, g: 0.6, b: 0.1, a: 1}
   alarmColor: {r: 1, g: 0.2, b: 0.15, a: 1}
   calmColor: {r: 0.6, g: 1, b: 0.6, a: 1}
   timeFontSize: 40
   textFontSize: 20
   isRunning: 0
   isAlert: 0
+  isWatchOut: 0
+  watchOutLeft: 0
   timeLeft: 0
   unseenTime: 0
   lastSeenPosition: {x: 0, y: 0, z: 0}

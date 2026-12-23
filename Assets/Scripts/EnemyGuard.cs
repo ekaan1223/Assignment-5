@@ -8,13 +8,19 @@ public enum GuardState
     Suspicious,
     Chasing,
     Searching,
-    OnGuard
+    OnGuard,
+    Investigating,
+    Takedown,
+    Asleep,
+    Dead
 }
 
 /// <summary>
 /// One soldier. He walks his PatrolRoute (without a route he stands at his post), looks for Bond and tells the AlarmSystem.
 /// He sees Bond when he is near enough, in front of him and not behind a wall. Hidden behind a purple box or hanging on a
-/// purple ledge Bond is not seen. On alert the nearest soldiers chase and shoot, the others watch their posts.
+/// purple ledge, on the way behind a box and in smoke Bond is not seen; crouching or high above him he is seen less.
+/// He walks to noises, notices comrades who lie on the ground, and can be put to sleep, shot or taken down from behind.
+/// On alert the nearest soldiers chase and shoot, the others watch their posts.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class EnemyGuard : MonoBehaviour
@@ -49,32 +55,72 @@ public class EnemyGuard : MonoBehaviour
     [Tooltip("Bond'u en fazla kaç metreden görür. Yerdeki görüş alanı da bu değerle çizilir.")]
     public float viewDistance = 8f;
     [Tooltip("Görüş açısının tamamı (derece). Yerdeki görüş alanı da bu değerle çizilir.")]
-    public float viewAngle = 90f;
-    [Tooltip("Bond bu kadar yakındaysa arkası dönükken de fark eder (metre).")]
-    public float nearDistance = 1.2f;
+    public float viewAngle = 70f;
+    [Tooltip("Bond ayakta ve bu kadar yakındaysa arkası dönükken de fark eder (metre). Eğilerek arkasından yaklaşan Bond'u duymaz.")]
+    public float nearDistance = 1f;
     [Tooltip("Alarmdayken görüş mesafesi bununla çarpılır.")]
-    public float alertViewMultiplier = 1.5f;
+    public float alertViewMultiplier = 1.25f;
+    [Tooltip("'Watch out' durumunda görüş mesafesi bununla çarpılır.")]
+    public float watchOutViewMultiplier = 1.15f;
+    [Tooltip("Bond eğiliyorsa görüş mesafesi bununla çarpılır (alarmda geçerli değil).")]
+    public float crouchViewMultiplier = 0.6f;
+    [Tooltip("Bond kancayla çekilirken ya da askerin çok üstündeyken görüş mesafesi bununla çarpılır.")]
+    public float aboveViewMultiplier = 0.4f;
+    [Tooltip("Bond askerden bu kadar yukarıdaysa 'üstünde' sayılır (metre).")]
+    public float aboveHeight = 2f;
     [Tooltip("En uzaktan fark etme süresi (saniye). Bond ne kadar yakınsa o kadar çabuk fark eder.")]
-    public float noticeTime = 1.2f;
+    public float noticeTime = 2.2f;
+    [Tooltip("Dibindeyken fark etme süresi (saniye).")]
+    public float noticeTimeNear = 0.6f;
+    [Tooltip("'Watch out' durumunda fark etme süresi bununla çarpılır.")]
+    public float watchOutNoticeMultiplier = 0.6f;
     [Tooltip("Göz yüksekliği (metre).")]
     public float eyeHeight = 1.6f;
     [Tooltip("Görüşü kesen katmanlar.")]
     public LayerMask sightLayers = ~0;
+
+    [Header("Noises")]
+    [Tooltip("Ses duyunca yürümeden önce durup baktığı süre (saniye).")]
+    public float listenTime = 0.8f;
+    [Tooltip("Sesin geldiği yerde etrafa bakma süresi (saniye).")]
+    public float investigateTime = 5f;
+    [Tooltip("Sese giderken ve 'watch out' durumunda yürüme hızı bununla çarpılır.")]
+    public float hurryMultiplier = 1.3f;
+
+    [Header("Falling")]
+    [Tooltip("Uyutucu mermiden sonra kaç saniye uyur. Uyanınca herkes 'watch out' durumuna geçer.")]
+    public float sleepTime = 120f;
+    [Tooltip("Takedown'dan sonra kaç saniye baygın kalır. 0 = uyanmaz.")]
+    public float takedownSleepTime = 0f;
+    [Tooltip("Bond en fazla bu kadar yakından takedown yapabilir (metre).")]
+    public float takedownRange = 1.6f;
+    [Tooltip("Bond askerin arkasında sayıldığı açının tamamı (derece).")]
+    public float takedownAngle = 130f;
+    [Tooltip("Takedown başlarken Bond ile arasındaki mesafe (metre). İki klip buna göre denk gelir.")]
+    public float takedownDistance = 1.4f;
+    [Tooltip("Takedown'da Bond'a göre yönü (derece): 180 = yüzü Bond'a dönük, 0 = sırtı dönük.")]
+    public float takedownTurn = 180f;
+    [Tooltip("Bond koşup gelene kadar geçen süre (saniye): asker bu sırada ona döner, sonra victim klibi başlar.")]
+    public float takedownDelay = 1.2f;
+    [Tooltip("Bond tarafı takedown'ı bitirmezse asker bu kadar saniye sonra yine de yere yatar.")]
+    public float takedownTimeLimit = 12f;
+    [Tooltip("Askerin Capsule Collider'ı. Yerde yatarken kapanır.")]
+    public Collider body;
 
     [Header("Alert")]
     public float runSpeed = 4.2f;
     [Tooltip("Bond'a bu kadar yaklaşınca durup ateş eder (metre).")]
     public float shootDistance = 9f;
     [Tooltip("Bond'u görünce ilk ateşe kadar nişan alma süresi (saniye).")]
-    public float aimTime = 0.9f;
+    public float aimTime = 1.3f;
     [Tooltip("İki ateş arasındaki süre (saniye).")]
-    public float shootInterval = 1.6f;
-    [Tooltip("Bir kurşunun hasarı. Bond'un canı 100, yani 20 = beş isabet.")]
-    public float damage = 20f;
+    public float shootInterval = 2f;
+    [Tooltip("Bir kurşunun hasarı. Bond'un canı 100, yani 12 = dokuz isabet.")]
+    public float damage = 12f;
     [Tooltip("Dibindeyken isabet ihtimali (0-1).")]
-    public float hitChanceNear = 0.8f;
+    public float hitChanceNear = 0.5f;
     [Tooltip("En uzaktayken isabet ihtimali (0-1).")]
-    public float hitChanceFar = 0.3f;
+    public float hitChanceFar = 0.2f;
     [Tooltip("Bond'u kaybettiği yerin etrafında bu kadar metre arar.")]
     public float searchRadius = 6f;
 
@@ -89,6 +135,10 @@ public class EnemyGuard : MonoBehaviour
     [Tooltip("0 = fark etmedi, 1 = gördü.")]
     public float notice;
     public int pointIndex;
+    [Tooltip("Yerde yatarken: başka bir asker onu gördü.")]
+    public bool isFound;
+    [Tooltip("Uyanmasına kalan süre (saniye).")]
+    public float sleepLeft;
 
     private Vector3 homePosition;
     private Quaternion homeRotation;
@@ -102,19 +152,69 @@ public class EnemyGuard : MonoBehaviour
     private Vector3 walkGoal;
     private Vector3 lastPlace;
     private float stepDistance;
+    private bool isInvestigating;
+    private Vector3 noisePlace;
+    private float listenLeft;
+    private float investigateLeft;
+    private Vector3 takedownPlace;
+    private Quaternion takedownRotation;
+    private float takedownTimer;
 
     private const float SightStep = 0.1f;
 
     /// <summary>He is free to talk: nothing is wrong and he is not talking already.</summary>
     public bool IsCalm
     {
-        get { return isActiveAndEnabled && state == GuardState.Patrol && notice <= 0f; }
+        get { return isActiveAndEnabled && state == GuardState.Patrol && notice <= 0f && !alarm.isWatchOut; }
     }
 
-    /// <summary>How far he sees now. GuardViewCone draws the same number.</summary>
+    /// <summary>Asleep, dead or in Bond's hands: he sees, hears and does nothing.</summary>
+    public bool IsDown
+    {
+        get { return state == GuardState.Takedown || IsLying; }
+    }
+
+    /// <summary>He lies on the ground.</summary>
+    public bool IsLying
+    {
+        get { return state == GuardState.Asleep || state == GuardState.Dead; }
+    }
+
+    /// <summary>Bond has reached him: the victim clip plays (GuardAnimation).</summary>
+    public bool IsTakedownFall
+    {
+        get { return state == GuardState.Takedown && takedownTimer >= takedownDelay; }
+    }
+
+    /// <summary>He aims at Bond now (GuardAnimation).</summary>
+    public bool IsAiming
+    {
+        get { return !IsDown && alarm.isRunning && alarm.isAlert && seesBond; }
+    }
+
+    /// <summary>How far he sees Bond now. GuardViewCone draws the same number.</summary>
     public float CurrentViewDistance
     {
-        get { return viewDistance * (alarm.isAlert ? alertViewMultiplier : 1f); }
+        get
+        {
+            float distance = viewDistance;
+            if (alarm.isAlert) distance *= alertViewMultiplier;
+            else
+            {
+                if (alarm.isWatchOut) distance *= watchOutViewMultiplier;
+                if (alarm.player.isCrouching) distance *= crouchViewMultiplier;
+            }
+            // People seldom look up.
+            bool isAbove = alarm.player.transform.position.y - transform.position.y > aboveHeight;
+            if (isAbove || alarm.interaction.IsPulledUp) distance *= aboveViewMultiplier;
+            return distance;
+        }
+    }
+
+    /// <summary>Inside this circle he notices a standing Bond behind his back too.</summary>
+    public float CurrentNearDistance
+    {
+        get { return alarm.player.isCrouching ? 0f : Mathf.Min(nearDistance, CurrentViewDistance); }
     }
 
     private void Start()
@@ -130,6 +230,7 @@ public class EnemyGuard : MonoBehaviour
             Debug.LogWarning("EnemyGuard: " + route.name + " rotasında boş nokta var. Asker yerinde durur.", this);
             route = null;
         }
+        if (body == null) Debug.LogWarning("EnemyGuard: Body boş, " + name + " yerde yatarken de yolu kapatır.", this);
 
         homePosition = transform.position;
         homeRotation = transform.rotation;
@@ -150,6 +251,11 @@ public class EnemyGuard : MonoBehaviour
         waitLeft = 0f;
         direction = 1;
         talkPartner = null;
+        isInvestigating = false;
+        isFound = false;
+        sleepLeft = 0f;
+        if (body != null) body.enabled = true;
+        agent.enabled = true;
         pointIndex = route != null ? firstPoint % route.points.Count : 0;
         Vector3 place = route != null ? route.points[pointIndex].position : homePosition;
         agent.Warp(place);
@@ -164,7 +270,12 @@ public class EnemyGuard : MonoBehaviour
     {
         if (!alarm.isRunning)
         {
-            Stop();
+            if (!IsDown) Stop();
+            return;
+        }
+        if (IsDown)
+        {
+            UpdateDown();
             return;
         }
 
@@ -177,11 +288,12 @@ public class EnemyGuard : MonoBehaviour
         }
         else
         {
-            if (state != GuardState.Patrol && state != GuardState.Talking && state != GuardState.Suspicious) state = GuardState.Patrol;
             if (notice > 0f) state = GuardState.Suspicious;
-            else if (state == GuardState.Suspicious) state = GuardState.Patrol;
+            else if (isInvestigating) state = GuardState.Investigating;
+            else if (state != GuardState.Talking) state = GuardState.Patrol;
 
             if (state == GuardState.Suspicious) LookAtBond();
+            else if (state == GuardState.Investigating) Investigate();
             else if (state == GuardState.Talking) TalkStanding();
             else Patrol();
         }
@@ -206,6 +318,7 @@ public class EnemyGuard : MonoBehaviour
         {
             sightTimer += SightStep;
             seesBond = CanSeeBond();
+            if (!alarm.isAlert) LookForBodies();
         }
 
         if (!seesBond)
@@ -223,7 +336,8 @@ public class EnemyGuard : MonoBehaviour
         // Near = at once, far = slowly. "?" when he starts to wonder, "!" when he is sure.
         if (notice <= 0f) alarm.Say(noticeWord, HeadPosition());
         float distance = Vector3.Distance(transform.position, alarm.player.transform.position);
-        float time = Mathf.Lerp(0.2f, noticeTime, distance / Mathf.Max(0.1f, viewDistance));
+        float time = Mathf.Lerp(noticeTimeNear, noticeTime, distance / Mathf.Max(0.1f, viewDistance));
+        if (alarm.isWatchOut) time *= watchOutNoticeMultiplier;
         notice += Time.deltaTime / Mathf.Max(0.05f, time);
         if (notice < 1f) return;
 
@@ -242,7 +356,7 @@ public class EnemyGuard : MonoBehaviour
         if (toBond.sqrMagnitude > distance * distance) return false;
 
         Vector3 flat = new Vector3(toBond.x, 0f, toBond.z);
-        bool veryNear = flat.magnitude < nearDistance;
+        bool veryNear = flat.magnitude < CurrentNearDistance;
         if (!veryNear && Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
 
         // The head or the chest is enough. The player gets lower when he crouches, so low walls cover him.
@@ -255,8 +369,170 @@ public class EnemyGuard : MonoBehaviour
         RaycastHit hit;
         Vector3 eyes = transform.position + Vector3.up * eyeHeight;
         Vector3 goal = bond.position + Vector3.up * height;
+        if (alarm.DistanceToSmoke(eyes, goal) < Mathf.Infinity) return false;
         if (!Physics.Linecast(eyes, goal, out hit, sightLayers, QueryTriggerInteraction.Ignore)) return true;
         return hit.transform.IsChildOf(bond);
+    }
+
+    // A comrade on the ground, whom nobody has found yet.
+    private void LookForBodies()
+    {
+        foreach (EnemyGuard other in alarm.guards)
+        {
+            if (other == null || other == this || other.isFound || !other.IsLying) continue;
+            Vector3 way = other.transform.position - transform.position;
+            if (way.sqrMagnitude > viewDistance * viewDistance) continue;
+            if (Vector3.Angle(transform.forward, new Vector3(way.x, 0f, way.z)) > viewAngle * 0.5f) continue;
+
+            Vector3 eyes = transform.position + Vector3.up * eyeHeight;
+            Vector3 goal = other.transform.position + Vector3.up * 0.4f;
+            if (alarm.DistanceToSmoke(eyes, goal) < Mathf.Infinity) continue;
+            if (Physics.Linecast(eyes, goal, sightLayers, QueryTriggerInteraction.Ignore)) continue;
+
+            other.isFound = true;
+            alarm.Say(alertWord, HeadPosition());
+            alarm.ReportBody(this);
+            LookAt(other.transform.position);
+            return;
+        }
+    }
+
+    // ---------- Noises ----------
+
+    /// <summary>He stops what he does, listens, walks there and looks around. AlarmSystem chooses who comes.</summary>
+    public void HearNoise(Vector3 place)
+    {
+        if (!enabled || IsDown || alarm.isAlert) return;
+        alarm.Say(noticeWord, HeadPosition());
+        LookAt(place);
+    }
+
+    private void LookAt(Vector3 place)
+    {
+        isInvestigating = true;
+        noisePlace = place;
+        listenLeft = listenTime;
+        investigateLeft = investigateTime;
+        Stop();
+    }
+
+    private void Investigate()
+    {
+        if (listenLeft > 0f)
+        {
+            listenLeft -= Time.deltaTime;
+            Stop();
+            TurnTo(noisePlace);
+            return;
+        }
+        // On the way he counts down too, slowly: a place he cannot reach does not hold him for ever.
+        bool isThere = WalkTo(noisePlace, walkSpeed * hurryMultiplier) || !agent.isOnNavMesh;
+        investigateLeft -= Time.deltaTime * (isThere ? 1f : 0.15f);
+        if (isThere) transform.Rotate(0f, turnSpeed * 0.3f * Time.deltaTime, 0f);
+        if (investigateLeft <= 0f) isInvestigating = false;
+    }
+
+    // ---------- Falling ----------
+
+    /// <summary>Bond's sleep bullet: he lies down and wakes up after Sleep Time.</summary>
+    public void HitBySleepBullet()
+    {
+        if (!enabled || IsDown) return;
+        LieDown(GuardState.Asleep, sleepTime);
+    }
+
+    /// <summary>Bond's normal bullet.</summary>
+    public void HitByBullet()
+    {
+        if (!enabled || state == GuardState.Dead || state == GuardState.Takedown) return;
+        LieDown(GuardState.Dead, 0f);
+    }
+
+    /// <summary>Bond stands near enough behind him and he does not see him.</summary>
+    public bool CanTakeDown(Vector3 bondPosition)
+    {
+        if (!isActiveAndEnabled || IsDown || seesBond || !alarm.isRunning) return false;
+        Vector3 toBond = bondPosition - transform.position;
+        if (Mathf.Abs(toBond.y) > 0.8f) return false;
+        toBond.y = 0f;
+        return toBond.magnitude <= takedownRange && Vector3.Angle(-transform.forward, toBond) <= takedownAngle * 0.5f;
+    }
+
+    /// <summary>Call it when Bond's attacker clip starts, with Bond already turned to the soldier.</summary>
+    public void StartTakedown(Transform bond)
+    {
+        if (!enabled || IsDown) return;
+        ForgetEverything();
+        state = GuardState.Takedown;
+        takedownTimer = 0f;
+
+        Vector3 away = transform.position - bond.position;
+        away.y = 0f;
+        away = away.sqrMagnitude > 0.01f ? away.normalized : bond.forward;
+        takedownPlace = bond.position + away * takedownDistance;
+        takedownPlace.y = transform.position.y;
+        NavMeshHit hit; // not through a wall
+        if (agent.isOnNavMesh && NavMesh.Raycast(transform.position, takedownPlace, out hit, NavMesh.AllAreas)) takedownPlace = hit.position;
+        takedownRotation = Quaternion.LookRotation(away) * Quaternion.Euler(0f, takedownTurn, 0f);
+        agent.enabled = false;
+        if (body != null) body.enabled = false;
+    }
+
+    /// <summary>Call it when Bond's clip ends: the soldier goes on lying there (the sleeping clip).</summary>
+    public void EndTakedown()
+    {
+        if (state != GuardState.Takedown) return;
+        transform.SetPositionAndRotation(takedownPlace, takedownRotation);
+        LieDown(GuardState.Asleep, takedownSleepTime);
+    }
+
+    private void LieDown(GuardState how, float seconds)
+    {
+        ForgetEverything();
+        state = how;
+        sleepLeft = seconds;
+        isFound = false;
+        agent.enabled = false;
+        if (body != null) body.enabled = false;
+        if (alarm.subtitles != null) alarm.subtitles.Clear(transform);
+    }
+
+    private void ForgetEverything()
+    {
+        Stop();
+        seesBond = false;
+        notice = 0f;
+        isInvestigating = false;
+        talkPartner = null;
+    }
+
+    private void UpdateDown()
+    {
+        if (state == GuardState.Takedown)
+        {
+            // He hears Bond too late: he turns around and steps to the place where the two clips fit together.
+            takedownTimer += Time.deltaTime;
+            float left = takedownDelay * 0.7f - takedownTimer;
+            float t = left > 0f ? Mathf.Clamp01(Time.deltaTime / (left + Time.deltaTime)) : 1f;
+            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, takedownPlace, t), Quaternion.Slerp(transform.rotation, takedownRotation, t));
+            if (takedownTimer > takedownTimeLimit) EndTakedown();
+            return;
+        }
+        if (state != GuardState.Asleep || sleepLeft <= 0f) return;
+        sleepLeft -= Time.deltaTime;
+        if (sleepLeft <= 0f) WakeUp();
+    }
+
+    private void WakeUp()
+    {
+        sleepLeft = 0f;
+        isFound = false;
+        state = GuardState.Patrol;
+        if (body != null) body.enabled = true;
+        agent.enabled = true;
+        lastPlace = transform.position;
+        alarm.Say(alertWord, HeadPosition());
+        alarm.ReportWakeUp(this);
     }
 
     private Vector3 HeadPosition()
@@ -270,7 +546,7 @@ public class EnemyGuard : MonoBehaviour
     {
         if (route == null)
         {
-            if (!WalkTo(homePosition, walkSpeed)) return;
+            if (!WalkTo(homePosition, PatrolSpeed())) return;
 
             // At his post: looks slowly to the left and to the right.
             lookPhase += Time.deltaTime / Mathf.Max(0.1f, lookAroundTime);
@@ -278,12 +554,17 @@ public class EnemyGuard : MonoBehaviour
             return;
         }
 
-        if (!WalkTo(route.points[pointIndex].position, walkSpeed)) return;
+        if (!WalkTo(route.points[pointIndex].position, PatrolSpeed())) return;
 
         waitLeft += Time.deltaTime;
         if (waitLeft < route.waitTime) return;
         waitLeft = 0f;
         NextPoint();
+    }
+
+    private float PatrolSpeed()
+    {
+        return alarm.isWatchOut ? walkSpeed * hurryMultiplier : walkSpeed;
     }
 
     private void NextPoint()
@@ -325,6 +606,7 @@ public class EnemyGuard : MonoBehaviour
     private void UpdateAlert()
     {
         talkPartner = null;
+        isInvestigating = false;
         if (!alarm.IsChaser(this))
         {
             // Too far away or enough others are there: he goes to his post and watches. If he sees Bond he shoots from there.
@@ -424,7 +706,7 @@ public class EnemyGuard : MonoBehaviour
 
     private void Stop()
     {
-        if (!agent.isOnNavMesh || !agent.hasPath) return;
+        if (!agent.enabled || !agent.isOnNavMesh || !agent.hasPath) return;
         agent.ResetPath();
         agent.velocity = Vector3.zero;
     }

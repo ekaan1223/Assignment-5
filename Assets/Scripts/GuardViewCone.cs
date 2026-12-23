@@ -19,6 +19,7 @@ public class GuardViewCone : MonoBehaviour
     [Header("Look")]
     public Color calmColor = new Color(0f, 0.7f, 1f, 0.2f);
     public Color suspiciousColor = new Color(1f, 0.8f, 0.1f, 0.35f);
+    public Color watchOutColor = new Color(1f, 0.5f, 0.1f, 0.3f);
     public Color alertColor = new Color(1f, 0.15f, 0.1f, 0.35f);
     [Tooltip("Yerden yükseklik (metre).")]
     public float lift = 0.06f;
@@ -64,7 +65,7 @@ public class GuardViewCone : MonoBehaviour
     private void LateUpdate()
     {
         Vector3 toBond = guard.alarm.player.transform.position - guard.transform.position;
-        bool isShown = guard.enabled && guard.alarm.isRunning && toBond.sqrMagnitude < showDistance * showDistance;
+        bool isShown = guard.enabled && !guard.IsDown && guard.alarm.isRunning && toBond.sqrMagnitude < showDistance * showDistance;
         shapeRenderer.enabled = isShown;
         if (!isShown) return;
 
@@ -73,7 +74,7 @@ public class GuardViewCone : MonoBehaviour
         timer = drawInterval;
 
         Draw();
-        block.SetColor("_BaseColor", guard.alarm.isAlert ? alertColor : guard.notice > 0f ? suspiciousColor : calmColor);
+        block.SetColor("_BaseColor", guard.alarm.isAlert ? alertColor : guard.notice > 0f ? suspiciousColor : guard.alarm.isWatchOut ? watchOutColor : calmColor);
         shapeRenderer.SetPropertyBlock(block);
     }
 
@@ -85,7 +86,7 @@ public class GuardViewCone : MonoBehaviour
         for (int i = 0; i < Corners; i++)
         {
             Vector3 direction = Quaternion.Euler(0f, CornerAngle(i), 0f) * guard.transform.forward;
-            float reach = Reach(direction, i <= ViewSteps ? guard.CurrentViewDistance : guard.nearDistance);
+            float reach = Reach(direction, i <= ViewSteps ? guard.CurrentViewDistance : guard.CurrentNearDistance);
             for (int ring = 0; ring < wantedRings; ring++)
             {
                 Vector3 place = guard.transform.position + direction * (reach * (ring + 1) / wantedRings);
@@ -114,6 +115,10 @@ public class GuardViewCone : MonoBehaviour
         Vector3 end = guard.transform.position + direction * distance;
         if (guard.walksOnDirt) end.y = GroundHeight(end);
         end.y += HeadHeight;
+
+        // Smoke stops the view like a wall.
+        float smoke = guard.alarm.DistanceToSmoke(eyes, end);
+        if (smoke < Mathf.Infinity) distance *= Mathf.Clamp01(smoke / Vector3.Distance(eyes, end));
 
         Vector3 from = eyes;
         for (int i = 0; i < 3; i++)

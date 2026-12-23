@@ -66,7 +66,7 @@ public class GuardConversation : MonoBehaviour
             // Anything wrong (a soldier noticed something, alarm, mission over): the talk stops.
             foreach (EnemyGuard guard in guards)
             {
-                if (guard.state == GuardState.Talking && alarm.isRunning && !alarm.isAlert) continue;
+                if (guard.state == GuardState.Talking && alarm.isRunning && !alarm.isAlert && !alarm.isWatchOut) continue;
                 StopTalk();
                 return;
             }

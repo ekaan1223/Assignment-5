@@ -1,10 +1,21 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>What the soldiers can hear.</summary>
+public enum NoiseType
+{
+    Shot,
+    SilencedShot,
+    SleepShot,
+    Stone
+}
+
 /// <summary>
 /// The shared alarm of the castle. A soldier who sees Bond calls ReportBond, and from then on all of them know where he is.
 /// While the alarm is on a countdown runs: until its end the hostages and documents that are left are destroyed one by one.
 /// Nobody sees Bond for "Calm Down Time": the alarm is over and what is left stays safe.
+/// Before the alarm there is "watch out": after a loud shot, a body or a soldier who woke up they walk faster and see better,
+/// but there is no countdown. Noises and smoke go through here too.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class AlarmSystem : MonoBehaviour
@@ -32,13 +43,27 @@ public class AlarmSystem : MonoBehaviour
     [Tooltip("Geri sayım (saniye). Kalan rehineler ve belgeler bu süreye eşit aralıklarla dağılır.")]
     public float countdownTime = 120f;
     [Tooltip("Bond bu kadar saniye kimseye görünmezse alarm biter.")]
-    public float calmDownTime = 15f;
+    public float calmDownTime = 10f;
+
+    [Header("Watch out")]
+    [Tooltip("Baygın/ölü bir asker bulununca, biri uyanınca ya da susturucusuz ateş duyulunca bu kadar saniye dikkatli olurlar.")]
+    public float watchOutTime = 45f;
+
+    [Header("Noises (kaç metreden duyulur)")]
+    public float shotRange = 25f;
+    public float silencedShotRange = 6f;
+    public float sleepShotRange = 3f;
+    public float stoneRange = 12f;
+    [Tooltip("Arada duvar varsa mesafe bununla çarpılır.")]
+    public float wallMultiplier = 0.6f;
+    [Tooltip("Bir sese en fazla kaç asker bakmaya gider (en yakınlar).")]
+    public int maxListeners = 2;
 
     [Header("Chase")]
     [Tooltip("Aynı anda en fazla kaç asker kovalar. Diğerleri nöbet yerinde bekler.")]
-    public int maxChasers = 4;
+    public int maxChasers = 3;
     [Tooltip("Bundan uzaktaki asker kovalamaya katılmaz (metre).")]
-    public float chaseRange = 35f;
+    public float chaseRange = 25f;
 
     [Header("Shouts (alt yazı)")]
     public string shoutSpeaker = "Asker";
@@ -46,6 +71,10 @@ public class AlarmSystem : MonoBehaviour
     public List<string> alarmShouts = new List<string>();
     [Tooltip("Alarm bitince söylenen sözler.")]
     public List<string> calmShouts = new List<string>();
+    [Tooltip("Yerde yatan bir asker bulunca.")]
+    public List<string> bodyShouts = new List<string>();
+    [Tooltip("Uyutulan asker uyanınca.")]
+    public List<string> wakeUpShouts = new List<string>();
 
     [Header("Sounds (boş bırakılabilir, klip sürükle)")]
     [Tooltip("Askerin ateş sesi. Numaralı kayıtların hepsini ekle.")]
@@ -59,6 +88,8 @@ public class AlarmSystem : MonoBehaviour
     public string hostageLostText = "A HOSTAGE WAS KILLED";
     public string documentLostText = "A DOCUMENT WAS BURNT";
     public string alarmOverText = "THEY LOST YOU";
+    public string watchOutText = "WATCH OUT";
+    public Color watchOutColor = new Color(1f, 0.6f, 0.1f, 1f);
     public Color alarmColor = new Color(1f, 0.2f, 0.15f, 1f);
     public Color calmColor = new Color(0.6f, 1f, 0.6f, 1f);
     public int timeFontSize = 40;
@@ -68,11 +99,23 @@ public class AlarmSystem : MonoBehaviour
     [Tooltip("Görev sürüyor. MissionManager ayarlar; kapalıyken askerler durur.")]
     public bool isRunning;
     public bool isAlert;
+    [Tooltip("Askerler bir şeyden şüpheleniyor, ama Bond'u görmediler.")]
+    public bool isWatchOut;
+    public float watchOutLeft;
     public float timeLeft;
     [Tooltip("Bond kaç saniyedir görünmüyor.")]
     public float unseenTime;
     public Vector3 lastSeenPosition;
 
+    private struct Smoke
+    {
+        public Vector3 middle;
+        public float radius;
+        public float secondsLeft;
+    }
+
+    private List<Smoke> smokes = new List<Smoke>();
+    private List<EnemyGuard> listeners = new List<EnemyGuard>();
     private List<EnemyGuard> chasers = new List<EnemyGuard>();
     private List<Hostage> hostageQueue = new List<Hostage>();
     private List<IntelItem> documentQueue = new List<IntelItem>();
@@ -105,11 +148,11 @@ public class AlarmSystem : MonoBehaviour
         if (sounds == null) Debug.LogWarning("AlarmSystem: Sounds boş, vurulunca ses çalmaz.", this);
     }
 
-    /// <summary>Behind a purple box or on a purple ledge nobody sees Bond.</summary>
+    /// <summary>Behind a purple box, on the way there or on a purple ledge nobody sees Bond.</summary>
     public bool IsBondVisible()
     {
         if (!isRunning || health.isDead) return false;
-        bool isHidden = interaction.state == InteractionState.Hidden || interaction.state == InteractionState.Hanging;
+        bool isHidden = interaction.IsGoingToHide || interaction.IsHiding || interaction.state == InteractionState.Hanging;
         return !isHidden;
     }
 
@@ -121,6 +164,7 @@ public class AlarmSystem : MonoBehaviour
         if (isAlert || !isRunning) return;
 
         isAlert = true;
+        EndWatchOut();
         timeLeft = countdownTime;
         chaserTimer = 0f;
         PlanLosses();
@@ -128,6 +172,114 @@ public class AlarmSystem : MonoBehaviour
         Shout(guard, alarmShouts);
         PlayFrom(guard, alarmVoices);
         if (sounds != null) sounds.SetAlarm(true);
+    }
+
+    // ---------- Watch out ----------
+
+    /// <summary>A soldier found a comrade on the ground.</summary>
+    public void ReportBody(EnemyGuard finder)
+    {
+        StartWatchOut();
+        if (!isAlert) Shout(finder, bodyShouts);
+    }
+
+    /// <summary>A soldier woke up from the sleep bullet and warns the others.</summary>
+    public void ReportWakeUp(EnemyGuard guard)
+    {
+        StartWatchOut();
+        if (!isAlert) Shout(guard, wakeUpShouts);
+    }
+
+    public void StartWatchOut()
+    {
+        if (!isRunning || isAlert) return;
+        isWatchOut = true;
+        watchOutLeft = watchOutTime;
+    }
+
+    private void EndWatchOut()
+    {
+        isWatchOut = false;
+        watchOutLeft = 0f;
+    }
+
+    // ---------- Noises and smoke ----------
+
+    /// <summary>Something can be heard at this place. The nearest soldiers who hear it come and look.</summary>
+    public void MakeNoise(Vector3 place, NoiseType type)
+    {
+        if (!isRunning || isAlert) return;
+
+        float range = type == NoiseType.Shot ? shotRange : type == NoiseType.SilencedShot ? silencedShotRange : type == NoiseType.SleepShot ? sleepShotRange : stoneRange;
+        listeners.Clear();
+        foreach (EnemyGuard guard in guards)
+        {
+            if (guard == null || !guard.isActiveAndEnabled || guard.IsDown) continue;
+            float distance = Vector3.Distance(guard.transform.position, place);
+            if (distance > range) continue;
+            if (distance > range * wallMultiplier && IsBehindWall(guard, place)) continue;
+            listeners.Add(guard);
+        }
+        if (listeners.Count == 0) return;
+        if (type == NoiseType.Shot) StartWatchOut();
+
+        listeners.Sort((a, b) => (a.transform.position - place).sqrMagnitude.CompareTo((b.transform.position - place).sqrMagnitude));
+        for (int i = 0; i < listeners.Count && i < maxListeners; i++)
+        {
+            // Not both on the same spot.
+            Vector3 side = Vector3.Cross(Vector3.up, listeners[i].transform.position - place).normalized;
+            listeners[i].HearNoise(i == 0 ? place : place + side);
+        }
+    }
+
+    private bool IsBehindWall(EnemyGuard guard, Vector3 place)
+    {
+        RaycastHit hit;
+        Vector3 ears = guard.transform.position + Vector3.up * guard.eyeHeight;
+        if (!Physics.Linecast(place + Vector3.up * 0.5f, ears, out hit, guard.sightLayers, QueryTriggerInteraction.Ignore)) return false;
+        return !hit.transform.IsChildOf(guard.transform) && !hit.transform.IsChildOf(player.transform);
+    }
+
+    /// <summary>A smoke bomb: nobody sees Bond in it or through it.</summary>
+    public void AddSmoke(Vector3 middle, float radius, float seconds)
+    {
+        Smoke smoke = new Smoke();
+        smoke.middle = middle;
+        smoke.radius = radius;
+        smoke.secondsLeft = seconds;
+        smokes.Add(smoke);
+    }
+
+    /// <summary>How far the eye gets from here to there before the first smoke. Infinity = no smoke on the way.</summary>
+    public float DistanceToSmoke(Vector3 from, Vector3 to)
+    {
+        float nearest = Mathf.Infinity;
+        Vector3 way = to - from;
+        float length = way.magnitude;
+        if (length < 0.001f) return nearest;
+        way /= length;
+        foreach (Smoke smoke in smokes)
+        {
+            Vector3 toMiddle = smoke.middle - from;
+            float along = Vector3.Dot(toMiddle, way);
+            float half = smoke.radius * smoke.radius - (toMiddle.sqrMagnitude - along * along);
+            if (half < 0f) continue;
+            half = Mathf.Sqrt(half);
+            if (along + half < 0f || along - half > length) continue;
+            nearest = Mathf.Min(nearest, Mathf.Max(0f, along - half));
+        }
+        return nearest;
+    }
+
+    private void UpdateSmoke()
+    {
+        for (int i = smokes.Count - 1; i >= 0; i--)
+        {
+            Smoke smoke = smokes[i];
+            smoke.secondsLeft -= Time.deltaTime;
+            if (smoke.secondsLeft > 0f) smokes[i] = smoke;
+            else smokes.RemoveAt(i);
+        }
     }
 
     public bool IsChaser(EnemyGuard guard)
@@ -156,6 +308,8 @@ public class AlarmSystem : MonoBehaviour
     public void ResetAlarm()
     {
         EndAlarm();
+        EndWatchOut();
+        smokes.Clear();
         messageLeft = 0f;
         foreach (EnemyGuard guard in guards)
         {
@@ -176,12 +330,19 @@ public class AlarmSystem : MonoBehaviour
     private void Update()
     {
         messageLeft = Mathf.Max(0f, messageLeft - Time.deltaTime);
-        if (!isRunning || !isAlert) return;
+        UpdateSmoke();
+        if (!isRunning) return;
+        if (isWatchOut)
+        {
+            watchOutLeft -= Time.deltaTime;
+            if (watchOutLeft <= 0f) EndWatchOut();
+        }
+        if (!isAlert) return;
 
         unseenTime += Time.deltaTime;
         if (unseenTime >= calmDownTime)
         {
-            EnemyGuard speaker = chasers.Count > 0 ? chasers[0] : null;
+            EnemyGuard speaker = chasers.Find(guard => !guard.IsDown);
             EndAlarm();
             ShowMessage(alarmOverText, calmColor);
             if (speaker != null) Shout(speaker, calmShouts);
@@ -211,7 +372,7 @@ public class AlarmSystem : MonoBehaviour
             float bestDistance = chaseRange;
             foreach (EnemyGuard guard in guards)
             {
-                if (guard == null || !guard.isActiveAndEnabled || chasers.Contains(guard)) continue;
+                if (guard == null || !guard.isActiveAndEnabled || guard.IsDown || chasers.Contains(guard)) continue;
                 float distance = Vector3.Distance(guard.transform.position, lastSeenPosition);
                 if (distance >= bestDistance) continue;
                 best = guard;
@@ -283,7 +444,7 @@ public class AlarmSystem : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!isRunning || (!isAlert && messageLeft <= 0f)) return;
+        if (!isRunning || (!isAlert && !isWatchOut && messageLeft <= 0f)) return;
 
         if (textStyle == null)
         {
@@ -303,6 +464,11 @@ public class AlarmSystem : MonoBehaviour
                 DrawText(y, hidingText + "  " + Mathf.CeilToInt(calmDownTime - unseenTime), textFontSize, calmColor);
                 y += textFontSize * 1.6f;
             }
+        }
+        else if (isWatchOut)
+        {
+            DrawText(y, watchOutText, timeFontSize, watchOutColor);
+            y += timeFontSize * 1.5f;
         }
         if (messageLeft > 0f) DrawText(y, message, textFontSize, messageColor);
     }

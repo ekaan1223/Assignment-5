@@ -58,6 +58,11 @@ public static class SetupMission
         alarm.subtitles = subtitles;
         GameObject lights = FindAlarmLights();
         if (lights != null) alarm.alarmLights = lights;
+        if (alarm.bodyShouts.Count == 0)
+        {
+            alarm.bodyShouts.AddRange(new string[] { "Yerde biri yatıyor! Herkes dikkat etsin!", "Adamımız vurulmuş! Gözünüzü açın!" });
+            alarm.wakeUpShouts.AddRange(new string[] { "Biri beni uyuttu! Burada bir yabancı var!", "Başım... Dikkat edin, içeride biri var!" });
+        }
         report.Add("Alarm lights: " + (alarm.alarmLights != null ? alarm.alarmLights.name : "none"));
         if (alarm.alarmShouts.Count == 0)
         {
@@ -115,6 +120,8 @@ public static class SetupMission
         EnemyGuard guard = prefab.GetComponent<EnemyGuard>();
         if (guard == null) guard = prefab.AddComponent<EnemyGuard>();
         guard.agent = agent;
+        guard.body = prefab.GetComponent<CapsuleCollider>();
+        MakeEasier(guard);
         AudioSource voice = prefab.GetComponent<AudioSource>();
         if (voice == null) voice = prefab.AddComponent<AudioSource>();
         voice.playOnAwake = false;
@@ -127,6 +134,24 @@ public static class SetupMission
         AddViewCone(prefab.transform, guard);
         PrefabUtility.SaveAsPrefabAsset(prefab, enemyPrefabPath);
         PrefabUtility.UnloadPrefabContents(prefab);
+    }
+
+    // The first version was too hard. Only values that still are the old ones change, so changes by hand stay.
+    static void MakeEasier(EnemyGuard guard)
+    {
+        if (guard.viewAngle == 90f) guard.viewAngle = 70f;
+        if (guard.nearDistance == 1.2f) guard.nearDistance = 1f;
+        if (guard.alertViewMultiplier == 1.5f) guard.alertViewMultiplier = 1.25f;
+        if (guard.noticeTime == 1.2f) guard.noticeTime = 2.2f;
+        if (guard.aimTime == 0.9f) guard.aimTime = 1.3f;
+        if (guard.shootInterval == 1.6f) guard.shootInterval = 2f;
+        if (guard.damage == 20f) guard.damage = 12f;
+        if (guard.hitChanceNear == 0.8f) guard.hitChanceNear = 0.5f;
+        if (guard.hitChanceFar == 0.3f) guard.hitChanceFar = 0.2f;
+        if (alarm == null) return;
+        if (alarm.calmDownTime == 15f) alarm.calmDownTime = 10f;
+        if (alarm.maxChasers == 4) alarm.maxChasers = 3;
+        if (alarm.chaseRange == 35f) alarm.chaseRange = 25f;
     }
 
     // The shape on the ground that shows what he really sees. His own range and angle drive it.
@@ -240,6 +265,7 @@ public static class SetupMission
         foreach (EnemyGuard guard in Object.FindObjectsByType<EnemyGuard>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             guard.alarm = alarm;
+            MakeEasier(guard);
             Save(guard);
             alarm.guards.Add(guard);
 
