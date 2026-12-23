@@ -82,6 +82,24 @@ public class AlarmSystem : MonoBehaviour
     [Tooltip("Bond'u ilk gören askerin bağırışı.")]
     public SoundSet alarmVoices = new SoundSet();
 
+    [Header("Hostage's secret (ilk alınan rehine söyler)")]
+    [Tooltip("Bond ilk rehineyi omzuna alınca söylenen sözler, sırayla. Boşsa bir şey söylenmez.")]
+    [TextArea(1, 3)] public List<string> secretLines = new List<string>
+    {
+        "Dur, dinle! Zindanın altında gizli bir geçit var. Biz kazdık.",
+        "Güneydoğu köşesine bak: sandıklarla kömür yığınının arasında, yerde bir delik.",
+        "Tünele inince sola dön ve sonuna kadar git. Kalenin dışına, köşesine çıkarsın."
+
+    };
+    public string secretSpeaker = "Tutsak";
+    [Tooltip("Bu sözlerin ses kaydı (hepsi tek dosya). Boşsa sadece alt yazı çıkar.")]
+    public AudioClip secretVoice;
+    [Range(0f, 1f)] public float secretVolume = 1f;
+    [Tooltip("Bond rehineyi aldıktan kaç saniye sonra konuşmaya başlar.")]
+    public float secretDelay = 1f;
+    [Tooltip("Ses kaydı yokken bir harfin ekranda kaldığı süre (saniye). Kayıt varsa sözler kaydın süresine yayılır.")]
+    public float secretSecondsPerLetter = 0.07f;
+
     [Header("Look")]
     public string alarmText = "ALARM";
     public string hidingText = "STAY OUT OF SIGHT";
@@ -106,6 +124,8 @@ public class AlarmSystem : MonoBehaviour
     [Tooltip("Bond kaç saniyedir görünmüyor.")]
     public float unseenTime;
     public Vector3 lastSeenPosition;
+    [Tooltip("Sırrı söyleyen rehine. Boşsa daha kimse söylemedi.")]
+    public Hostage secretTeller;
 
     private struct Smoke
     {
@@ -126,6 +146,8 @@ public class AlarmSystem : MonoBehaviour
     private string message = "";
     private Color messageColor;
     private float messageLeft;
+    private int secretIndex;
+    private float secretWait;
     private GUIStyle textStyle;
 
     private void Start()
@@ -311,6 +333,7 @@ public class AlarmSystem : MonoBehaviour
         EndWatchOut();
         smokes.Clear();
         messageLeft = 0f;
+        secretTeller = null;
         foreach (EnemyGuard guard in guards)
         {
             if (guard != null) guard.BackToStart();
@@ -332,6 +355,7 @@ public class AlarmSystem : MonoBehaviour
         messageLeft = Mathf.Max(0f, messageLeft - Time.deltaTime);
         UpdateSmoke();
         if (!isRunning) return;
+        UpdateSecret();
         if (isWatchOut)
         {
             watchOutLeft -= Time.deltaTime;
@@ -360,6 +384,45 @@ public class AlarmSystem : MonoBehaviour
         float passed = countdownTime > 0f ? 1f - timeLeft / countdownTime : 1f;
         int wanted = Mathf.FloorToInt(passed * lossesPlanned + 0.0001f);
         while (lossesDone < wanted) DestroyNext();
+    }
+
+    // ---------- The hostage's secret ----------
+
+    // The first hostage on Bond's shoulder tells him about the hidden way out. Once in every try.
+    private void UpdateSecret()
+    {
+        if (subtitles == null || secretLines.Count == 0) return;
+        if (secretTeller == null)
+        {
+            secretTeller = hostages.Find(hostage => hostage != null && hostage.state == HostageState.Carried);
+            secretIndex = 0;
+            secretWait = secretDelay;
+            return;
+        }
+        if (secretIndex >= secretLines.Count) return;
+        if (secretTeller.state == HostageState.Dead || secretTeller.state == HostageState.Rescued)
+        {
+            secretIndex = secretLines.Count;
+            return;
+        }
+
+        secretWait -= Time.deltaTime;
+        if (secretWait > 0f) return;
+        if (secretIndex == 0 && secretVoice != null && sounds != null && sounds.effectSource != null) sounds.effectSource.PlayOneShot(secretVoice, secretVolume * sounds.masterVolume);
+
+        string line = secretLines[secretIndex];
+        secretWait = SecretSeconds(line);
+        subtitles.Show(secretSpeaker, line, secretTeller.transform, secretWait);
+        secretIndex++;
+    }
+
+    // With a recording a line stays as long as its part of all letters.
+    private float SecretSeconds(string line)
+    {
+        if (secretVoice == null) return Mathf.Max(2f, line.Length * secretSecondsPerLetter);
+        int letters = 0;
+        foreach (string other in secretLines) letters += other.Length;
+        return secretVoice.length * line.Length / Mathf.Max(1, letters);
     }
 
     // The soldiers nearest to where Bond was seen.
