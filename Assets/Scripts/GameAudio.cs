@@ -75,9 +75,20 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Orman gecesi (rüzgar, cırcır böceği...). M'in iniş konuşması bitince yavaşça gelir, sonra hep çalar.")]
     public AudioClip ambience;
     [Range(0f, 1f)] public float ambienceVolume = 0.6f;
-    [Tooltip("Kancayı atmak (havada ve yerde).")]
-    public AudioClip grapple;
-    [Range(0f, 1f)] public float grappleVolume = 0.8f;
+
+    [Header("GRAPPLING GUN (havada ve yerde)")]
+    [Tooltip("Ateş etme: kanca silahtan çıkarken.")]
+    public AudioClip grappleFire;
+    [Range(0f, 1f)] public float grappleFireVolume = 0.8f;
+    [Tooltip("Çarpma: kanca hedefe değince.")]
+    public AudioClip grappleHit;
+    [Range(0f, 1f)] public float grappleHitVolume = 0.8f;
+    [Tooltip("Çekme / wind: Bond çekilirken tekrar tekrar çalar, çekilme bitince susar.")]
+    public AudioClip grappleWind;
+    [Range(0f, 1f)] public float grappleWindVolume = 0.7f;
+    [Tooltip("Reload: kanca bırakılınca. Reload süresi: Player > Player Interaction > Reload Time.")]
+    public AudioClip grappleReload;
+    [Range(0f, 1f)] public float grappleReloadVolume = 0.8f;
 
     [Header("Mix")]
     [Tooltip("Buradaki bütün seslerin ortak yüksekliği.")]
@@ -106,6 +117,8 @@ public class GameAudio : MonoBehaviour
     public AudioSource ambienceSource;
     public AudioSource windSource;
     public AudioSource effectSource;
+    [Tooltip("Kancanın çekme sesi.")]
+    public AudioSource grappleWindSource;
 
     [Header("State (oyun sırasında izlemek için)")]
     [Tooltip("Hangi bölümün müziği çalıyor. SkydiveIntro ayarlar.")]
@@ -114,6 +127,8 @@ public class GameAudio : MonoBehaviour
     public float ambienceAmount;
     [Tooltip("0 = rüzgar yok, 1 = en hızlı düşüş. SkydiveIntro ayarlar.")]
     public float fallingAmount;
+    [Tooltip("Açık: kanca Bond'u çekiyor. PlayerInteraction ve SkydiveIntro ayarlar.")]
+    public bool isPulling;
     [Tooltip("İniş sesi bitene kadar müziğin sustuğu süre (saniye).")]
     public float landingTimeLeft;
 
@@ -148,8 +163,13 @@ public class GameAudio : MonoBehaviour
         if (landing == null) empty += " Landing,";
         if (landingBriefing == null) empty += " Landing Briefing,";
         if (ambience == null) empty += " Ambience,";
-        if (grapple == null) empty += " Grapple,";
+        if (grappleFire == null) empty += " Grapple Fire,";
+        if (grappleHit == null) empty += " Grapple Hit,";
+        if (grappleWind == null) empty += " Grapple Wind,";
+        if (grappleReload == null) empty += " Grapple Reload,";
         if (empty != "") Debug.LogWarning("GameAudio: şu ses alanları boş, bunlar çalmaz:" + empty.TrimEnd(','), this);
+
+        if (grappleWindSource == null) Debug.LogWarning("GameAudio: Grapple Wind Source boş, kancanın çekme sesi çalmaz.", this);
 
         SetUpMusic(planeMusicSource, planeMusic);
         SetUpMusic(fallingMusicSource, fallingMusic);
@@ -198,6 +218,28 @@ public class GameAudio : MonoBehaviour
         malfunctionSource.pitch = pitch;
         ambienceSource.pitch = pitch;
         windSource.pitch = pitch;
+        UpdateGrappleWind(pitch);
+    }
+
+    // Starts from the beginning with every pull. A very short fade at the end, so it does not click.
+    private void UpdateGrappleWind(float pitch)
+    {
+        if (grappleWindSource == null || grappleWind == null || AudioListener.pause) return;
+
+        grappleWindSource.pitch = pitch;
+        if (isPulling)
+        {
+            grappleWindSource.volume = grappleWindVolume * masterVolume;
+            if (grappleWindSource.isPlaying) return;
+            grappleWindSource.clip = grappleWind;
+            grappleWindSource.loop = true;
+            grappleWindSource.Play();
+        }
+        else if (grappleWindSource.isPlaying)
+        {
+            grappleWindSource.volume = Mathf.MoveTowards(grappleWindSource.volume, 0f, Time.unscaledDeltaTime / 0.1f);
+            if (grappleWindSource.volume <= 0f) grappleWindSource.Stop();
+        }
     }
 
     private void UpdateMusic(float amount, float step)
@@ -247,7 +289,9 @@ public class GameAudio : MonoBehaviour
     /// <summary>strength 1 = full volume.</summary>
     public void PlayExplosion(float strength) { PlayOnce(explosion, explosionVolume * strength); }
     public void PlayPickUp() { PlayOnce(pickUp, pickUpVolume); }
-    public void PlayGrapple() { PlayOnce(grapple, grappleVolume); }
+    public void PlayGrappleFire() { PlayOnce(grappleFire, grappleFireVolume); }
+    public void PlayGrappleHit() { PlayOnce(grappleHit, grappleHitVolume); }
+    public void PlayGrappleReload() { PlayOnce(grappleReload, grappleReloadVolume); }
     public void PlayParachutePickUp() { PlayOnce(parachutePickUp, parachutePickUpVolume); }
     public void PlayDebrisHit() { PlayOnce(debrisHit, debrisHitVolume); }
     public void PlayParachute() { PlayOnce(parachute, parachuteVolume); }

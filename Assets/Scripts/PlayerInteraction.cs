@@ -111,6 +111,8 @@ public class PlayerInteraction : MonoBehaviour
     public Color ropeColor = new Color(0.1f, 0.1f, 0.1f, 1f);
     [Tooltip("Açıkken tutunurken ip görünür kalır.")]
     public bool keepRopeWhileHanging = true;
+    [Tooltip("Kanca bırakıldıktan sonra silahın yeniden dolma süresi (saniye). Dolmadan kanca atılamaz. 0 = beklemez.")]
+    public float reloadTime = 0.3f;
 
     [Header("Trees")]
     [Tooltip("Ağaçların ana objesi (PF_Nature_OakForest_01a). Altındaki collider'lı bütün ağaçlara kanca atılabilir. Boşsa ağaçlara atılamaz.")]
@@ -155,6 +157,20 @@ public class PlayerInteraction : MonoBehaviour
     [Tooltip("Ray bir noktaya değince crosshair bu renge döner.")]
     public Color crosshairTargetColor = new Color(1f, 0.2f, 0.9f, 1f);
 
+    [Header("Reload ring (nişangahın etrafında kendi kuyruğunu yutan yılan)")]
+    [Tooltip("Halkanın başlangıçtaki çapı (piksel). Reload bitince 0 olur.")]
+    public float reloadRingSize = 64f;
+    [Tooltip("Yılanın kalınlığı (piksel).")]
+    public float reloadRingThickness = 9f;
+    [Tooltip("Dönme hızı (derece/saniye).")]
+    public float reloadRingSpin = 900f;
+    public Color reloadRingColor = new Color(0.35f, 0.9f, 0.3f, 1f);
+    [Tooltip("Yılanın üstündeki çizgilerin rengi.")]
+    public Color reloadRingStripeColor = new Color(0.1f, 0.5f, 0.2f, 1f);
+    [Tooltip("Dış çizgi (mürekkep).")]
+    public Color reloadRingInkColor = Color.black;
+    public float reloadRingInk = 2f;
+
     [Header("State (oyun sırasında izlemek için)")]
     public InteractionState state = InteractionState.Free;
     public Collider target;
@@ -167,6 +183,8 @@ public class PlayerInteraction : MonoBehaviour
     public bool hangsOnTree;
     [Tooltip("Açık: kanca ağacın alçak bir yerinde, ayakları yere değiyor. Asılma yerine duruş pozu oynar.")]
     public bool standsUnderHook;
+    [Tooltip("Silahın dolmasına kalan süre (saniye).")]
+    public float reloadLeft;
 
     private Vector3 normalScale;
     private float longestSpot;
@@ -197,6 +215,12 @@ public class PlayerInteraction : MonoBehaviour
 
     private Vector3 ropeAnchor;
     private float ropeTimer;
+
+    private bool hookIsOut;
+    private Collider nextSpot;
+    private Vector3 nextPoint;
+    private Vector3 nextNormal;
+    private Texture2D discTexture;
 
     private Texture2D ringTexture;
     private float ringTextureSize;
@@ -242,9 +266,19 @@ public class PlayerInteraction : MonoBehaviour
         bool busy = state == InteractionState.Dashing || state == InteractionState.Grappling || state == InteractionState.Climbing;
         target = busy ? null : FindTarget();
 
+        // E was pressed while he still hung on the last hook: the gun is loaded again, so now it shoots.
+        UpdateReload();
+        if (nextSpot != null && reloadLeft <= 0f)
+        {
+            Collider spot = nextSpot;
+            hookPoint = nextPoint;
+            hookNormal = nextNormal;
+            GoTo(spot);
+        }
+
         if (state == InteractionState.Free)
         {
-            if (interactPressed && target != null) GoTo(target);
+            if (interactPressed && target != null) TryGoTo(target);
         }
         else if (state == InteractionState.Hidden)
         {
@@ -258,7 +292,7 @@ public class PlayerInteraction : MonoBehaviour
             }
             UpdateLean(wantedLean);
 
-            if (interactPressed && target != null) GoTo(target);
+            if (interactPressed && target != null) TryGoTo(target);
             else if (player.JumpPressed())
             {
                 // Jump out of cover: stand up and jump; held WASD carries into the jump.
@@ -269,13 +303,13 @@ public class PlayerInteraction : MonoBehaviour
         }
         else if (state == InteractionState.Hanging)
         {
-            if (interactPressed && target != null) GoTo(target);
+            if (interactPressed && target != null) TryGoTo(target);
             else if (keyboard[climbKey].wasPressedThisFrame) StartClimb();
             else if (interactPressed || keyboard[dropKey].wasPressedThisFrame) Release();
         }
         else if (state == InteractionState.OnBranch)
         {
-            if (interactPressed && target != null) GoTo(target);
+            if (interactPressed && target != null) TryGoTo(target);
             else if (player.JumpPressed())
             {
                 FreePlayer();
@@ -291,6 +325,8 @@ public class PlayerInteraction : MonoBehaviour
         {
             UpdateMove();
         }
+
+        if (sounds != null) sounds.isPulling = state == InteractionState.Grappling && ropeTimer >= ropeShootTime;
     }
 
     // After the animation of this frame, so the rope starts exactly at the end of the gun.
@@ -486,7 +522,55 @@ public class PlayerInteraction : MonoBehaviour
         return Vector3.Distance(transform.position, closest) <= range;
     }
 
+    // ---------- Reload ----------
+
+    /// <summary>The hook came back. SkydiveIntro uses the same reload while he falls.</summary>
+    public void StartReload()
+    {
+        reloadLeft = reloadTime;
+        if (sounds != null) sounds.PlayGrappleReload();
+    }
+
+    public void UpdateReload()
+    {
+        reloadLeft = Mathf.Max(0f, reloadLeft - Time.deltaTime);
+    }
+
+    private void ReleaseHook()
+    {
+        nextSpot = null;
+        if (rope != null) rope.enabled = false;
+        if (!hookIsOut) return;
+
+        hookIsOut = false;
+        StartReload();
+    }
+
     // ---------- Actions ----------
+
+    // Boxes to hide behind need no hook. For the hook the gun has to be loaded.
+    private void TryGoTo(Collider spot)
+    {
+        if (IsHidingSpot(spot))
+        {
+            ReleaseHook();
+            GoTo(spot);
+        }
+        else if (hookIsOut)
+        {
+            // He stays where he hangs while the hook comes back, then Update shoots at this spot.
+            Vector3 point = hookPoint;
+            Vector3 normal = hookNormal;
+            ReleaseHook();
+            nextSpot = spot;
+            nextPoint = point;
+            nextNormal = normal;
+        }
+        else if (reloadLeft <= 0f)
+        {
+            GoTo(spot);
+        }
+    }
 
     private void GoTo(Collider spot)
     {
@@ -505,6 +589,7 @@ public class PlayerInteraction : MonoBehaviour
         controller.enabled = false;
         if (rope != null) rope.enabled = false;
         currentSpot = spot;
+        nextSpot = null;
 
         vaulting = false;
 
@@ -564,12 +649,7 @@ public class PlayerInteraction : MonoBehaviour
             Vector3 place = PlaceOnTree(spot, away);
             float time = Vector3.Distance(from, place) / Mathf.Max(0.01f, branchPullSpeed);
             StartMove(place, Quaternion.LookRotation(-away), normalScale, time, hangsOnTree ? 0f : 1f, InteractionState.OnBranch);
-            ropeAnchor = hookPoint;
-            ropeTimer = 0f;
-            if (rope != null) rope.enabled = true;
-            state = InteractionState.Grappling;
-            if (sounds != null) sounds.PlayGrapple();
-            Say(grappleWord, from + Vector3.up * 1.8f);
+            ShootHook(hookPoint);
         }
         else
         {
@@ -583,13 +663,19 @@ public class PlayerInteraction : MonoBehaviour
             end.y = ledgeTop - hangDepth;
 
             StartMove(end, Quaternion.LookRotation(ledgeInward), normalScale, pullTime, 0f, InteractionState.Hanging);
-            ropeAnchor = ledgeEdge;
-            ropeTimer = 0f;
-            if (rope != null) rope.enabled = true;
-            state = InteractionState.Grappling;
-            if (sounds != null) sounds.PlayGrapple();
-            Say(grappleWord, from + Vector3.up * 1.8f);
+            ShootHook(ledgeEdge);
         }
+    }
+
+    private void ShootHook(Vector3 anchor)
+    {
+        ropeAnchor = anchor;
+        ropeTimer = 0f;
+        hookIsOut = true;
+        if (rope != null) rope.enabled = true;
+        state = InteractionState.Grappling;
+        if (sounds != null) sounds.PlayGrappleFire();
+        Say(grappleWord, transform.position + Vector3.up * 1.8f);
     }
 
     private Bounds GetCoverBounds(Collider spot, HidePoint point)
@@ -656,7 +742,7 @@ public class PlayerInteraction : MonoBehaviour
         Vector3 end = ledgeEdge + ledgeInward * climbForward;
         end.y = ledgeTop + 0.05f;
 
-        if (rope != null) rope.enabled = false;
+        ReleaseHook();
         vaulting = false;
         StartMove(end, transform.rotation, normalScale, climbTime, 0.3f, InteractionState.Free);
         state = InteractionState.Climbing;
@@ -667,7 +753,7 @@ public class PlayerInteraction : MonoBehaviour
     {
         state = InteractionState.Free;
         currentSpot = null;
-        if (rope != null) rope.enabled = false;
+        ReleaseHook();
         controller.enabled = true;
         player.canMove = true;
     }
@@ -694,6 +780,7 @@ public class PlayerInteraction : MonoBehaviour
         if (ropeTimer < ropeShootTime)
         {
             ropeTimer += Time.deltaTime;
+            if (ropeTimer >= ropeShootTime && sounds != null) sounds.PlayGrappleHit();
             transform.rotation = Quaternion.Slerp(turnStart, turnEnd, Mathf.Clamp01(ropeTimer / Mathf.Max(0.01f, ropeShootTime)));
             return;
         }
@@ -747,13 +834,13 @@ public class PlayerInteraction : MonoBehaviour
         else if (state == InteractionState.Hanging)
         {
             // Controller stays off while hanging so gravity does not pull the player down.
-            if (rope != null) rope.enabled = keepRopeWhileHanging;
+            if (!keepRopeWhileHanging) ReleaseHook();
         }
         else if (state == InteractionState.OnBranch)
         {
             // Controller stays off, so he stays exactly there until Space or WASD. Then the tree's collider carries him.
             moveReleased = false;
-            if (rope != null) rope.enabled = hangsOnTree && keepRopeWhileHanging;
+            if (!hangsOnTree || !keepRopeWhileHanging) ReleaseHook();
         }
         else
         {
@@ -807,6 +894,7 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        if (reloadLeft > 0f && Event.current.type == EventType.Repaint) DrawReloadRing(center);
         Rect ringRect = new Rect(center.x - crosshairSize * 0.5f, center.y - crosshairSize * 0.5f, crosshairSize, crosshairSize);
         GUI.color = onTarget ? crosshairTargetColor : crosshairColor;
         GUI.DrawTexture(ringRect, ringTexture);
@@ -828,14 +916,72 @@ public class PlayerInteraction : MonoBehaviour
         GUI.Label(textRect, text, promptStyle);
     }
 
+    // An ouroboros: the snake bites its own tail and turns around the crosshair. The head keeps swallowing the tail,
+    // so the ring gets smaller and is gone when the gun is loaded. It is drawn with small round dots.
+    private void DrawReloadRing(Vector2 center)
+    {
+        if (discTexture == null) discTexture = MakeCircleTexture(-1f);
+
+        float left = Mathf.Clamp01(reloadLeft / Mathf.Max(0.001f, reloadTime));
+        float radius = reloadRingSize * 0.5f * left;
+        float thickness = reloadRingThickness * Mathf.Lerp(0.4f, 1f, left);
+        float headAngle = (reloadTime - reloadLeft) * reloadRingSpin * Mathf.Deg2Rad;
+        const int dots = 60;
+
+        // First the ink around the whole body, then the body itself: thick at the neck, thin at the tail.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            for (int i = dots - 1; i >= 0; i--)
+            {
+                float along = i / (float)dots; // 0 = neck, 1 = end of the tail
+                float size = thickness * Mathf.Lerp(1f, 0.25f, along);
+                Color color = i / 4 % 2 == 0 ? reloadRingColor : reloadRingStripeColor;
+                if (pass == 0) DrawDisc(OnRing(center, radius, headAngle - along * Mathf.PI * 2f), size + reloadRingInk * 2f, reloadRingInkColor);
+                else DrawDisc(OnRing(center, radius, headAngle - along * Mathf.PI * 2f), size, color);
+            }
+        }
+
+        // The head lies over the tail: a wide back, a narrow nose and two eyes.
+        Vector2 back = OnRing(center, radius, headAngle);
+        Vector2 forward = new Vector2(-Mathf.Sin(headAngle), Mathf.Cos(headAngle));
+        Vector2 side = new Vector2(forward.y, -forward.x);
+        Vector2 nose = back + forward * thickness * 0.8f;
+        DrawDisc(back, thickness * 1.7f + reloadRingInk * 2f, reloadRingInkColor);
+        DrawDisc(nose, thickness * 1.2f + reloadRingInk * 2f, reloadRingInkColor);
+        DrawDisc(back, thickness * 1.7f, reloadRingColor);
+        DrawDisc(nose, thickness * 1.2f, reloadRingColor);
+        DrawDisc(back + forward * thickness * 0.35f + side * thickness * 0.45f, thickness * 0.4f, reloadRingInkColor);
+        DrawDisc(back + forward * thickness * 0.35f - side * thickness * 0.45f, thickness * 0.4f, reloadRingInkColor);
+        GUI.color = Color.white;
+    }
+
+    private Vector2 OnRing(Vector2 center, float radius, float angle)
+    {
+        return center + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
+    }
+
+    private void DrawDisc(Vector2 middle, float size, Color color)
+    {
+        GUI.color = color;
+        GUI.DrawTexture(new Rect(middle.x - size * 0.5f, middle.y - size * 0.5f, size, size), discTexture);
+    }
+
     private void MakeRingTexture()
     {
+        float outer = 31f;
+        ringTexture = MakeCircleTexture(outer - Mathf.Max(1f, crosshairThickness * 64f / Mathf.Max(1f, crosshairSize)));
+        ringTextureSize = crosshairSize;
+        ringTextureThickness = crosshairThickness;
+    }
+
+    // A white circle with a hole of this radius. Below 0 = no hole.
+    private Texture2D MakeCircleTexture(float inner)
+    {
         int size = 64;
-        ringTexture = new Texture2D(size, size, TextureFormat.RGBA32, false);
-        ringTexture.filterMode = FilterMode.Bilinear;
+        Texture2D circle = new Texture2D(size, size, TextureFormat.RGBA32, false);
+        circle.filterMode = FilterMode.Bilinear;
 
         float outer = size * 0.5f - 1f;
-        float inner = outer - Mathf.Max(1f, crosshairThickness * size / Mathf.Max(1f, crosshairSize));
         for (int x = 0; x < size; x++)
         {
             for (int y = 0; y < size; y++)
@@ -843,12 +989,10 @@ public class PlayerInteraction : MonoBehaviour
                 float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size * 0.5f, size * 0.5f));
                 // Soft edges so the small circle does not look jagged.
                 float a = Mathf.Clamp01(outer - d + 0.5f) * Mathf.Clamp01(d - inner + 0.5f);
-                ringTexture.SetPixel(x, y, new Color(1f, 1f, 1f, a));
+                circle.SetPixel(x, y, new Color(1f, 1f, 1f, a));
             }
         }
-        ringTexture.Apply();
-
-        ringTextureSize = crosshairSize;
-        ringTextureThickness = crosshairThickness;
+        circle.Apply();
+        return circle;
     }
 }

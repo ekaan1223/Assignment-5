@@ -219,6 +219,8 @@ public class SkydiveIntro : MonoBehaviour
     private Vector3 steerVelocity;
     private float bodyYaw;
     private Transform heldPiece;
+    private Transform nextPiece;
+    private float hookTimer;
     private Vector3 holdSide;
     private float cameraTurnLeft;
     private float cameraTurnPitch;
@@ -627,16 +629,23 @@ public class SkydiveIntro : MonoBehaviour
     {
         float dt = Time.deltaTime;
         bool holding = heldPiece != null;
+        interaction.UpdateReload();
         isDiving = fast && !holding;
         Vector3 steer = Vector3.zero;
 
         if (holding)
         {
+            // First the hook flies to the piece.
+            bool flying = hookTimer < interaction.ropeShootTime;
+            hookTimer += dt;
+            if (flying && hookTimer >= interaction.ropeShootTime && sounds != null) sounds.PlayGrappleHit();
+            float pull = hookTimer >= interaction.ropeShootTime ? pullSpeed : 0f;
+
             // Fall with the piece; the rope pulls the player to his place next to it.
             fallSpeed = rubbleSpeed;
             steerVelocity = Vector3.zero;
             Vector3 place = heldPiece.position + holdSide * holdDistance;
-            middle = Vector3.MoveTowards(middle + Vector3.down * (rubbleSpeed * dt), place, pullSpeed * dt);
+            middle = Vector3.MoveTowards(middle + Vector3.down * (rubbleSpeed * dt), place, pull * dt);
             if (state == SkydiveState.Pulling && Vector3.Distance(middle, place) < 0.1f) state = SkydiveState.Holding;
         }
         else
@@ -663,6 +672,7 @@ public class SkydiveIntro : MonoBehaviour
             middle += (steerVelocity + Vector3.down * fallSpeed) * dt;
         }
 
+        if (sounds != null) sounds.isPulling = state == SkydiveState.Pulling && hookTimer >= interaction.ropeShootTime;
         TurnBody(dt);
 
         // Shake and wide view grow with the falling speed.
@@ -705,8 +715,15 @@ public class SkydiveIntro : MonoBehaviour
             }
             else
             {
-                Grapple(target);
+                ShootAt(target);
             }
+            return;
+        }
+
+        // E was pressed while he still hung on the last piece: the gun is loaded again, so now it shoots.
+        if (nextPiece != null && interaction.reloadLeft <= 0f)
+        {
+            Grapple(nextPiece);
             return;
         }
 
@@ -757,18 +774,36 @@ public class SkydiveIntro : MonoBehaviour
         Say("GOT IT!");
     }
 
+    // The gun has to be loaded. On a rope he lets go first, and the shot comes when the reload is over.
+    private void ShootAt(Transform piece)
+    {
+        if (heldPiece != null)
+        {
+            LetGo();
+            nextPiece = piece;
+        }
+        else if (interaction.reloadLeft <= 0f)
+        {
+            Grapple(piece);
+        }
+    }
+
     private void Grapple(Transform piece)
     {
+        nextPiece = null;
+        hookTimer = 0f;
         heldPiece = piece;
         holdSide = (middle - piece.position).normalized;
         steerReleased = false;
         state = SkydiveState.Pulling;
-        if (sounds != null) sounds.PlayGrapple();
+        if (sounds != null) sounds.PlayGrappleFire();
         Say(interaction.grappleWord);
     }
 
     private void LetGo()
     {
+        if (heldPiece != null) interaction.StartReload();
+        nextPiece = null;
         heldPiece = null;
         state = SkydiveState.Falling;
         letGoTimer = 0f;
@@ -796,8 +831,10 @@ public class SkydiveIntro : MonoBehaviour
         rope.positionCount = 2;
         rope.startWidth = interaction.ropeWidth;
         rope.endWidth = interaction.ropeWidth;
-        rope.SetPosition(0, interaction.ropeOrigin != null ? interaction.ropeOrigin.position : middle);
-        rope.SetPosition(1, heldPiece.position);
+        Vector3 start = interaction.ropeOrigin != null ? interaction.ropeOrigin.position : middle;
+        float shot = interaction.ropeShootTime > 0f ? Mathf.Clamp01(hookTimer / interaction.ropeShootTime) : 1f;
+        rope.SetPosition(0, start);
+        rope.SetPosition(1, Vector3.Lerp(start, heldPiece.position, shot));
     }
 
     // ---------- Parachute, landing, restart ----------
@@ -805,6 +842,7 @@ public class SkydiveIntro : MonoBehaviour
     private void OpenParachute()
     {
         state = SkydiveState.OpeningParachute;
+        nextPiece = null;
         if (debrisStorm != null) debrisStorm.EndStorm();
         if (health != null) health.Heal();
         target = null;
@@ -822,6 +860,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         state = SkydiveState.Parachute;
         heldPiece = null;
+        interaction.reloadLeft = 0f;
         UpdateRope();
         rubbleRoot.gameObject.SetActive(false);
         if (parachuteCanopy != null) parachuteCanopy.SetActive(true);

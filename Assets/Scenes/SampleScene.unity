@@ -203956,6 +203956,135 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1104516971}
   m_Mesh: {fileID: 4300000, guid: a61ec08601736044693ecac46b91897a, type: 2}
+--- !u!1 &1105391700
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1105391702}
+  - component: {fileID: 1105391701}
+  m_Layer: 0
+  m_Name: GrappleWindSource
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &1105391701
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105391700}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!4 &1105391702
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1105391700}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1432325267}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1105722076
 GameObject:
   m_ObjectHideFlags: 0
@@ -334390,6 +334519,7 @@ MonoBehaviour:
   parachuteMusicVolume: 0.5
   gameMusic: {fileID: 8300000, guid: b72f674dafbe5c440844a3696eda4248, type: 3}
   gameMusicVolume: 0.5
+  playGameMusic: 0
   pauseMusic: {fileID: 0}
   pauseMusicVolume: 0.5
   planeMalfunction: {fileID: 8300000, guid: 12e95f45df77c20459b1a97fb12503fc, type: 3}
@@ -334412,15 +334542,22 @@ MonoBehaviour:
   landingVolume: 0.9
   landingBriefing: {fileID: 8300000, guid: 908a26377051a6e4baebd3d5ff52ef48, type: 3}
   landingBriefingVolume: 1
-  ambience: {fileID: 0}
+  ambience: {fileID: 8300000, guid: 7bc358ad911e9e540a83e63c8b18c54b, type: 3}
   ambienceVolume: 0.6
-  grapple: {fileID: 0}
-  grappleVolume: 0.8
+  grappleFire: {fileID: 8300000, guid: 3363eb1407a0d8345a9e18c2edc3500c, type: 3}
+  grappleFireVolume: 0.8
+  grappleHit: {fileID: 8300000, guid: 68282826bb7071d4989abdfb4c066d93, type: 3}
+  grappleHitVolume: 0.8
+  grappleWind: {fileID: 8300000, guid: 9a3f8cee0f6345442914e7c50c87c177, type: 3}
+  grappleWindVolume: 0.7
+  grappleReload: {fileID: 8300000, guid: 3c69e6212593f5c4c84500762c462107, type: 3}
+  grappleReloadVolume: 0.8
   masterVolume: 1
   pausedMusic: 0.35
   loweredByVoice: 0.4
   slowMotionPitch: 0.5
   loopFadeTime: 1.5
+  landingFadeTime: 4
   pauseFadeTime: 0.6
   planeMusicSource: {fileID: 1142919401}
   fallingMusicSource: {fileID: 647753118}
@@ -334432,9 +334569,11 @@ MonoBehaviour:
   ambienceSource: {fileID: 1819000144}
   windSource: {fileID: 1547054243}
   effectSource: {fileID: 1340934385}
+  grappleWindSource: {fileID: 1105391701}
   section: 3
   ambienceAmount: 0
   fallingAmount: 0
+  isPulling: 0
   landingTimeLeft: 0
 --- !u!4 &1432325267
 Transform:
@@ -334459,6 +334598,7 @@ Transform:
   - {fileID: 647753117}
   - {fileID: 1719242441}
   - {fileID: 1612563487}
+  - {fileID: 1105391702}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1433031366
@@ -393929,6 +394069,7 @@ MonoBehaviour:
   ropeWidth: 0.03
   ropeColor: {r: 0.1, g: 0.1, b: 0.1, a: 1}
   keepRopeWhileHanging: 1
+  reloadTime: 0.3
   forest: {fileID: 856227125}
   branchRange: 25
   branchAimRadius: 1.5
@@ -393953,6 +394094,13 @@ MonoBehaviour:
   crosshairThickness: 2
   crosshairColor: {r: 1, g: 1, b: 1, a: 0.8}
   crosshairTargetColor: {r: 1, g: 0.2, b: 0.9, a: 1}
+  reloadRingSize: 64
+  reloadRingThickness: 9
+  reloadRingSpin: 900
+  reloadRingColor: {r: 0.35, g: 0.9, b: 0.3, a: 1}
+  reloadRingStripeColor: {r: 0.1, g: 0.5, b: 0.2, a: 1}
+  reloadRingInkColor: {r: 0, g: 0, b: 0, a: 1}
+  reloadRingInk: 2
   state: 0
   target: {fileID: 0}
   currentSpot: {fileID: 0}
@@ -393960,6 +394108,7 @@ MonoBehaviour:
   vaulting: 0
   hangsOnTree: 0
   standsUnderHook: 0
+  reloadLeft: 0
 --- !u!114 &1612260963
 MonoBehaviour:
   m_ObjectHideFlags: 0
