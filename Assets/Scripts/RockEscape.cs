@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum RockStep
@@ -5,30 +6,44 @@ public enum RockStep
     Off,
     LookAtRock,
     LookAtBond,
-    Aim,
-    FlyPast
+    Aim
 }
 
 public enum RockResult
 {
     Waiting,
     Hooked,
+    TowHooked,
     Hit
 }
 
-/// <summary>
-/// The last danger before the parachute: a rock flies straight at Bond and time slows down. The camera shows the rock,
-/// then Bond, then it turns to another rock while spy vision is on. E in time hooks that one and pulls him out of the way.
-/// Too late: the rock hits him. SkydiveIntro starts it, moves it and does what follows. Every reference is assigned in the Inspector.
-/// Both rocks are children of the rubble root, so they fall together with Bond. All times are in real seconds.
-/// </summary>
-public class RockEscape : MonoBehaviour
+/// <summary>One rock that flies at Bond, and the rock he hooks to get out of its way.</summary>
+[System.Serializable]
+public class RockEvent
 {
-    [Header("References (Inspector'dan ata)")]
+    [Tooltip("E'ye basılacakken ekranda çıkan yazı.")]
+    public string text = "HOOK THE ROCK!";
     [Tooltip("Bond'a çarpmaya gelen kaya.")]
     public Transform crashRock;
     [Tooltip("Kancayı atacağı kaya.")]
     public Transform hookRock;
+    [Tooltip("Çarpacak kayanın geldiği yön: paraşüte göre kaç derece yanda (artı = sağ) ve kaç derece yukarıda.")]
+    public Vector2 rockAngle = new Vector2(75f, 20f);
+    [Tooltip("Tutunulacak kayanın yönü: paraşüte göre kaç derece yanda (artı = sağ) ve kaç derece yukarıda.")]
+    public Vector2 hookAngle = new Vector2(-35f, 10f);
+}
+
+/// <summary>
+/// The danger scenes on the way to the parachute. Time slows down, the camera shows the danger, then Bond, then it turns to
+/// what he can hook while spy vision is on, and the hook key has to be pressed in time.
+/// First the rocks in "Rocks", one after the other. Last a wall of rubble closes the way in front of him, and a piece
+/// comes from behind: hooked in time, it brushes past, breaks through the wall and tows him on the rope to the parachute.
+/// Too late: the danger hits him and he falls on. SkydiveIntro starts it, moves it and does what follows.
+/// Everything here is a child of the rubble root, so it falls together with Bond. Every reference is assigned in the Inspector.
+/// </summary>
+public class RockEscape : MonoBehaviour
+{
+    [Header("References (Inspector'dan ata)")]
     public PlayerController player;
     [Tooltip("Main Camera'daki Third Person Camera.")]
     public ThirdPersonCamera cameraRig;
@@ -37,14 +52,16 @@ public class RockEscape : MonoBehaviour
     [Tooltip("Main Camera'daki Spy Vision. Boşsa casus görüşü açılmaz.")]
     public SpyVision spyVision;
 
-    [Header("When")]
-    [Tooltip("Paraşüte bu kadar metre kalınca kaya gelir. Kanca menzilinden (Skydive Intro > Grapple Range) büyük olsun, yoksa oyuncu önce paraşüte kanca atar.")]
-    public float startRange = 48f;
+    [Header("When (oyun saniyesi)")]
+    [Tooltip("Kanca silahı alındıktan sonra ilk kayaya kadar serbest düşüş.")]
+    public float freeFallTime = 8f;
+    [Tooltip("İki tehlike arasındaki süre.")]
+    public float gapTime = 1.8f;
 
     [Header("Time (gerçek saniye)")]
     [Tooltip("Zamanın hızı. 0.1 = on kat yavaş.")]
     public float slowTime = 0.12f;
-    [Tooltip("Kameranın kayayı gösterdiği süre.")]
+    [Tooltip("Kameranın tehlikeyi gösterdiği süre.")]
     public float rockLookTime = 1.4f;
     [Tooltip("Kameranın Bond'u gösterdiği süre.")]
     public float bondLookTime = 1.1f;
@@ -54,31 +71,61 @@ public class RockEscape : MonoBehaviour
     public float pressTime = 2f;
 
     [Header("Rocks")]
+    [Tooltip("Sırayla gelen kayalar.")]
+    public List<RockEvent> rocks = new List<RockEvent>();
     [Tooltip("Çarpacak kaya Bond'dan bu kadar uzakta başlar (metre).")]
     public float rockStartDistance = 70f;
-    [Tooltip("Kayanın ortası Bond'a bu kadar yaklaşınca çarpmış olur (metre).")]
+    [Tooltip("Tehlikenin ortası Bond'a bu kadar yaklaşınca çarpmış olur (metre).")]
     public float rockHitDistance = 2.5f;
-    [Tooltip("Çarpacak kayanın geldiği yön: paraşüte göre kaç derece yanda ve kaç derece yukarıda.")]
-    public Vector2 rockAngle = new Vector2(-60f, 20f);
     [Tooltip("Tutunulacak kayanın uzaklığı (metre).")]
     public float hookDistance = 22f;
-    [Tooltip("Tutunulacak kayanın yönü: paraşüte göre kaç derece yanda ve kaç derece yukarıda.")]
-    public Vector2 hookAngle = new Vector2(35f, 10f);
-    [Tooltip("Çarpan kayanın hasarı. Toplam can Player Health'te.")]
-    public float damage = 40f;
+    [Tooltip("Bir çarpmanın hasarı. Toplam can Player Health'te.")]
+    public float damage = 30f;
     [Tooltip("Kayanın dönme hızı (derece/saniye).")]
     public float spin = 220f;
-    [Tooltip("Kurtulunca kayanın uçup gittiği süre (saniye).")]
-    public float flyPastTime = 2f;
+    [Tooltip("Kurtulunca kayanın uçup gittiği süre (saniye). Gap Time'dan kısa olsun.")]
+    public float flyPastTime = 1.4f;
+
+    [Header("Wall and tow (son tehlike)")]
+    [Tooltip("Önü kapatan çöplerin ana objesi. Boşsa son tehlike gelmez.")]
+    public Transform wall;
+    [Tooltip("Duvarın parçaları. Çekilirken delinip savrulurlar.")]
+    public List<Transform> wallPieces = new List<Transform>();
+    [Tooltip("Arkadan gelen, kanca atılınca Bond'u paraşüte çeken parça.")]
+    public Transform towPiece;
+    public string towText = "HOOK THE TRUCK!";
+    [Tooltip("Parça Bond'un arkasında bu kadar uzakta başlar (metre).")]
+    public float towStartDistance = 60f;
+    [Tooltip("E'ye basma süresi biterken parçanın Bond'a uzaklığı (metre).")]
+    public float towNearDistance = 14f;
+    [Tooltip("Parça Bond'un bu kadar yanından geçer (metre).")]
+    public float towSide = 3f;
+    [Tooltip("İpin boyu (metre).")]
+    public float ropeLength = 10f;
+    [Tooltip("Çekilmenin ilk hızı (metre/saniye).")]
+    public float towStartSpeed = 40f;
+    [Tooltip("Çekilmenin en yüksek hızı (metre/saniye).")]
+    public float towSpeed = 110f;
+    [Tooltip("Hızlanma.")]
+    public float towAcceleration = 35f;
+    [Tooltip("Paraşüte gelirken yavaşlama. Küçük = daha erken yavaşlar.")]
+    public float towBrake = 40f;
+    [Tooltip("İpin sertliği. Büyük = Bond hemen çekilir, küçük = lastik gibi.")]
+    public float ropeGrip = 12f;
+    [Tooltip("Çekilmenin başında kameranın parçayı takip ettiği süre (saniye). Sonra fare serbest.")]
+    public float towLookTime = 2.5f;
+    [Tooltip("Paraşütün yanında ipe en fazla bu kadar asılı kalınır (saniye). Sonra ne olacağı: Skydive Intro > HeldTooLong.")]
+    public float holdTime = 8f;
 
     [Header("Camera")]
     [Tooltip("Kayayı gösterirken kameranın yeri (metre): x = yan, y = yukarı, z = kayanın arkasına.")]
     public Vector3 rockCamera = new Vector3(4f, 3f, 8f);
     [Tooltip("Bond'u gösterirken kameranın yeri (metre): x = yan, y = yukarı, z = Bond'un önüne.")]
     public Vector3 bondCamera = new Vector3(2.2f, 0.5f, 2.8f);
+    [Tooltip("Önü kapatan çöpleri gösterirken kameranın Bond'a göre yeri (metre): x = yan, y = yukarı, z = öne (eksi = arkasında).")]
+    public Vector3 wallCamera = new Vector3(-2.2f, 1.5f, -5f);
 
     [Header("Look")]
-    public string text = "HOOK THE ROCK!";
     public int textFontSize = 34;
     [Tooltip("Tuşun yazıldığı dairenin çapı (piksel). Dışındaki halka süre bitince buna değer.")]
     public float keySize = 84f;
@@ -90,73 +137,168 @@ public class RockEscape : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public RockStep step = RockStep.Off;
-    [Tooltip("Bu düşüşte kaya geldi mi.")]
-    public bool wasUsed;
-    [Tooltip("Tutunulacak kayaya bakış yönü (derece).")]
-    public float hookYaw;
-    [Tooltip("Kayanın Bond'u ittiği yön.")]
+    [Tooltip("Sıradaki tehlike. Kayalardan sonraki = önü kapatan çöpler.")]
+    public int index;
+    [Tooltip("Sıradaki tehlikeye kalan süre (saniye).")]
+    public float waitLeft;
+    [Tooltip("Açıkken yanan enkaz gelmez.")]
+    public bool stormOff;
+    [Tooltip("Bond'un döndüğü yön (derece).")]
+    public float bodyYaw;
+    [Tooltip("Tehlikenin Bond'u ittiği yön.")]
     public Vector3 hitDirection;
     [Tooltip("E için kalan sürenin payı. 1 = yeni başladı, 0 = bitti.")]
     public float timeShare;
+    [Tooltip("Çekilmenin süresi ve şu anki hızı.")]
+    public float towTime;
+    public float towSpeedNow;
+    [Tooltip("Parça paraşütün yanına vardı.")]
+    public bool towArrived;
 
     private float time;
-    private Vector3 rockSide; // from Bond to where the rock comes from
+    private Transform danger; // what comes at him
+    private Transform hook; // what he has to hook
+    private Vector3 dangerSide; // from Bond to where the danger comes from
     private Vector3 hookSide;
+    private Vector3 ahead; // level, towards the parachute
+    private Transform flying;
+    private Vector3 flyingVelocity;
+    private float flyingLeft;
+    private Vector3[] wallHome;
+    private Quaternion[] wallHomeTurn;
+    private Vector3[] wallVelocity;
+    private float wallLeft;
+    private float wallDistance;
+    private Vector3 towDirection;
+    private Vector3 towEndDirection;
+    private float towDone;
     private Texture2D ringTexture;
     private Texture2D discTexture;
     private GUIStyle textStyle;
 
     private void Awake()
     {
-        if (crashRock == null || hookRock == null || player == null || cameraRig == null || viewCamera == null)
+        bool ready = player != null && cameraRig != null && viewCamera != null;
+        foreach (RockEvent rock in rocks) ready = ready && rock.crashRock != null && rock.hookRock != null;
+        if (!ready)
         {
-            Debug.LogWarning("RockEscape: Crash Rock, Hook Rock, Player, Camera Rig ve View Camera Inspector'dan atanmalı. Kaya sahnesi oynamaz.", this);
+            Debug.LogWarning("RockEscape: Player, Camera Rig, View Camera ve Rocks içindeki kayalar Inspector'dan atanmalı. Kaya sahneleri oynamaz.", this);
             enabled = false;
             return;
         }
-        if (spyVision == null) Debug.LogWarning("RockEscape: Spy Vision boş, sahnede casus görüşü açılmaz.", this);
+        if (spyVision == null) Debug.LogWarning("RockEscape: Spy Vision boş, sahnelerde casus görüşü açılmaz.", this);
+        if (!HasWall()) Debug.LogWarning("RockEscape: Wall ya da Tow Piece boş, önü kapatan çöpler gelmez ve Bond paraşüte çekilmez.", this);
+
+        wallHome = new Vector3[wallPieces.Count];
+        wallHomeTurn = new Quaternion[wallPieces.Count];
+        wallVelocity = new Vector3[wallPieces.Count];
+        for (int i = 0; i < wallPieces.Count; i++)
+        {
+            wallHome[i] = wallPieces[i].localPosition;
+            wallHomeTurn[i] = wallPieces[i].localRotation;
+        }
         ResetRocks();
     }
 
-    // The level was restarted in the middle of the scene: the next one must not start slow.
+    // The level was restarted in the middle of a scene: the next one must not start slow.
     private void OnDisable()
     {
-        if (IsSlow()) EndSlow();
+        if (step != RockStep.Off) EndSlow();
     }
 
-    private bool IsSlow()
+    private bool HasWall()
     {
-        return step == RockStep.LookAtRock || step == RockStep.LookAtBond || step == RockStep.Aim;
+        return wall != null && towPiece != null;
     }
 
-    /// <summary>A new fall: the rock can come again.</summary>
+    private bool IsWall()
+    {
+        return index >= rocks.Count;
+    }
+
+    /// <summary>A new fall: everything can come again.</summary>
     public void ResetRocks()
     {
         step = RockStep.Off;
-        wasUsed = false;
-        crashRock.gameObject.SetActive(false);
-        hookRock.gameObject.SetActive(false);
+        index = 0;
+        waitLeft = freeFallTime;
+        stormOff = false;
+        flying = null;
+        wallLeft = 0f;
+        foreach (RockEvent rock in rocks)
+        {
+            rock.crashRock.gameObject.SetActive(false);
+            rock.hookRock.gameObject.SetActive(false);
+        }
+        if (!HasWall()) return;
+        wall.gameObject.SetActive(false);
+        towPiece.gameObject.SetActive(false);
+    }
+
+    /// <summary>Called every frame while he falls with the hook gun. True when the next danger comes.</summary>
+    public bool ShouldStart()
+    {
+        if (index >= rocks.Count + (HasWall() ? 1 : 0)) return false;
+        waitLeft -= Time.deltaTime;
+        return waitLeft <= 0f;
     }
 
     public void Begin(Vector3 middle, Vector3 parachute)
     {
-        wasUsed = true;
         step = RockStep.LookAtRock;
         time = 0f;
         timeShare = 1f;
+        stormOff = true;
 
-        // Both directions are measured from the way to the parachute, so the hook also brings him closer to it.
+        // All directions are measured from the way to the parachute, so every hook also brings him closer to it.
         Vector3 way = parachute - middle;
         float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
-        rockSide = Quaternion.Euler(-rockAngle.y, yaw + rockAngle.x, 0f) * Vector3.forward;
-        hookSide = Quaternion.Euler(-hookAngle.y, yaw + hookAngle.x, 0f) * Vector3.forward;
-        hookYaw = yaw + hookAngle.x;
-        hitDirection = -rockSide;
+        ahead = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+        if (IsWall())
+        {
+            danger = wall;
+            hook = towPiece;
+            dangerSide = ahead;
+            bodyYaw = yaw;
+            wall.rotation = Quaternion.LookRotation(ahead);
+            towPiece.rotation = wall.rotation;
+            wallLeft = 0f;
+            for (int i = 0; i < wallPieces.Count; i++)
+            {
+                wallPieces[i].localPosition = wallHome[i];
+                wallPieces[i].localRotation = wallHomeTurn[i];
+            }
+        }
+        else
+        {
+            RockEvent rock = rocks[index];
+            danger = rock.crashRock;
+            hook = rock.hookRock;
+            dangerSide = Quaternion.Euler(-rock.rockAngle.y, yaw + rock.rockAngle.x, 0f) * Vector3.forward;
+            hookSide = Quaternion.Euler(-rock.hookAngle.y, yaw + rock.hookAngle.x, 0f) * Vector3.forward;
+            bodyYaw = yaw + rock.hookAngle.x;
+        }
+        hitDirection = -dangerSide;
+        PlaceThings(middle, 0f);
+        danger.gameObject.SetActive(true);
+        hook.gameObject.SetActive(true);
+    }
 
-        crashRock.position = middle + rockSide * rockStartDistance;
-        hookRock.position = middle + hookSide * hookDistance;
-        crashRock.gameObject.SetActive(true);
-        hookRock.gameObject.SetActive(true);
+    // share: 0 = just started, 1 = it hits him.
+    private void PlaceThings(Vector3 middle, float share)
+    {
+        wallDistance = Mathf.Lerp(rockStartDistance, rockHitDistance, share);
+        danger.position = middle + dangerSide * wallDistance;
+        if (IsWall())
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, ahead);
+            hook.position = middle - ahead * Mathf.Lerp(towStartDistance, towNearDistance, share) + right * towSide + Vector3.up * 0.5f;
+        }
+        else
+        {
+            hook.position = middle + hookSide * hookDistance;
+            danger.Rotate(new Vector3(0.6f, 1f, 0.3f), spin * Time.deltaTime, Space.World);
+        }
     }
 
     /// <summary>Called every frame until it returns something else than Waiting. "pressed" = the hook key.</summary>
@@ -167,9 +309,7 @@ public class RockEscape : MonoBehaviour
 
         float aimStart = rockLookTime + bondLookTime + cameraMoveTime;
         float wholeTime = aimStart + pressTime;
-        float distance = Mathf.Lerp(rockStartDistance, rockHitDistance, time / wholeTime);
-        crashRock.position = middle + rockSide * distance;
-        crashRock.Rotate(new Vector3(0.6f, 1f, 0.3f), spin * Time.deltaTime, Space.World);
+        PlaceThings(middle, time / wholeTime);
         MoveCamera(middle);
 
         if (time < rockLookTime) step = RockStep.LookAtRock;
@@ -182,24 +322,31 @@ public class RockEscape : MonoBehaviour
         if (time < aimStart) return RockResult.Waiting; // the key counts from the moment it is shown
 
         timeShare = 1f - (time - aimStart) / Mathf.Max(0.01f, pressTime);
+        if (!pressed && time < wholeTime) return RockResult.Waiting;
+
+        // What looked slow is its real speed now.
+        float speed = rockStartDistance / Mathf.Max(0.01f, wholeTime * slowTime);
+        bool wasWall = IsWall();
+        EndSlow();
+        step = RockStep.Off;
+        index++;
+        waitLeft = gapTime;
+        if (!wasWall)
+        {
+            LetFly(danger, -dangerSide * speed);
+            if (!pressed && !HasWall() && index >= rocks.Count) stormOff = false;
+            return pressed ? RockResult.Hooked : RockResult.Hit;
+        }
         if (pressed)
         {
-            Finish();
-            return RockResult.Hooked;
+            StartTow(middle);
+            return RockResult.TowHooked;
         }
-        if (time >= wholeTime)
-        {
-            Finish();
-            return RockResult.Hit;
-        }
-        return RockResult.Waiting;
-    }
-
-    private void Finish()
-    {
-        EndSlow();
-        step = RockStep.FlyPast;
-        time = 0f;
+        // Missed: the wall breaks on him and the piece flies on without him. The storm goes on until the parachute.
+        BreakWall(middle, -ahead * speed);
+        LetFly(towPiece, ahead * towSpeed);
+        stormOff = false;
+        return RockResult.Hit;
     }
 
     private void EndSlow()
@@ -211,23 +358,43 @@ public class RockEscape : MonoBehaviour
 
     private void MoveCamera(Vector3 middle)
     {
-        // Behind the rock, over it to Bond.
-        Vector3 side = Vector3.Cross(Vector3.up, rockSide).normalized;
-        Vector3 rockPlace = crashRock.position + rockSide * rockCamera.z + side * rockCamera.x + Vector3.up * rockCamera.y;
-        Quaternion rockView = Quaternion.LookRotation(crashRock.position - rockSide * 6f - rockPlace);
+        Quaternion body = Quaternion.Euler(0f, bodyYaw, 0f);
+        Vector3 firstPlace;
+        Vector3 firstLook;
+        if (IsWall())
+        {
+            // Over Bond's shoulder to the closed way.
+            firstPlace = middle + body * wallCamera;
+            firstLook = danger.position;
+        }
+        else
+        {
+            // Behind the rock, over it to Bond.
+            Vector3 side = Vector3.Cross(Vector3.up, dangerSide).normalized;
+            firstPlace = danger.position + dangerSide * rockCamera.z + side * rockCamera.x + Vector3.up * rockCamera.y;
+            firstLook = danger.position - dangerSide * 6f;
+        }
 
-        // In front of Bond, who is turning to the rock he can hook.
-        Quaternion body = Quaternion.Euler(0f, hookYaw, 0f);
+        // In front of Bond, who is turning to the rock he can hook. At the wall the piece comes up behind him.
         Vector3 bondPlace = middle + body * bondCamera;
-        Quaternion bondView = Quaternion.LookRotation(middle - bondPlace);
+        Vector3 bondLook = IsWall() ? Vector3.Lerp(middle, hook.position, 0.05f) : middle;
 
         float toBond = Blend(rockLookTime);
-        cameraRig.shotPosition = Vector3.Lerp(rockPlace, bondPlace, toBond);
-        cameraRig.shotRotation = Quaternion.Slerp(rockView, bondView, toBond);
+        cameraRig.shotPosition = Vector3.Lerp(firstPlace, bondPlace, toBond);
+        cameraRig.shotRotation = Quaternion.Slerp(Quaternion.LookRotation(firstLook - firstPlace), Quaternion.LookRotation(bondLook - bondPlace), toBond);
         cameraRig.shotAmount = Blend(0f) * (1f - Blend(rockLookTime + bondLookTime));
 
-        // The normal camera already waits behind Bond, turned to the rock.
-        cameraRig.TurnTowards(hookYaw, -hookAngle.y, 360f);
+        // The normal camera already waits, turned to what he can hook.
+        LookAt(middle, hook.position, 360f);
+    }
+
+    /// <summary>Turns the normal camera towards a point by at most this many degrees.</summary>
+    public void LookAt(Vector3 middle, Vector3 point, float degrees)
+    {
+        Vector3 way = point - middle - Vector3.up * 0.6f;
+        float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+        float pitch = -Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg;
+        cameraRig.TurnTowards(yaw, pitch, degrees);
     }
 
     private float Blend(float start)
@@ -235,19 +402,102 @@ public class RockEscape : MonoBehaviour
         return Mathf.SmoothStep(0f, 1f, (time - start) / Mathf.Max(0.01f, cameraMoveTime));
     }
 
-    // The rock that missed (or hit) flies on.
+    // ---------- Towed to the parachute ----------
+
+    private void StartTow(Vector3 middle)
+    {
+        towTime = 0f;
+        towDone = 0f;
+        towArrived = false;
+        towSpeedNow = towStartSpeed;
+        towDirection = ahead;
+        towEndDirection = Vector3.zero;
+        wallDistance += Vector3.Dot(middle - towPiece.position, ahead); // from the piece to the wall
+    }
+
+    /// <summary>
+    /// Moves the piece, and Bond on the rope behind it. Returns the new middle of Bond.
+    /// First straight past him and through the wall, then in a bend to the parachute, where it waits.
+    /// </summary>
+    public Vector3 MoveTow(Vector3 middle, Vector3 parachute, bool ropeHolds)
+    {
+        float dt = Time.deltaTime;
+        towTime += dt;
+        if (towEndDirection == Vector3.zero) towEndDirection = (parachute - towPiece.position).normalized;
+
+        // It stops one rope length behind the parachute, so Bond hangs right next to it.
+        Vector3 end = parachute + towEndDirection * ropeLength + Vector3.up * 2.5f;
+        Vector3 way = end - towPiece.position;
+        if (towArrived)
+        {
+            towPiece.position = end;
+            towSpeedNow = 0f;
+        }
+        else
+        {
+            towSpeedNow = Mathf.Min(Mathf.MoveTowards(towSpeedNow, towSpeed, towAcceleration * dt), Mathf.Sqrt(2f * towBrake * way.magnitude) + 2f);
+            float past = towDone - wallDistance;
+            if (past > 0f) towDirection = Vector3.RotateTowards(towDirection, way.normalized, (1f + past * 0.02f) * dt, 0f);
+            if (past > -3f && wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(towPiece.position, ahead * 15f);
+
+            float distance = towSpeedNow * dt;
+            towDone += distance;
+            towArrived = distance >= way.magnitude;
+            towPiece.position = towArrived ? end : towPiece.position + towDirection * distance;
+            towPiece.rotation = Quaternion.Slerp(towPiece.rotation, Quaternion.LookRotation(towDirection), 1f - Mathf.Exp(-3f * dt));
+        }
+
+        // The rope only pulls when it is tight.
+        Vector3 fromPiece = middle - towPiece.position;
+        if (!ropeHolds || fromPiece.magnitude <= ropeLength) return middle;
+        return Vector3.Lerp(middle, towPiece.position + fromPiece.normalized * ropeLength, 1f - Mathf.Exp(-ropeGrip * dt));
+    }
+
+    // ---------- What flies away ----------
+
+    private void LetFly(Transform piece, Vector3 velocity)
+    {
+        if (flying != null) flying.gameObject.SetActive(false);
+        flying = piece;
+        flyingVelocity = velocity;
+        flyingLeft = flyPastTime;
+    }
+
+    // The pieces shoot away from the point where it was hit, the near ones faster.
+    private void BreakWall(Vector3 point, Vector3 velocity)
+    {
+        wallLeft = flyPastTime * 2f;
+        for (int i = 0; i < wallPieces.Count; i++)
+        {
+            Vector3 away = Vector3.ProjectOnPlane(wallPieces[i].position - point, ahead);
+            wallVelocity[i] = velocity + away.normalized * (30f / (1f + away.magnitude * 0.15f));
+        }
+    }
+
     private void Update()
     {
-        if (step != RockStep.FlyPast) return;
-
-        time += Time.deltaTime;
-        float wholeTime = rockLookTime + bondLookTime + cameraMoveTime + pressTime;
-        float speed = rockStartDistance / Mathf.Max(0.01f, wholeTime * slowTime); // what looked slow is its real speed now
-        crashRock.position -= rockSide * (speed * Time.deltaTime);
-        crashRock.Rotate(new Vector3(0.6f, 1f, 0.3f), spin * Time.deltaTime, Space.World);
-        if (time < flyPastTime) return;
-        crashRock.gameObject.SetActive(false);
-        step = RockStep.Off;
+        float dt = Time.deltaTime;
+        if (flying != null)
+        {
+            flying.position += flyingVelocity * dt;
+            flying.Rotate(new Vector3(0.6f, 1f, 0.3f), spin * dt, Space.World);
+            flyingLeft -= dt;
+            if (flyingLeft <= 0f)
+            {
+                flying.gameObject.SetActive(false);
+                flying = null;
+            }
+        }
+        if (wallLeft > 0f)
+        {
+            for (int i = 0; i < wallPieces.Count; i++)
+            {
+                wallPieces[i].position += wallVelocity[i] * dt;
+                wallPieces[i].Rotate(new Vector3(Mathf.Sin(i), Mathf.Cos(i * 2f), 0.4f), spin * dt, Space.World);
+            }
+            wallLeft -= dt;
+            if (wallLeft <= 0f) wall.gameObject.SetActive(false);
+        }
     }
 
     // ---------- On the screen ----------
@@ -258,7 +508,7 @@ public class RockEscape : MonoBehaviour
         if (step != RockStep.Aim || time < rockLookTime + bondLookTime + cameraMoveTime) return;
         if (ringTexture == null) MakeTextures();
 
-        Vector3 screen = viewCamera.WorldToScreenPoint(hookRock.position);
+        Vector3 screen = viewCamera.WorldToScreenPoint(hook.position);
         if (screen.z < 0f) return;
         Vector2 center = new Vector2(screen.x, Screen.height - screen.y);
         Color color = Color.Lerp(lateColor, ringColor, timeShare * 2f);
@@ -267,7 +517,7 @@ public class RockEscape : MonoBehaviour
         DrawTexture(center, keySize, discTexture, Color.black);
         DrawTexture(center, keySize, ringTexture, color);
         DrawText(new Rect(center.x - 60f, center.y - 40f, 120f, 80f), key, Mathf.RoundToInt(keySize * 0.55f), Color.white);
-        DrawText(new Rect(0f, Screen.height * 0.75f, Screen.width, textFontSize * 2f), text, textFontSize, color);
+        DrawText(new Rect(0f, Screen.height * 0.75f, Screen.width, textFontSize * 2f), IsWall() ? towText : rocks[index].text, textFontSize, color);
         GUI.color = Color.white;
     }
 
