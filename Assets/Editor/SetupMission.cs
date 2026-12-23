@@ -300,6 +300,7 @@ public static class SetupMission
         Vector3[] places = { V(-44, -4, -1085), V(-40, -4, -1050), V(-14, -4, -1075), V(-64, -4, -1070), V(-64, -2, -1000), V(4, 0, -972), V(-54, 0, -966) };
         for (int i = 0; i < numbers.Length; i++)
         {
+            places[i] = OnGround(places[i]);
             bool isNew = FindEnemy(numbers[i]) == null;
             EnemyGuard guard = Enemy(numbers[i], places[i]).GetComponent<EnemyGuard>();
             if (!isNew) continue;
@@ -308,11 +309,20 @@ public static class SetupMission
             Save(guard);
         }
         Route("Route_ForestPath_01a", false, 5f, new Vector3[] { places[0], places[1] }, "43a", "44a:1");
-        Route("Route_ForestEast_01a", false, 6f, new Vector3[] { places[2], V(-10, -4, -1050) }, "45a");
-        Route("Route_ForestWest_01a", false, 6f, new Vector3[] { places[3], V(-60, -4, -1045) }, "46a");
-        Route("Route_Cottage_01a", false, 6f, new Vector3[] { places[4], V(-62, -2, -975) }, "47a");
-        Route("Route_CastleEast_01a", false, 6f, new Vector3[] { places[5], V(-8, 0, -972) }, "48a");
-        Route("Route_CastleWest_01a", false, 6f, new Vector3[] { places[6], V(-42, 0, -966) }, "49a");
+        Route("Route_ForestEast_01a", false, 6f, new Vector3[] { places[2], OnGround(V(-10, -4, -1050)) }, "45a");
+        Route("Route_ForestWest_01a", false, 6f, new Vector3[] { places[3], OnGround(V(-60, -4, -1045)) }, "46a");
+        Route("Route_Cottage_01a", false, 6f, new Vector3[] { places[4], OnGround(V(-62, -2, -975)) }, "47a");
+        Route("Route_CastleEast_01a", false, 6f, new Vector3[] { places[5], OnGround(V(-8, 0, -972)) }, "48a");
+        Route("Route_CastleWest_01a", false, 6f, new Vector3[] { places[6], OnGround(V(-42, 0, -966)) }, "49a");
+    }
+
+    // The lowest thing under the open sky there: the ground, not the top of a tree.
+    static Vector3 OnGround(Vector3 place)
+    {
+        float height = Mathf.Infinity;
+        foreach (RaycastHit hit in Physics.RaycastAll(new Vector3(place.x, 60f, place.z), Vector3.down, 100f, ~0, QueryTriggerInteraction.Ignore)) height = Mathf.Min(height, hit.point.y);
+        if (height < Mathf.Infinity) place.y = height;
+        return place;
     }
 
     // ---------- What the soldiers say ----------
