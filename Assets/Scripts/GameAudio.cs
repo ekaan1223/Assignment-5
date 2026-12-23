@@ -177,6 +177,8 @@ public class GameAudio : MonoBehaviour
     public AudioSource pauseMusicSource;
     public AudioSource malfunctionSource;
     public AudioSource voiceSource;
+    [Tooltip("Oyundaki diğer konuşmalar: rehineler, ölüm ekranı. Output'u mixer'ın Voice grubu.")]
+    public AudioSource talkSource;
     public AudioSource ambienceSource;
     public AudioSource windSource;
     public AudioSource effectSource;
@@ -545,6 +547,25 @@ public class GameAudio : MonoBehaviour
         if (radioTalks.clips.Contains(clip)) volume = radioTalks.volume;
         voiceSource.volume = volume * masterVolume;
         if (clip != null) voiceSource.Play();
+    }
+
+    /// <summary>For every other talking person (hostages, death screen). The Voice Lines slider changes it.</summary>
+    public void PlayTalk(AudioClip clip, float volume)
+    {
+        if (talkSource == null)
+        {
+            Debug.LogWarning("GameAudio: Talk Source boş, konuşma çalmaz.", this);
+            return;
+        }
+        talkSource.Stop();
+        talkSource.clip = clip;
+        talkSource.volume = volume * masterVolume;
+        if (clip != null) talkSource.Play();
+    }
+
+    public void StopTalk()
+    {
+        if (talkSource != null) talkSource.Stop();
     }
 
     public void StopVoice()
