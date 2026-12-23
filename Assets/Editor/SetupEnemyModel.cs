@@ -15,6 +15,7 @@ public static class SetupEnemyModel
 {
     static string prefabPath = "Assets/Prefabs/Characters/PF_Character_Enemy_01a.prefab";
     static string modelFolder = "Assets/ImportedAssets/Characters/WehrmachtSoldier_01";
+    static string rifleFolder = "Assets/ImportedAssets/Animations/Rifle Pack";
     static string newModelFolder = "Assets/ImportedAssets/Characters/Nazi Officer";
     static string clipFolder = modelFolder + "/Animations";
     static string controllerPath = clipFolder + "/AC_Enemy_01a.controller";
@@ -22,16 +23,20 @@ public static class SetupEnemyModel
     static string takedownClips = "Assets/ImportedAssets/Animations/TakeDown/";
     static float soldierHeight = 1.75f;
     static bool dieClip; // a real one, not the sleeping clip
+    static Avatar soldierAvatar;
+    static float soldierScale = 1f;
+    static float walkSpeed, runSpeed; // how fast the clips themselves walk and run
     static List<string> report = new List<string>();
 
     [MenuItem("POW/Setup Enemy Model")]
     public static void Run()
     {
         report.Clear();
-        AnimatorController controller = MakeController();
         string path = FindModel();
         if (path == null) report.Add("Kemikli model yok: Mixamo FBX'ini " + newModelFolder + " klasörüne koy ve bu menüye tekrar bas.");
         else PrepareModel(path);
+        soldierAvatar = path != null ? LoadAvatar(path) : null;
+        AnimatorController controller = MakeController();
         FillPrefab(path, controller);
         AssetDatabase.SaveAssets();
         Debug.Log("POW enemy model:\n" + string.Join("\n", report));
@@ -41,7 +46,7 @@ public static class SetupEnemyModel
     static string FindModel()
     {
         string best = null;
-        foreach (string file in ModelFiles())
+        foreach (string file in ModelFiles(modelFolder, newModelFolder))
         {
             string path = file.Replace('\\', '/');
             GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -55,31 +60,40 @@ public static class SetupEnemyModel
         return best;
     }
 
-    static List<string> ModelFiles()
+    static List<string> ModelFiles(params string[] folders)
     {
-        List<string> files = new List<string>(Directory.GetFiles(modelFolder, "*.fbx", SearchOption.AllDirectories));
-        if (Directory.Exists(newModelFolder)) files.AddRange(Directory.GetFiles(newModelFolder, "*.fbx", SearchOption.AllDirectories));
+        List<string> files = new List<string>();
+        foreach (string folder in folders)
+        {
+            if (Directory.Exists(folder)) files.AddRange(Directory.GetFiles(folder, "*.fbx", SearchOption.AllDirectories));
+        }
         return files;
     }
 
     static void PrepareModel(string path)
     {
         ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(path);
-        importer.animationType = ModelImporterAnimationType.Human;
-        importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-        importer.importAnimation = false;
-        importer.importCameras = false;
-        importer.importLights = false;
-        importer.globalScale = 1f;
-        importer.SaveAndReimport();
-
-        // The import scale makes him 1.75 m tall. The Transform scale stays 1.
         float height = Height(path);
-        if (height > 0.01f)
+        bool isReady = importer.animationType == ModelImporterAnimationType.Human && !importer.importAnimation && Mathf.Abs(height - soldierHeight) < 0.02f;
+        if (!isReady)
         {
-            importer.globalScale = soldierHeight / height;
+            // The import scale makes him 1.75 m tall, the Transform scale stays 1. First the size and then the Humanoid
+            // avatar: an avatar made before keeps the old size of the bones.
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.importAnimation = false;
+            importer.importCameras = false;
+            importer.importLights = false;
+            importer.humanDescription = new HumanDescription();
+            importer.globalScale = 1f;
+            importer.SaveAndReimport();
+            height = Height(path);
+            if (height > 0.0001f) importer.globalScale = soldierHeight / height;
+            importer.SaveAndReimport();
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.SaveAndReimport();
         }
+        soldierScale = importer.globalScale;
         Avatar avatar = LoadAvatar(path);
         bool isHuman = avatar != null && avatar.isValid && avatar.isHuman;
         report.Add((isHuman ? "" : "BAD ") + path + ": " + height.ToString("F2") + " m -> " + Height(path).ToString("F2") + " m, Humanoid " + isHuman);
@@ -134,6 +148,8 @@ public static class SetupEnemyModel
         if (animation == null) animation = prefab.AddComponent<GuardAnimation>();
         animation.guard = guard;
         animation.hasDieClip = dieClip;
+        if (walkSpeed > 0.3f) animation.walkClipSpeed = walkSpeed;
+        if (runSpeed > 0.3f) animation.runClipSpeed = runSpeed;
         if (animation.model == null)
         {
             // The old model is the only child with meshes that is not the view shape.
@@ -182,12 +198,11 @@ public static class SetupEnemyModel
             for (int i = 0; i < materials.Length; i++)
             {
                 string name = (materials[i] != null ? materials[i].name : "") + " " + renderer.name;
-                Material ours = null;
+                Material ours = InfantryMaterial(name);
                 foreach (string part in parts)
                 {
                     if (ours == null && name.ToLower().Contains(part.ToLower())) ours = AssetDatabase.LoadAssetAtPath<Material>(modelFolder + "/M_Character_WehrmachtSoldier" + part + "_01a.mat");
                 }
-                if (ours == null) ours = InfantryMaterial(name);
                 foreach (Renderer oldPart in oldParts)
                 {
                     if (ours == null && oldPart.name == renderer.name) ours = oldPart.sharedMaterials[Mathf.Min(i, oldPart.sharedMaterials.Length - 1)];
@@ -242,14 +257,16 @@ public static class SetupEnemyModel
         }
 
         // Soldier clips by their file names. Until they are there he uses Mr. Bond's clips.
-        AddState(controller, GuardPose.Idle, SoldierClip("SoldierIdle", true, "idle") ?? bondClips + "A_MrBond@Idle.fbx", false);
-        AddState(controller, GuardPose.Walk, SoldierClip("SoldierWalk", true, "walk") ?? bondClips + "A_MrBond@PistolWalk.fbx", true);
-        AddState(controller, GuardPose.Run, SoldierClip("SoldierRun", true, "run") ?? bondClips + "A_MrBond@PistolRun.fbx", true);
-        AddState(controller, GuardPose.Aim, SoldierClip("SoldierFire", true, "firing", "shoot", "fire", "aim") ?? bondClips + "A_MrBond@PistolIdle.fbx", false);
-        AddState(controller, GuardPose.Die, SoldierClip("SoldierDie", false, "death", "dying", "die") ?? takedownClips + "Ch49_nonPBR@Laying Sleeping.fbx", false);
+        AddState(controller, GuardPose.Idle, SoldierClip("SoldierIdle", true, "rifle idle", "idle") ?? bondClips + "A_MrBond@Idle.fbx", false);
+        AddState(controller, GuardPose.Walk, SoldierClip("SoldierWalk", true, "rifle walk", "walk forward") ?? bondClips + "A_MrBond@PistolWalk.fbx", true);
+        AddState(controller, GuardPose.Run, SoldierClip("SoldierRun", true, "rifle run", "run forward") ?? bondClips + "A_MrBond@PistolRun.fbx", true);
+        AddState(controller, GuardPose.Aim, SoldierClip("SoldierAim", true, "firing rifle", "idle aiming") ?? bondClips + "A_MrBond@PistolIdle.fbx", false);
+        AddState(controller, GuardPose.Die, SoldierClip("SoldierDie", false, "death from the front") ?? takedownClips + "Ch49_nonPBR@Laying Sleeping.fbx", false);
         dieClip = !report[report.Count - 1].EndsWith("LayingSleeping");
         AddState(controller, GuardPose.TakedownVictim, takedownClips + "Ch49_nonPBR@Double Leg Takedown - Victim.fbx", false);
         AddState(controller, GuardPose.Sleep, takedownClips + "Ch49_nonPBR@Laying Sleeping.fbx", false);
+        walkSpeed = ClipSpeed(controller, GuardPose.Walk);
+        runSpeed = ClipSpeed(controller, GuardPose.Run);
         EditorUtility.SetDirty(controller);
         return controller;
     }
@@ -282,22 +299,45 @@ public static class SetupEnemyModel
         report.Add((state.motion == null ? "BAD " : "") + state.name + ": " + (state.motion != null ? state.motion.name : "klip yok, " + clipPath));
     }
 
-    // The first file without skin that has one of these words in its name, ready to use. null = none.
+    static float ClipSpeed(AnimatorController controller, GuardPose pose)
+    {
+        foreach (ChildAnimatorState child in controller.layers[0].stateMachine.states)
+        {
+            AnimationClip clip = child.state.motion as AnimationClip;
+            if (child.state.name != pose.ToString() || clip == null) continue;
+            report.Add(clip.name + " moves " + clip.averageSpeed.ToString("F2") + " m/s");
+            return new Vector2(clip.averageSpeed.x, clip.averageSpeed.z).magnitude;
+        }
+        return 0f;
+    }
+
+    // The clip file with this name, ready to use. null = none.
     static string SoldierClip(string name, bool isLoop, params string[] words)
     {
         foreach (string word in words)
         {
-            foreach (string file in ModelFiles())
+            foreach (string file in ModelFiles(newModelFolder, rifleFolder))
             {
                 string path = file.Replace('\\', '/');
-                if (!Path.GetFileNameWithoutExtension(path).ToLower().Contains(word)) continue;
-                GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (model == null || model.GetComponentInChildren<Renderer>(true) != null) continue;
+                string fileName = Path.GetFileNameWithoutExtension(path).ToLower();
+                if (fileName.Substring(fileName.IndexOf('@') + 1) != word) continue;
                 PrepareClip(path, name, isLoop, !isLoop);
+                UseSoldierAvatar(path);
                 return path;
             }
         }
         return null;
+    }
+
+    // The rifle clips were made on the skeleton of this soldier, so they use his Humanoid avatar: nothing gets lost on the way.
+    static void UseSoldierAvatar(string path)
+    {
+        ModelImporter importer = (ModelImporter)AssetImporter.GetAtPath(path);
+        if (soldierAvatar == null || importer.sourceAvatar == soldierAvatar) return;
+        importer.globalScale = soldierScale;
+        importer.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
+        importer.sourceAvatar = soldierAvatar;
+        importer.SaveAndReimport();
     }
 
     // keepsWay: the way the body falls is part of the pose. Without it the clip stays in place and the agent moves him.

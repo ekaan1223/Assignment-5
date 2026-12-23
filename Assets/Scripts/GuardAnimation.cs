@@ -42,9 +42,9 @@ public class GuardAnimation : MonoBehaviour
     [Tooltip("Açık: vurulunca Die pozunun klibi oynar. Kapalı: ölen asker de uyuma klibiyle yatar.")]
     public bool hasDieClip;
     [Tooltip("Uyuma klibi yatak yüksekliğinde. Model bu kadar kayar (metre) ki asker yerde yatsın.")]
-    public float sleepHeight = -0.86f;
+    public float sleepHeight = -0.82f;
     [Tooltip("Takedown'dan sonra: victim klibinin bittiği yer (metre). Uyuma klibi buraya kayar.")]
-    public Vector3 lyingOffset = new Vector3(0.13f, 0f, -1.06f);
+    public Vector3 lyingOffset = new Vector3(0.13f, 0f, -1.07f);
     [Tooltip("Takedown'dan sonra: victim klibinin bittiği yön (derece).")]
     public float lyingTurn = -18f;
     [Tooltip("Victim klibinden uyuma klibine geçiş süresi (saniye). Animator'daki geçişle aynı olmalı.")]
