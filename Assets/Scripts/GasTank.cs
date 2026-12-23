@@ -60,12 +60,23 @@ public class GasTank : MonoBehaviour
 
     public bool HasGas()
     {
-        return gas >= gasPerHook;
+        return HasGas(gasPerHook);
+    }
+
+    public bool HasGas(float amount)
+    {
+        return gas >= amount;
     }
 
     public void Use()
     {
-        gas = Mathf.Max(0f, gas - gasPerHook);
+        Use(gasPerHook);
+    }
+
+    /// <summary>IntelHook uses its own amount.</summary>
+    public void Use(float amount)
+    {
+        gas = Mathf.Max(0f, gas - amount);
     }
 
     public void Refill()

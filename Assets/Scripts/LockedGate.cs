@@ -74,6 +74,7 @@ public class LockedGate : MonoBehaviour
         bool sameFloor = Mathf.Abs(toPlayer.y) <= useHeight;
         toPlayer.y = 0f;
 
+        if (!isOpen && sameFloor && toPlayer.magnitude <= useDistance && CanOpen()) interaction.KeepUseKey(); // E opens the gate, not a platform behind it
         // A purple spot in the middle of the screen uses E first.
         playerIsClose = !isOpen && sameFloor && toPlayer.magnitude <= useDistance
             && interaction.state == InteractionState.Free && interaction.target == null

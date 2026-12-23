@@ -41,8 +41,9 @@ public class KeyPickup : MonoBehaviour
 
     private void Update()
     {
-        // A purple spot in the middle of the screen uses E first.
         float distance = Vector3.Distance(player.position + Vector3.up, transform.position);
+        if (!taken && distance <= takeDistance) interaction.KeepUseKey(); // E takes the key, not a platform behind it
+        // A purple spot in the middle of the screen uses E first.
         playerIsClose = !taken && distance <= takeDistance && interaction.state == InteractionState.Free && interaction.target == null
             && interaction.enabled && !interaction.isUseKeyTaken; // not in the pause menu or on the end screen, and a document or a hostage uses E first
         if (!playerIsClose || Keyboard.current == null || !Keyboard.current[takeKey].wasPressedThisFrame) return;

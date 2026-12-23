@@ -60,6 +60,9 @@ public class PlayerInteraction : MonoBehaviour
     [Tooltip("Arka noktalar. Bir HidePoint'in Boxes listesindeki kutulardan birine bakıp E'ye basınca karakter o noktaya gider.")]
     public List<HidePoint> hidePoints = new List<HidePoint>();
 
+    [Tooltip("Üstüne kanca atılabilen yüksek yerler: kirişler, asma kat, çatılar, duvar üstleri. Menü: POW > Fill Hook Platforms.")]
+    public List<Collider> platforms = new List<Collider>();
+
     [Header("Keys")]
     public Key interactKey = Key.E;
     public Key climbKey = Key.Space;
@@ -158,6 +161,22 @@ public class PlayerInteraction : MonoBehaviour
     [Tooltip("Kancanın değdiği yerin en fazla bu kadar üstünde dalın üst yüzü varsa orada durur, yoksa asılı kalır (metre).")]
     public float branchStandHeight = 1.5f;
 
+    [Header("Platforms")]
+    [Tooltip("Yüksek yerlere en fazla kaç metreden kanca atılabilir.")]
+    public float platformRange = 25f;
+    [Tooltip("Bakış çizgisi yüksek yerin kenarına bu kadar yaklaşınca orası hedef olur (metre). Büyük = nişan almak kolay.")]
+    public float platformAimRadius = 0.6f;
+    [Tooltip("Kenarın bu kadar altına bakınca da kanca o kenarı bulur (metre).")]
+    public float platformEdgeReach = 1.8f;
+    [Tooltip("Alt yüzüne bakınca, karakterin tarafındaki kenarı en fazla bu kadar uzakta arar (metre).")]
+    public float platformUnderReach = 3f;
+    [Tooltip("Karakterden en az bu kadar yüksekse ya da arada boşluk varsa kanca atılır (metre).")]
+    public float platformMinHeight = 1.2f;
+    [Tooltip("Açık: önce kenara asılır, Space ile çıkar. Kapalı: doğrudan üstüne çıkar.")]
+    public bool platformHang = true;
+    [Tooltip("Kamera en yukarı bakarken, ekranın ortasının üstündeki yüksek yerler de hedef olur. Ekranın ne kadarına kadar: 0.5 = kapalı, 1 = en üstü.")]
+    public float platformLookUp = 0.95f;
+
     [Header("Hang")]
     [Tooltip("Tutunurken kenarın üstü ile ayaklar arasındaki mesafe (metre).")]
     public float hangDepth = 1.5f;
@@ -170,6 +189,7 @@ public class PlayerInteraction : MonoBehaviour
     public string hidePrompt = "E to hide";
     public string hangPrompt = "E to grab";
     public string branchPrompt = "E to grapple the tree";
+    public string platformPrompt = "E to grapple";
     public string branchHint = "Space to jump    WASD to walk";
     public string treeHangHint = "Space to jump    WASD to let go";
     public string hiddenHint = "E / WASD / Space to leave";
@@ -221,6 +241,8 @@ public class PlayerInteraction : MonoBehaviour
     public bool hangsOnTree;
     [Tooltip("Açık: kanca ağacın alçak bir yerinde, ayakları yere değiyor. Asılma yerine duruş pozu oynar.")]
     public bool standsUnderHook;
+    [Tooltip("Açık: mor olmayan bir kenarda asılı. Mor kenarda asker onu görmez, burada görür.")]
+    public bool hangsOnPlatform;
     [Tooltip("Silahın dolmasına kalan süre (saniye).")]
     public float reloadLeft;
 
@@ -273,6 +295,22 @@ public class PlayerInteraction : MonoBehaviour
     private Vector3 hookPoint;
     private Vector3 hookNormal;
 
+    // A high place that is not purple: where the hook holds, and where he stands after the climb.
+    private struct Ledge
+    {
+        public Collider platform;
+        public Vector3 edge;
+        public Vector3 inward;
+        public Vector3 stand;
+        public bool canHang;
+    }
+
+    private HashSet<Collider> platformSet = new HashSet<Collider>();
+    private Ledge ledge;
+    private Ledge nextLedge;
+    private Vector3 climbEnd;
+    private int useKeyFrame = -10;
+
     private Vector3 ropeAnchor;
     private float ropeTimer;
 
@@ -300,6 +338,12 @@ public class PlayerInteraction : MonoBehaviour
         if (gasTank == null) Debug.LogWarning("PlayerInteraction: Gas Tank boş, kanca sınırsız.", this);
         if (ropeOrigin == null) Debug.LogWarning("PlayerInteraction: Rope Origin boş, ip silahın ucundan değil karakterin yanından çıkar.", this);
         if (forest == null) Debug.LogWarning("PlayerInteraction: Forest boş, ağaçlara kanca atılamaz.", this);
+
+        if (platforms.Count == 0) Debug.LogWarning("PlayerInteraction: Platforms listesi boş, kiriş ve çatılara kanca atılamaz (POW > Fill Hook Platforms).", this);
+        foreach (Collider platform in platforms)
+        {
+            if (platform != null) platformSet.Add(platform);
+        }
 
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         normalScale = transform.localScale;
@@ -334,6 +378,7 @@ public class PlayerInteraction : MonoBehaviour
             Collider spot = nextSpot;
             hookPoint = nextPoint;
             hookNormal = nextNormal;
+            ledge = nextLedge;
             GoTo(spot);
         }
 
@@ -407,7 +452,7 @@ public class PlayerInteraction : MonoBehaviour
         Ray ray = viewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         Collider found = FindFirstHit(ray);
         if (IsUsable(found)) return found;
-        if (!useAimAssist) return FindTree(ray);
+        if (!useAimAssist) return FindTreeOrPlatform(ray);
 
         // Option B: the spot closest to the middle of the screen, inside a small angle, that the camera can see.
         Collider best = null;
@@ -415,8 +460,251 @@ public class PlayerInteraction : MonoBehaviour
         foreach (Collider spot in hidingSpots) CheckAimAssist(spot, ray, ref best, ref bestAngle);
         foreach (Collider spot in holdingPoints) CheckAimAssist(spot, ray, ref best, ref bestAngle);
 
-        return best != null ? best : FindTree(ray);
+        return best != null ? best : FindTreeOrPlatform(ray);
     }
+
+    // First what is exactly in the middle of the screen, then a tree close to the middle, then a high place close to it.
+    private Collider FindTreeOrPlatform(Ray ray)
+    {
+        Collider found = FindPlatformAhead(ray);
+        if (found == null) found = FindTree(ray);
+        if (found == null) found = FindPlatformNear(ray);
+        return found != null ? found : FindPlatformAbove();
+    }
+
+    // The camera cannot look higher than its limit. There a high place further up on the screen is a target too.
+    private Collider FindPlatformAbove()
+    {
+        if (cameraRig == null || !CanAimAtPlatforms()) return null;
+
+        float lookUp = Mathf.Asin(Mathf.Clamp(viewCamera.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+        if (lookUp < -cameraRig.minPitch - 2f) return null;
+        for (float height = 0.55f; height <= platformLookUp; height += 0.05f)
+        {
+            Collider found = FindPlatformAhead(viewCamera.ViewportPointToRay(new Vector3(0.5f, height, 0f)));
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /// <summary>A gate or a key next to him can use E now, so E does not shoot at a platform behind it.</summary>
+    public void KeepUseKey()
+    {
+        useKeyFrame = Time.frameCount;
+    }
+
+    private bool IsPlatform(Collider spot)
+    {
+        return platformSet.Contains(spot) && !IsTree(spot) && !IsHidingSpot(spot) && !holdingPoints.Contains(spot);
+    }
+
+    private bool CanAimAtPlatforms()
+    {
+        return platformSet.Count > 0 && hasGrappleGun && Time.frameCount - useKeyFrame > 1;
+    }
+
+    private Collider FindPlatformAhead(Ray ray)
+    {
+        if (!CanAimAtPlatforms()) return null;
+
+        float reach = Vector3.Distance(ray.origin, transform.position) + platformRange;
+        int count = Physics.RaycastNonAlloc(ray, treeHits, reach, aimLayers, QueryTriggerInteraction.Ignore);
+        int first = -1;
+        for (int i = 0; i < count; i++)
+        {
+            if (treeHits[i].transform.IsChildOf(transform)) continue;
+            if (first < 0 || treeHits[i].distance < treeHits[first].distance) first = i;
+        }
+        Ledge found;
+        if (first < 0 || !FindLedge(treeHits[first], ray, out found)) return null;
+        ledge = found;
+        return found.platform;
+    }
+
+    private Collider FindPlatformNear(Ray ray)
+    {
+        if (!CanAimAtPlatforms()) return null;
+
+        float reach = Vector3.Distance(ray.origin, transform.position) + platformRange;
+        int count = Physics.SphereCastNonAlloc(ray, platformAimRadius, treeHits, reach, aimLayers, QueryTriggerInteraction.Ignore);
+        Collider best = null;
+        float bestAngle = Mathf.Infinity;
+        for (int i = 0; i < count; i++)
+        {
+            RaycastHit hit = treeHits[i];
+            Ledge found;
+            float angle = Vector3.Angle(ray.direction, hit.point - ray.origin);
+            if (angle >= bestAngle || !IsPlatform(hit.collider) || !FindLedge(hit, ray, out found)) continue;
+
+            // Something between the camera and that point blocks it.
+            RaycastHit block;
+            Vector3 end = hit.point + hit.normal * 0.1f;
+            if (Physics.Linecast(ray.origin, end, out block, aimLayers, QueryTriggerInteraction.Ignore) && !block.transform.IsChildOf(transform)) continue;
+            best = found.platform;
+            bestAngle = angle;
+            ledge = found;
+        }
+        return best;
+    }
+
+    // From the point where he looks: the edge above it, and a place behind that edge where he can stand.
+    private bool FindLedge(RaycastHit hit, Ray ray, out Ledge found)
+    {
+        found = new Ledge();
+        if (hit.distance <= 0f || IsTree(hit.collider)) return false; // 0 = the ray already started inside it
+
+        Vector3 fromPlayer = hit.point - (transform.position + Vector3.up);
+        if (Vector3.Dot(fromPlayer, ray.direction) <= 0f || fromPlayer.magnitude < 2f || fromPlayer.magnitude > platformRange) return false;
+
+        // He looks at the top itself: he lands there. From above only near an edge, so a floor below him is no target.
+        if (hit.normal.y > 0.5f)
+        {
+            if (!IsPlatform(hit.collider)) return false;
+            found.platform = hit.collider;
+            found.edge = hit.point;
+            found.stand = KeepOffEdge(hit.point) + Vector3.up * 0.05f;
+            if (found.stand.y < transform.position.y - 0.5f && !IsNearDrop(hit.point)) return false;
+            return HasRoom(found.stand) && IsWorthAHook(found.stand) && IsWayFree(found.stand + Vector3.up);
+        }
+
+        bool fromBelow = hit.normal.y < -0.5f;
+        Vector3 away = new Vector3(hit.normal.x, 0f, hit.normal.z);
+        if (fromBelow || away.magnitude < 0.3f) away = new Vector3(-fromPlayer.x, 0f, -fromPlayer.z);
+        if (away.sqrMagnitude < 0.0001f) return false;
+        away.Normalize();
+
+        // The top above that point. In the middle of a high wall there is none.
+        RaycastHit top;
+        Vector3 above = hit.point - away * 0.1f + Vector3.up * platformEdgeReach;
+        if (Physics.CheckSphere(above, 0.05f, aimLayers, QueryTriggerInteraction.Ignore)) return false;
+        if (!Physics.Raycast(above, Vector3.down, out top, platformEdgeReach + 0.1f, aimLayers, QueryTriggerInteraction.Ignore)) return false;
+        if (top.normal.y < 0.5f || !IsPlatform(top.collider)) return false;
+
+        found.platform = top.collider;
+        found.inward = -away;
+        if (!FindEdge(top.point, away, fromBelow ? platformUnderReach : 1f, out found.edge)) return false;
+        if (!FindStand(ref found) || !IsWorthAHook(found.stand)) return false;
+
+        // Under the edge like at a purple grip when it is high enough, otherwise he goes up at once.
+        Vector3 outside = found.edge + away * (controller.radius + 0.05f);
+        found.canHang = platformHang && found.edge.y - transform.position.y > hangDepth + 0.3f && HasRoom(outside + Vector3.down * hangDepth);
+        return IsWayFree(outside + Vector3.up * 0.1f);
+    }
+
+    // Not with half a foot in the air: a little away from the sides where the top ends.
+    private Vector3 KeepOffEdge(Vector3 top)
+    {
+        Vector3 push = Vector3.zero;
+        for (int angle = 0; angle < 360; angle += 45)
+        {
+            Vector3 side = Quaternion.Euler(0f, angle, 0f) * Vector3.forward;
+            if (!HasTop(top + side * 0.3f)) push -= side;
+        }
+        if (push.magnitude < 0.5f) return top;
+
+        RaycastHit floor;
+        Vector3 above = top + push.normalized * 0.3f + Vector3.up * 0.3f;
+        return Physics.Raycast(above, Vector3.down, out floor, 0.7f, aimLayers, QueryTriggerInteraction.Ignore) ? floor.point : top;
+    }
+
+    // From a point on the top sideways to where the top ends.
+    private bool FindEdge(Vector3 top, Vector3 away, float reach, out Vector3 edge)
+    {
+        float inside = 0f;
+        for (float far = 0.15f; far <= reach + 0.15f; far += 0.25f)
+        {
+            if (HasTop(top + away * far))
+            {
+                inside = far;
+                continue;
+            }
+
+            float outside = far;
+            for (int i = 0; i < 4; i++)
+            {
+                float middle = (inside + outside) * 0.5f;
+                if (HasTop(top + away * middle)) inside = middle;
+                else outside = middle;
+            }
+            edge = top + away * inside;
+            return true;
+        }
+
+        edge = top;
+        return false;
+    }
+
+    private bool HasTop(Vector3 place)
+    {
+        return Physics.Raycast(place + Vector3.up * 0.3f, Vector3.down, 0.7f, aimLayers, QueryTriggerInteraction.Ignore);
+    }
+
+    // Behind the edge, over a railing too, but never through a wall. A thin beam only has room close to its edge.
+    private bool FindStand(ref Ledge found)
+    {
+        Vector3 start = found.edge - found.inward * 0.1f + Vector3.up * 0.4f;
+        for (int i = 0; i < 4; i++)
+        {
+            float forward = i == 0 ? climbForward : i == 1 ? 0.3f : i == 2 ? 0.15f : climbForward + 0.4f;
+            if (Physics.Raycast(start, found.inward, forward + 0.1f, aimLayers, QueryTriggerInteraction.Ignore)) continue;
+
+            RaycastHit floor;
+            Vector3 above = start + found.inward * (forward + 0.1f);
+            if (!Physics.Raycast(above, Vector3.down, out floor, 1.8f, aimLayers, QueryTriggerInteraction.Ignore) || floor.normal.y < 0.5f) continue;
+            found.stand = floor.point + Vector3.up * 0.05f;
+            if (HasRoom(found.stand)) return true;
+        }
+        return false;
+    }
+
+    // Higher than he is, or on the other side of a gap. He can walk to everything else.
+    private bool IsWorthAHook(Vector3 stand)
+    {
+        Vector3 feet = transform.position;
+        if (stand.y - feet.y >= platformMinHeight) return true;
+
+        float low = Mathf.Min(stand.y, feet.y) + 0.5f;
+        for (int i = 1; i < 8; i++)
+        {
+            Vector3 place = Vector3.Lerp(feet, stand, i / 8f);
+            place.y = low;
+            if (!Physics.Raycast(place, Vector3.down, 2f, aimLayers, QueryTriggerInteraction.Ignore)) return true;
+        }
+        return false;
+    }
+
+    private bool IsNearDrop(Vector3 top)
+    {
+        for (int angle = 0; angle < 360; angle += 45)
+        {
+            Vector3 side = top + Quaternion.Euler(0f, angle, 0f) * Vector3.forward + Vector3.up * 0.3f;
+            if (!Physics.Raycast(side, Vector3.down, 1.8f, aimLayers, QueryTriggerInteraction.Ignore)) return true;
+        }
+        return false;
+    }
+
+    // The hook does not pull him through a wall. Branches in the way do not count.
+    private bool IsWayFree(Vector3 end)
+    {
+        RaycastHit block;
+        Vector3 head = transform.position + Vector3.up * 1.5f;
+        if (!Physics.Linecast(head, end, out block, aimLayers, QueryTriggerInteraction.Ignore)) return true;
+        return block.transform.IsChildOf(transform) || IsTree(block.collider);
+    }
+
+    private bool HasRoom(Vector3 feet)
+    {
+        float radius = controller.radius * 0.8f;
+        Vector3 low = feet + Vector3.up * (radius + 0.05f);
+        Vector3 high = feet + Vector3.up * (controller.height - radius);
+        int count = Physics.OverlapCapsuleNonAlloc(low, high, radius, nearby, aimLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (!nearby[i].transform.IsChildOf(transform)) return false;
+        }
+        return true;
+    }
+
 
     // Finds the wood the player looks at and the exact point where the hook will hit it.
     private Collider FindTree(Ray ray)
@@ -646,10 +934,12 @@ public class PlayerInteraction : MonoBehaviour
             // He stays where he hangs while the hook comes back, then Update shoots at this spot.
             Vector3 point = hookPoint;
             Vector3 normal = hookNormal;
+            Ledge place = ledge;
             ReleaseHook();
             nextSpot = spot;
             nextPoint = point;
             nextNormal = normal;
+            nextLedge = place;
         }
         else if (reloadLeft <= 0f)
         {
@@ -675,6 +965,7 @@ public class PlayerInteraction : MonoBehaviour
         if (rope != null) rope.enabled = false;
         currentSpot = spot;
         nextSpot = null;
+        hangsOnPlatform = false;
         vaultStep = VaultStep.None;
         jumpsOverBox = false;
 
@@ -739,6 +1030,31 @@ public class PlayerInteraction : MonoBehaviour
             StartMove(place, Quaternion.LookRotation(-away), normalScale, time, hangsOnTree ? 0f : 1f, InteractionState.OnBranch);
             ShootHook(hookPoint);
         }
+        else if (IsPlatform(spot))
+        {
+            if (cameraRig != null) cameraRig.StopPeek();
+
+            ledgeEdge = ledge.edge;
+            ledgeTop = ledge.edge.y;
+            ledgeInward = ledge.inward;
+            climbEnd = ledge.stand;
+            hangsOnPlatform = ledge.canHang;
+            float time = Mathf.Max(pullTime, Vector3.Distance(from, ledge.stand) / Mathf.Max(0.01f, branchPullSpeed));
+            if (ledge.canHang)
+            {
+                // Under the edge, like at a purple grip. Space climbs up.
+                Vector3 end = ledgeEdge - ledgeInward * (controller.radius + 0.05f) + Vector3.down * hangDepth;
+                StartMove(end, Quaternion.LookRotation(ledgeInward), normalScale, time, 0f, InteractionState.Hanging);
+            }
+            else
+            {
+                Vector3 way = ledge.stand - from;
+                way.y = 0f;
+                Quaternion facing = way.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(way) : transform.rotation;
+                StartMove(ledge.stand, facing, normalScale, time, 1f, InteractionState.Free);
+            }
+            ShootHook(ledge.edge);
+        }
         else
         {
             if (cameraRig != null) cameraRig.StopPeek();
@@ -746,6 +1062,7 @@ public class PlayerInteraction : MonoBehaviour
             ledgeTop = box.max.y;
             ledgeEdge = new Vector3(edge.x, ledgeTop, edge.z);
             ledgeInward = -outward;
+            climbEnd = ledgeEdge + ledgeInward * climbForward + Vector3.up * 0.05f;
 
             Vector3 end = ledgeEdge + outward * (controller.radius + 0.05f);
             end.y = ledgeTop - hangDepth;
@@ -841,12 +1158,9 @@ public class PlayerInteraction : MonoBehaviour
 
     private void StartClimb()
     {
-        Vector3 end = ledgeEdge + ledgeInward * climbForward;
-        end.y = ledgeTop + 0.05f;
-
         ReleaseHook();
         jumpsOverBox = false;
-        StartMove(end, transform.rotation, normalScale, climbTime, 0.3f, InteractionState.Free);
+        StartMove(climbEnd, transform.rotation, normalScale, climbTime, 0.3f, InteractionState.Free);
         state = InteractionState.Climbing;
         Say(climbWord, transform.position + Vector3.up * 1.8f);
     }
@@ -1205,6 +1519,19 @@ public class PlayerInteraction : MonoBehaviour
 
     // ---------- Rope ----------
 
+    /// <summary>For IntelHook: the rope goes from the gun to this point.</summary>
+    public void ShowRope(Vector3 end)
+    {
+        ropeAnchor = end;
+        ropeTimer = ropeShootTime;
+        if (rope != null) rope.enabled = true;
+    }
+
+    public void HideRope()
+    {
+        if (rope != null) rope.enabled = false;
+    }
+
     private Vector3 GetRopeStart()
     {
         if (ropeOrigin != null) return ropeOrigin.position;
@@ -1233,7 +1560,7 @@ public class PlayerInteraction : MonoBehaviour
     private void OnGUI()
     {
         string text = "";
-        if (target != null) text = IsHidingSpot(target) ? hidePrompt : IsTree(target) ? branchPrompt : hangPrompt;
+        if (target != null) text = IsHidingSpot(target) ? hidePrompt : IsTree(target) ? branchPrompt : IsPlatform(target) ? platformPrompt : hangPrompt;
         else if (state == InteractionState.Hidden) text = hiddenHint;
         else if (state == InteractionState.Hanging) text = hangingHint;
         else if (state == InteractionState.OnBranch) text = hangsOnTree ? treeHangHint : branchHint;

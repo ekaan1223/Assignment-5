@@ -152,7 +152,7 @@ public class AlarmSystem : MonoBehaviour
     public bool IsBondVisible()
     {
         if (!isRunning || health.isDead) return false;
-        bool isHidden = interaction.IsGoingToHide || interaction.IsHiding || interaction.state == InteractionState.Hanging;
+        bool isHidden = interaction.IsGoingToHide || interaction.IsHiding || (interaction.state == InteractionState.Hanging && !interaction.hangsOnPlatform);
         return !isHidden;
     }
 

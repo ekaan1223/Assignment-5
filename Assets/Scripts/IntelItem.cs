@@ -13,6 +13,8 @@ public class IntelItem : MonoBehaviour
     [Header("References (Inspector'dan ata)")]
     [Tooltip("Görünen obje. Toplanınca ya da yanınca kapanır.")]
     public GameObject visual;
+    [Tooltip("Belgenin kendi Collider'ı. Kanca bunun ortasına nişan alır.")]
+    public Collider body;
     [Tooltip("Boşsa yanarken yazı çıkmaz.")]
     public ComicWords comicWords;
 
@@ -20,6 +22,9 @@ public class IntelItem : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public IntelState state = IntelState.Waiting;
+
+    private bool wasPulled;
+    private Vector3 startPosition;
 
     private void Start()
     {
@@ -42,8 +47,29 @@ public class IntelItem : MonoBehaviour
         return true;
     }
 
+    /// <summary>The middle of what he sees.</summary>
+    public Vector3 Middle
+    {
+        get { return body != null ? body.bounds.center : transform.position; }
+    }
+
+    /// <summary>The hook takes it from its place (IntelHook).</summary>
+    public void StartPull()
+    {
+        if (!wasPulled) startPosition = transform.position;
+        wasPulled = true;
+    }
+
+    /// <summary>Back to its place, when the hook did not bring it to Bond.</summary>
+    public void PutBack()
+    {
+        if (wasPulled) transform.position = startPosition;
+        wasPulled = false;
+    }
+
     public void ResetItem()
     {
+        PutBack();
         state = IntelState.Waiting;
         if (visual != null) visual.SetActive(true);
     }
