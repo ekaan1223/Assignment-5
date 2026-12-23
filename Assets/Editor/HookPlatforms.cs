@@ -86,6 +86,7 @@ public static class HookPlatforms
         if (interaction.hidingSpots.Contains(shape) || interaction.holdingPoints.Contains(shape)) return true;
         if (interaction.forest != null && shape.transform.IsChildOf(interaction.forest)) return true;
         if (shape.transform.IsChildOf(interaction.transform)) return true;
+        if (shape.transform.root.name == "EscapeTunnel") return true; // he walks there, the hook has nothing to hold on to
         return shape.GetComponentInParent<EnemyGuard>(true) || shape.GetComponentInParent<Hostage>(true) || shape.GetComponentInParent<IntelItem>(true)
             || shape.GetComponentInParent<KeyPickup>(true) || shape.GetComponentInParent<LockedGate>(true) || shape.GetComponentInParent<SkydiveIntro>(true);
     }
