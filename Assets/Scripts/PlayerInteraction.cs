@@ -79,7 +79,9 @@ public class PlayerInteraction : MonoBehaviour
     public LayerMask aimLayers = ~0;
 
     [Header("Hide")]
-    [Tooltip("Kutuya atılma süresi (saniye).")]
+    [Tooltip("E ile saklanmaya giderken koşma hızı (metre/saniye). Koşu animasyonu da bu hıza uyar.")]
+    public float hideRunSpeed = 14f;
+    [Tooltip("Vault yapmadan kutuya gidiş en fazla bu kadar sürer (saniye). Kısa yol, Hide Run Speed ile daha da kısa sürer.")]
     public float dashTime = 0.3f;
     [Tooltip("Atılırken yerden ne kadar kalkıyor (metre).")]
     public float dashArcHeight = 0.4f;
@@ -103,8 +105,6 @@ public class PlayerInteraction : MonoBehaviour
     public float leanSpeed = 6f;
 
     [Header("Vault (kutu, karakter ile arka noktanın arasındaysa üstünden atlar)")]
-    [Tooltip("Kutuya koşma hızı (metre/saniye).")]
-    public float vaultRunSpeed = 6f;
     [Tooltip("Kutunun ön yüzüne bu kadar kalınca vault başlar (metre). Daha yakınsa önce kısa bir geri adım atar.")]
     public float vaultStartDistance = 0.45f;
     [Tooltip("Kutuya bundan yakınsa önce geri adım atar. Geri adımın süresi (saniye).")]
@@ -215,12 +215,28 @@ public class PlayerInteraction : MonoBehaviour
     public VaultStep vaultStep = VaultStep.None;
     [Tooltip("Vault klibinin neresinde. 0 = başı, 1 = sonu.")]
     public float vaultClipTime;
+    [Tooltip("Saklanmaya giderkenki gerçek koşma hızı (metre/saniye). 0 = koşmuyor, bir şeyin üstünden atlıyor.")]
+    public float hideMoveSpeed;
     [Tooltip("Açık: ağaçta asılı. Kapalı: dalın üstünde duruyor.")]
     public bool hangsOnTree;
     [Tooltip("Açık: kanca ağacın alçak bir yerinde, ayakları yere değiyor. Asılma yerine duruş pozu oynar.")]
     public bool standsUnderHook;
     [Tooltip("Silahın dolmasına kalan süre (saniye).")]
     public float reloadLeft;
+
+    // Read only, for the other scripts (the soldiers read them through their Inspector link to this component).
+
+    /// <summary>On the way to a hiding place: running to the box, vaulting over it or turning around behind it.</summary>
+    public bool IsGoingToHide => state == InteractionState.Dashing;
+
+    /// <summary>In a hiding place, behind a box.</summary>
+    public bool IsHiding => state == InteractionState.Hidden;
+
+    /// <summary>The hook pulls him to a place that is higher than where he shot it. True from the shot until he arrives.</summary>
+    public bool IsPulledUp => state == InteractionState.Grappling && moveEnd.y > moveStart.y;
+
+    /// <summary>Crouching with the crouch key. Not true behind a box, that is IsHiding.</summary>
+    public bool IsCrouching => player != null && player.isCrouching;
 
     private Vector3 normalScale;
     private float longestSpot;
@@ -701,7 +717,9 @@ public class PlayerInteraction : MonoBehaviour
 
             // No room for a vault: the quick dash, and if a box is in the way it goes over it.
             jumpsOverBox = boxInBetween && CoverInWay(from, end, box);
-            float time = jumpsOverBox ? vaultDuration * 0.5f : dashTime;
+            float distance = Vector3.Distance(from, end);
+            float time = jumpsOverBox ? vaultDuration * 0.5f : Mathf.Min(dashTime, distance / Mathf.Max(0.01f, hideRunSpeed));
+            hideMoveSpeed = jumpsOverBox ? 0f : distance / Mathf.Max(0.01f, time);
             float arc = jumpsOverBox ? Mathf.Max(dashArcHeight, box.max.y + 0.1f - (from.y + end.y) * 0.5f) : dashArcHeight;
             StartMove(end, facing, crouched, time, arc, InteractionState.Hidden);
             Say(jumpsOverBox ? vaultWord : hideWord, from + Vector3.up * 1.5f);
@@ -1097,10 +1115,11 @@ public class PlayerInteraction : MonoBehaviour
     {
         // moveStart, turnStart and scaleStart: where he is now. moveEnd, turnEnd and scaleEnd: hidden behind the box.
         Vector3 way = vaultStart - transform.position;
-        float time = way.magnitude / Mathf.Max(0.01f, vaultRunSpeed);
+        float time = way.magnitude / Mathf.Max(0.01f, hideRunSpeed);
         if (Vector3.Dot(way, vaultDirection) < 0f) time = Mathf.Max(time, vaultStepBackTime);
         StartMove(end, facing, endScale, time, 0f, InteractionState.Hidden);
         vaultClipTime = 0f;
+        hideMoveSpeed = way.magnitude / moveDuration;
         vaultStep = VaultStep.Run;
     }
 
@@ -1115,8 +1134,9 @@ public class PlayerInteraction : MonoBehaviour
             transform.position = Vector3.Lerp(moveStart, vaultStart, t);
             Vector3 way = vaultStart - moveStart;
             way.y = 0f;
-            Quaternion wanted = way.magnitude > 0.1f && Vector3.Dot(way, vaultDirection) > 0f && t < 1f ? Quaternion.LookRotation(way) : forward;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, wanted, player.turnSpeed * Time.deltaTime);
+            Quaternion wanted = way.magnitude > 0.1f && Vector3.Dot(way, vaultDirection) > 0f ? Quaternion.LookRotation(way) : forward;
+            // He looks where he runs after a third of the way, however fast that is.
+            transform.rotation = Quaternion.Slerp(turnStart, wanted, Mathf.Clamp01(t * 3f));
             transform.localScale = Vector3.Lerp(scaleStart, normalScale, t);
             if (t < 1f) return;
 

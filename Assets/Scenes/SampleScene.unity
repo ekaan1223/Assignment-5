@@ -506958,7 +506958,7 @@ MonoBehaviour:
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
-    clipSpeed: 1.75
+    clipSpeed: 1.25
   - pose: 7
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
@@ -506966,7 +506966,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 8
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: 0, z: -0.15}
     modelTurn: 0
     clipSpeed: 0
   - pose: 9
@@ -507034,6 +507034,16 @@ MonoBehaviour:
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 4.5
+  - pose: 24
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
+  - pose: 25
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
   gunPoses:
   - pose: 0
     useClip: 1
@@ -507069,7 +507079,7 @@ MonoBehaviour:
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
-    clipSpeed: 2.364178
+    clipSpeed: 1.25
   - pose: 7
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
@@ -507077,7 +507087,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 8
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: 0, z: -0.15}
     modelTurn: 0
     clipSpeed: 0
   - pose: 9
@@ -507145,6 +507155,16 @@ MonoBehaviour:
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 4.284924
+  - pose: 24
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
+  - pose: 25
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
   poseParameter: Pose
   speedParameter: MoveSpeed
   vaultParameter: VaultTime

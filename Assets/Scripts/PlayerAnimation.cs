@@ -25,7 +25,9 @@ public enum PlayerPose
     Dive = 19,
     AimStand = 20,
     AimWalk = 21,
-    AimRun = 22
+    AimRun = 22,
+    CrouchDown = 24,
+    StandUp = 25
 }
 
 /// <summary>One line of the list: who moves the bones in this pose, the clip or the old code.</summary>
@@ -77,6 +79,8 @@ public class PlayerAnimation : MonoBehaviour
     public string speedParameter = "MoveSpeed";
     [Tooltip("Vault klibinin neresinde olduğu (0-1). Klip böylece gövdenin yoluyla hep aynı anda gider.")]
     public string vaultParameter = "VaultTime";
+    [Tooltip("Eğilme ve ayağa kalkma kliplerinin neresinde olduğu (0-1).")]
+    public string crouchParameter = "CrouchTime";
     [Tooltip("Silahlı pozların Pose sayısı bu kadar büyüktür. Animator Controller ile aynı olmalı.")]
     public int gunPoseNumber = 100;
 
@@ -87,6 +91,10 @@ public class PlayerAnimation : MonoBehaviour
     public float jumpUpSpeed = 1f;
     [Tooltip("Ayak yerden bu kadar süre kesilince düşme pozu başlar (saniye). Merdivende titremesin diye.")]
     public float fallDelay = 0.15f;
+    [Tooltip("Dururken eğilme klibinin süresi (saniye). Klip bu süreye sığar.")]
+    public float crouchDownTime = 0.35f;
+    [Tooltip("Dururken eğilmeden ayağa kalkma klibinin süresi (saniye).")]
+    public float standUpTime = 0.35f;
     [Tooltip("Poz değişince modelin yeni yerine ve yönüne geçme hızı. Büyük = hızlı.")]
     public float modelBlendSpeed = 15f;
 
@@ -101,6 +109,7 @@ public class PlayerAnimation : MonoBehaviour
     private float airTime;
     private float moveSpeed;
     private float standHeight;
+    private float crouchAmount; // 0 = standing, 1 = down
     private Vector3 modelPosition;
     private Vector3 modelScale;
     private Quaternion modelRotation;
@@ -143,6 +152,10 @@ public class PlayerAnimation : MonoBehaviour
         if (cameraRig == null) Debug.LogWarning("PlayerAnimation: Camera Rig boş, sağ tıkta nişan pozları oynamaz.", this);
         if (skydive == null) Debug.LogWarning("PlayerAnimation: Skydive boş, düşüş ve paraşüt pozları oynamaz.", this);
 
+        foreach (PlayerPose change in new[] { PlayerPose.CrouchDown, PlayerPose.StandUp })
+        {
+            if (FindRow(change, false) == null || FindRow(change, true) == null) Debug.LogWarning("PlayerAnimation: Poses ya da Gun Poses listesinde " + change + " satırı yok, eğilip kalkma klibi oynamaz.", this);
+        }
         if (gunPoses.Count == 0) Debug.LogWarning("PlayerAnimation: Gun Poses boş, silah eldeyken animasyon oynamaz.", this);
 
         standHeight = transform.localScale.y;
@@ -187,6 +200,8 @@ public class PlayerAnimation : MonoBehaviour
         animator.SetInteger(poseParameter, (int)pose + (isArmed ? gunPoseNumber : 0));
         animator.SetFloat(speedParameter, row.clipSpeed > 0f ? moveSpeed / row.clipSpeed : 1f);
         if (pose == PlayerPose.Vault) animator.SetFloat(vaultParameter, interaction.vaultClipTime);
+        if (pose == PlayerPose.CrouchDown) animator.SetFloat(crouchParameter, crouchAmount);
+        if (pose == PlayerPose.StandUp) animator.SetFloat(crouchParameter, 1f - crouchAmount);
 
         // The old code makes the whole player shorter to crouch. The model keeps its full height: the clip is shown as it is.
         float blend = 1f - Mathf.Exp(-modelBlendSpeed * Time.deltaTime);
@@ -228,6 +243,10 @@ public class PlayerAnimation : MonoBehaviour
     {
         moveSpeed = 0f;
 
+        // Goes on while he walks too, so a clip never starts from the wrong height.
+        bool isDown = player.isCrouching || interaction.state == InteractionState.Hidden;
+        crouchAmount = Mathf.MoveTowards(crouchAmount, isDown ? 1f : 0f, Time.deltaTime / Mathf.Max(0.01f, isDown ? crouchDownTime : standUpTime));
+
         if (skydive != null && skydive.enabled)
         {
             switch (skydive.state)
@@ -248,7 +267,7 @@ public class PlayerAnimation : MonoBehaviour
         switch (interaction.state)
         {
             case InteractionState.Dashing: return ReadDash();
-            case InteractionState.Hidden: return PlayerPose.Hide;
+            case InteractionState.Hidden: return IsAiming() ? PlayerPose.Kneel : PlayerPose.Hide;
             case InteractionState.Grappling: return PlayerPose.GrapplePull;
             case InteractionState.Hanging: return PlayerPose.Hang;
             case InteractionState.Climbing: return PlayerPose.Climb;
@@ -263,18 +282,20 @@ public class PlayerAnimation : MonoBehaviour
         return ReadWalking();
     }
 
-    // To a box to hide behind. If he vaults: run to it, over it, then hide.
+    // To a box to hide behind: he runs. If he vaults: run to it, over it, then hide.
     private PlayerPose ReadDash()
     {
         switch (interaction.vaultStep)
         {
             case VaultStep.Run:
-                moveSpeed = interaction.vaultRunSpeed;
+                moveSpeed = interaction.hideMoveSpeed;
                 return PlayerPose.Run;
             case VaultStep.Over: return PlayerPose.Vault;
             case VaultStep.Turn: return PlayerPose.Hide;
         }
-        return PlayerPose.Dash;
+        if (interaction.hideMoveSpeed <= 0f) return PlayerPose.Dash; // over something without a vault
+        moveSpeed = interaction.hideMoveSpeed;
+        return PlayerPose.Run;
     }
 
     private PlayerPose ReadWalking()
@@ -293,9 +314,18 @@ public class PlayerAnimation : MonoBehaviour
 
         moveSpeed = new Vector2(velocity.x, velocity.z).magnitude;
         bool moving = moveSpeed > moveThreshold;
-        if (player.isCrouching) return moving ? PlayerPose.CrouchWalk : PlayerPose.Crouch;
         bool aiming = IsAiming();
-        if (!moving) return aiming ? PlayerPose.AimStand : PlayerPose.Stand;
+        if (player.isCrouching)
+        {
+            if (moving) return PlayerPose.CrouchWalk;
+            if (aiming) return PlayerPose.Kneel; // the gun is up only in the pistol clip
+            return crouchAmount < 1f && FindRow(PlayerPose.CrouchDown, interaction.hasGrappleGun) != null ? PlayerPose.CrouchDown : PlayerPose.Crouch;
+        }
+        if (!moving)
+        {
+            if (aiming) return PlayerPose.AimStand;
+            return crouchAmount > 0f && FindRow(PlayerPose.StandUp, interaction.hasGrappleGun) != null ? PlayerPose.StandUp : PlayerPose.Stand;
+        }
         if (player.isSprinting) return aiming ? PlayerPose.AimRun : PlayerPose.Run;
         return aiming ? PlayerPose.AimWalk : PlayerPose.Walk;
     }

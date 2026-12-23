@@ -37,10 +37,10 @@ public class BondAnimations : EditorWindow
                 case PlayerPose.Vault: return new[] { "vaultoverbox", "pistoljump" };
                 case PlayerPose.Climb: return new[] { "pistoljump" };
                 case PlayerPose.Fall: return new[] { "pistoljump" };
-                case PlayerPose.Crouch: return new[] { "pistolkneelingidle" };
-                case PlayerPose.Hide: return new[] { "pistolkneelingidle" };
+                case PlayerPose.Crouch: return new[] { "crouchidle01", "pistolkneelingidle" };
+                case PlayerPose.Hide: return new[] { "crouchidle01", "pistolkneelingidle" };
                 case PlayerPose.Kneel: return new[] { "pistolkneelingidle" };
-                case PlayerPose.CrouchWalk: return new[] { "pistolcrouchwalk", "crouchedwalking", "walkcrouchingforward", "pistolwalk" };
+                case PlayerPose.CrouchWalk: return new[] { "crouchwalkforward", "pistolcrouchwalk", "crouchedwalking", "walkcrouchingforward", "pistolwalk" };
             }
         }
 
@@ -55,7 +55,11 @@ public class BondAnimations : EditorWindow
             case PlayerPose.Fall: return new[] { "jumping", "sprint" };
             case PlayerPose.Vault: return new[] { "vaultoverbox", "jumping", "sprint" };
             case PlayerPose.Climb: return new[] { "jumping", "sprint" };
-            case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "walkcrouchingforward", "swaggerwalk" };
+            case PlayerPose.Crouch: return new[] { "crouchidle01", "idle" };
+            case PlayerPose.Hide: return new[] { "crouchidle01", "idle" };
+            case PlayerPose.CrouchDown: return new[] { "standingtocrouch" };
+            case PlayerPose.StandUp: return new[] { "crouchtostanding" };
+            case PlayerPose.CrouchWalk: return new[] { "crouchwalkforward", "crouchedwalking", "walkcrouchingforward", "swaggerwalk" };
             case PlayerPose.Slide: return new[] { "flying" };
             case PlayerPose.Dive: return new[] { "flying" };
             case PlayerPose.FreeFall: return new[] { "falling" };
@@ -82,7 +86,13 @@ public class BondAnimations : EditorWindow
     // One movement (a jump, a swing on the rope): played once, and the clip's own height is thrown away.
     static bool PlaysOnce(PlayerPose pose)
     {
-        return pose == PlayerPose.Jump || pose == PlayerPose.Vault || pose == PlayerPose.Climb || pose == PlayerPose.GrapplePull || pose == PlayerPose.AirHold;
+        return pose == PlayerPose.Jump || pose == PlayerPose.Vault || pose == PlayerPose.Climb || pose == PlayerPose.GrapplePull || pose == PlayerPose.AirHold || ChangesHeight(pose);
+    }
+
+    // Going down and standing up again: played once, but the height of the clip stays.
+    static bool ChangesHeight(PlayerPose pose)
+    {
+        return pose == PlayerPose.CrouchDown || pose == PlayerPose.StandUp;
     }
 
     string sourceFolder = "";
@@ -419,6 +429,12 @@ public class BondAnimations : EditorWindow
             controller.AddParameter("VaultTime", AnimatorControllerParameterType.Float);
         }
 
+        // The same for going down and standing up, from PlayerAnimation.
+        if (!System.Array.Exists(controller.parameters, parameter => parameter.name == "CrouchTime"))
+        {
+            controller.AddParameter("CrouchTime", AnimatorControllerParameterType.Float);
+        }
+
         // One state per pose. "Any State" goes to the state whose number is in Pose.
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
         foreach (bool armed in new[] { false, true })
@@ -437,6 +453,11 @@ public class BondAnimations : EditorWindow
                 if (pose == PlayerPose.Vault)
                 {
                     state.timeParameter = "VaultTime";
+                    state.timeParameterActive = true;
+                }
+                if (ChangesHeight(pose))
+                {
+                    state.timeParameter = "CrouchTime";
                     state.timeParameterActive = true;
                 }
                 AnimatorStateTransition transition = machine.AddAnyStateTransition(state);
@@ -534,7 +555,7 @@ public class BondAnimations : EditorWindow
 
                 // The height of a jump comes from the Character Controller, so the clip's own height is not added to it.
                 // The vault keeps it: only the difference to the height of the box is added.
-                clip.lockRootHeightY = pose == PlayerPose.Vault || (!PlaysOnce(pose) && !FallsInPlace(pose));
+                clip.lockRootHeightY = pose == PlayerPose.Vault || ChangesHeight(pose) || (!PlaysOnce(pose) && !FallsInPlace(pose));
                 clip.keepOriginalPositionY = true;
                 clip.heightFromFeet = false;
 
