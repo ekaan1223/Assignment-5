@@ -49,6 +49,8 @@ public class SkydiveIntro : MonoBehaviour
     public LineRenderer rope;
     [Tooltip("Sahnedeki GameAudio objesi. Boşsa bu bölümde ses çalmaz.")]
     public GameAudio sounds;
+    [Tooltip("Bond ölünce açılan ekran. Boşsa düşüş kendiliğinden baştan başlar.")]
+    public DeathScreen deathScreen;
     [Tooltip("Sahnedeki BriefingScreen objesi. Boşsa M'in brief'leri oynamaz.")]
     public BriefingScreen briefingScreen;
     [Tooltip("Düşerken üstüne gelen yanan enkaz. Boşsa enkaz gelmez.")]
@@ -408,6 +410,14 @@ public class SkydiveIntro : MonoBehaviour
         {
             freezeLeft -= Time.unscaledDeltaTime;
             if (InteractPressed()) pressedInFreeze = true; // the key is not lost
+            return;
+        }
+
+        // It is black: the death screen asks, and the fall starts again after Replay.
+        if (state == SkydiveState.Restarting && fade >= 1f)
+        {
+            SetWind(0f);
+            if (deathScreen == null || deathScreen.Ask()) RestartFall();
             return;
         }
 

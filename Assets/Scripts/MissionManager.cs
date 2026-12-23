@@ -13,7 +13,7 @@ public enum MissionState
 
 /// <summary>
 /// The mission: reach the castle, take the intel, rescue the prisoners. It starts when Bond has landed.
-/// No health left or all hostages dead: it fails and starts again at the castle entrance, not in the plane.
+/// No health left (DeathScreen) or all hostages dead: it fails and starts again at the castle entrance, not in the plane.
 /// Before Bond has reached the castle it starts again where he landed.
 /// The first hostage at a drop point completes it; the player can still go back for the others.
 /// Every reference is assigned in the Inspector.
@@ -33,6 +33,8 @@ public class MissionManager : MonoBehaviour
     [Tooltip("Boşsa görev oyun başlar başlamaz başlar.")]
     public SkydiveIntro skydive;
     public SubtitleScreen subtitles;
+    [Tooltip("Bond ölünce açılan ekran. Boşsa eski yazılı ekran çıkar.")]
+    public DeathScreen deathScreen;
     [Tooltip("Kaleye ulaştıktan sonra kaybedince buradan başlar (kalenin girişi).")]
     public Transform restartPoint;
     [Tooltip("Kaleye ulaşmadan kaybedince buradan başlar (iniş yeri).")]
@@ -92,6 +94,7 @@ public class MissionManager : MonoBehaviour
         }
         if (skydive == null) Debug.LogWarning("MissionManager: Skydive boş, görev hemen başlar.", this);
         if (subtitles == null) Debug.LogWarning("MissionManager: Subtitles boş.", this);
+        if (deathScreen == null) Debug.LogWarning("MissionManager: Death Screen boş, Bond ölünce sade ekran çıkar.", this);
         if (weapons == null) Debug.LogWarning("MissionManager: Weapons boş, yeniden başlayınca susturucu yenilenmez.", this);
         if (forestRestartPoint == null || castleLine == null)
         {
@@ -122,6 +125,11 @@ public class MissionManager : MonoBehaviour
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || AudioListener.pause) return;
+        if (HasDeathScreen)
+        {
+            if (deathScreen.Ask()) Restart();
+            return;
+        }
         if (keyboard[continueKey].wasPressedThisFrame)
         {
             if (state == MissionState.Failed) Restart();
@@ -131,6 +139,12 @@ public class MissionManager : MonoBehaviour
         {
             GoOn();
         }
+    }
+
+    // Bond himself is dead. When only the hostages are lost the plain screen says so.
+    private bool HasDeathScreen
+    {
+        get { return deathScreen != null && state == MissionState.Failed && health.isDead; }
     }
 
     private void Count()
@@ -218,7 +232,7 @@ public class MissionManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (state == MissionState.NotStarted) return;
+        if (state == MissionState.NotStarted || HasDeathScreen) return;
 
         if (textStyle == null)
         {

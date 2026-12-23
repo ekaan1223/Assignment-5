@@ -363,6 +363,8 @@ public class EnemyGuard : MonoBehaviour
             return;
         }
 
+        if (alarm.isBondSafe) return; // the camera shows the secret place: nobody gets surer meanwhile
+
         // Near = soon, far = slowly. NoticeMarker shows it above him; "!" when he is sure.
         notice += Time.deltaTime / CurrentNoticeTime();
         if (notice < 1f) return;
@@ -764,7 +766,7 @@ public class EnemyGuard : MonoBehaviour
         alarm.PlayFrom(this, alarm.shotSounds);
         float distance = Vector3.Distance(transform.position, bond.position);
         float chance = Mathf.Lerp(hitChanceNear, hitChanceFar, distance / Mathf.Max(0.1f, viewDistance * alertViewMultiplier));
-        bool isHit = Random.value <= chance;
+        bool isHit = Random.value <= chance && !alarm.isBondSafe;
         if (tracer != null) tracer.Fire(isHit ? BondChest() : MissPlace());
         if (isHit) alarm.HurtBond(damage);
     }

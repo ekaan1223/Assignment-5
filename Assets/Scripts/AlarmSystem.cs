@@ -100,6 +100,11 @@ public class AlarmSystem : MonoBehaviour
     [Tooltip("Ses kaydı yokken bir harfin ekranda kaldığı süre (saniye). Kayıt varsa sözler kaydın süresine yayılır.")]
     public float secretSecondsPerLetter = 0.07f;
 
+    [Tooltip("Gizli geçidin ünlemi. Boşsa kamera oraya dönmez.")]
+    public SecretPlaceMarker secretPlace;
+    [Tooltip("Kaçıncı söz başlarken kamera oraya döner (0 = ilk söz).")]
+    public int secretPlaceLine = 1;
+
     [Header("Look")]
     public string alarmText = "ALARM";
     public string hidingText = "STAY OUT OF SIGHT";
@@ -124,6 +129,8 @@ public class AlarmSystem : MonoBehaviour
     [Tooltip("Bond kaç saniyedir görünmüyor.")]
     public float unseenTime;
     public Vector3 lastSeenPosition;
+    [Tooltip("Açık: kamera gizli geçidi gösteriyor. Bond bu sırada vurulmaz ve fark edilmez. SecretPlaceMarker ayarlar.")]
+    public bool isBondSafe;
     [Tooltip("Sırrı söyleyen rehine. Boşsa daha kimse söylemedi.")]
     public Hostage secretTeller;
     [Tooltip("Sır söylendi: Bond gizli geçidi biliyor.")]
@@ -175,6 +182,7 @@ public class AlarmSystem : MonoBehaviour
         if (subtitles == null) Debug.LogWarning("AlarmSystem: Subtitles boş, askerlerin bağırışı görünmez.", this);
         if (comicWords == null) Debug.LogWarning("AlarmSystem: Comic Words boş, ?, ! ve BANG! görünmez.", this);
         if (shotSounds.clips.Count == 0 || alarmVoices.clips.Count == 0) Debug.LogWarning("AlarmSystem: Shot Sounds ya da Alarm Voices boş, askerler sessiz ateş eder / bağırır.", this);
+        if (secretPlace == null) Debug.LogWarning("AlarmSystem: Secret Place boş, rehine anlatırken kamera gizli geçide dönmez.", this);
         if (sounds == null) Debug.LogWarning("AlarmSystem: Sounds boş, vurulunca ses çalmaz.", this);
     }
 
@@ -319,7 +327,7 @@ public class AlarmSystem : MonoBehaviour
 
     public void HurtBond(float damage)
     {
-        if (!isRunning || !health.TakeDamage(damage)) return;
+        if (!isRunning || isBondSafe || !health.TakeDamage(damage)) return;
         if (sounds != null) sounds.PlayHurt(health.isDead);
     }
 
@@ -343,6 +351,7 @@ public class AlarmSystem : MonoBehaviour
         messageLeft = 0f;
         secretTeller = null;
         isSecretKnown = false;
+        if (secretPlace != null) secretPlace.Hide();
         foreach (EnemyGuard guard in guards)
         {
             if (guard != null) guard.BackToStart();
@@ -423,11 +432,12 @@ public class AlarmSystem : MonoBehaviour
 
         secretWait -= Time.deltaTime;
         if (secretWait > 0f) return;
-        if (secretIndex == 0 && secretVoice != null && sounds != null && sounds.effectSource != null) sounds.effectSource.PlayOneShot(secretVoice, secretVolume * sounds.masterVolume);
+        if (secretIndex == 0 && secretVoice != null && sounds != null) sounds.PlayTalk(secretVoice, secretVolume);
 
         string line = secretLines[secretIndex];
         secretWait = SecretSeconds(line);
         subtitles.Show(secretSpeaker, line, secretTeller.transform, secretWait);
+        if (secretIndex == secretPlaceLine && secretPlace != null) secretPlace.Show();
         secretIndex++;
         if (secretIndex >= secretLines.Count) isSecretKnown = true;
     }
