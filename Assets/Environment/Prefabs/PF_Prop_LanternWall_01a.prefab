@@ -134,8 +134,8 @@ Light:
   serializedVersion: 12
   m_Type: 2
   m_Color: {r: 1, g: 0.68, b: 0.36, a: 1}
-  m_Intensity: 2.6
-  m_Range: 10
+  m_Intensity: 4.2
+  m_Range: 15
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208
   m_CookieSize2D: {x: 0.5, y: 0.5}
