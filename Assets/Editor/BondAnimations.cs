@@ -66,7 +66,8 @@ public class BondAnimations : EditorWindow
             case PlayerPose.GrapplePull: return new[] { "swinging" };
             case PlayerPose.AirHold: return new[] { "swinging" };
             case PlayerPose.Hang: return new[] { "hangingidle" };
-            case PlayerPose.Parachute: return new[] { "hangingidle" };
+            case PlayerPose.Parachute: return new[] { "floating", "hangingidle" };
+            case PlayerPose.Blast: return new[] { "zombiedeath" };
             case PlayerPose.Takedown: return new[] { "doublelegtakedownattacker" };
         }
         return new[] { "idle", "breathingidle", "standingidle" };
@@ -90,10 +91,16 @@ public class BondAnimations : EditorWindow
         return pose == PlayerPose.Jump || pose == PlayerPose.Vault || pose == PlayerPose.Climb || pose == PlayerPose.GrapplePull || pose == PlayerPose.AirHold || pose == PlayerPose.Takedown || ChangesHeight(pose);
     }
 
+    // How far the clip is comes from PlayerAnimation, not from the time.
+    static bool FollowsCrouch(PlayerPose pose)
+    {
+        return pose == PlayerPose.CrouchDown || pose == PlayerPose.StandUp;
+    }
+
     // Going down and standing up again: played once, but the height of the clip stays.
     static bool ChangesHeight(PlayerPose pose)
     {
-        return pose == PlayerPose.CrouchDown || pose == PlayerPose.StandUp;
+        return FollowsCrouch(pose) || pose == PlayerPose.Blast;
     }
 
     string sourceFolder = "";
@@ -442,10 +449,12 @@ public class BondAnimations : EditorWindow
         {
             foreach (PlayerPose pose in System.Enum.GetValues(typeof(PlayerPose)))
             {
-                if (FindState(controller, pose, armed) != null) continue;
                 int number = (int)pose;
                 Vector3 place = new Vector3(350f + number / 10 * 250f + (armed ? 600f : 0f), number % 10 * 60f, 0f);
-                AnimatorState state = machine.AddState(StateName(pose, armed), place);
+                AnimatorState state = FindState(controller, pose, armed);
+                bool isNew = state == null;
+                if (isNew) state = machine.AddState(StateName(pose, armed), place);
+                // Also for old states: without these the feet slide, and the vault and the crouch do not fit the movement.
                 if (FollowsSpeed(pose))
                 {
                     state.speedParameter = "MoveSpeed";
@@ -456,11 +465,12 @@ public class BondAnimations : EditorWindow
                     state.timeParameter = "VaultTime";
                     state.timeParameterActive = true;
                 }
-                if (ChangesHeight(pose))
+                if (FollowsCrouch(pose))
                 {
                     state.timeParameter = "CrouchTime";
                     state.timeParameterActive = true;
                 }
+                if (!isNew) continue;
                 AnimatorStateTransition transition = machine.AddAnyStateTransition(state);
                 transition.AddCondition(AnimatorConditionMode.Equals, number + (armed ? gunPoseNumber : 0), "Pose");
                 transition.hasExitTime = false;

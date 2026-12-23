@@ -51,6 +51,8 @@ public class RockEscape : MonoBehaviour
     public Camera viewCamera;
     [Tooltip("Main Camera'daki Spy Vision. Boşsa casus görüşü açılmaz.")]
     public SpyVision spyVision;
+    [Tooltip("Sahnedeki GameAudio objesi. Boşsa duvara çarpma sesi çalmaz.")]
+    public GameAudio sounds;
 
     [Header("When (oyun saniyesi)")]
     [Tooltip("Kanca silahı alındıktan sonra ilk kayaya kadar serbest düşüş.")]
@@ -91,6 +93,16 @@ public class RockEscape : MonoBehaviour
     public Transform wall;
     [Tooltip("Duvarın parçaları. Çekilirken delinip savrulurlar.")]
     public List<Transform> wallPieces = new List<Transform>();
+    [Tooltip("Çarpınca parçaların Bond'un gittiği yöne savrulma payı (en az, en çok). 1 = kamyon kadar hızlı.")]
+    public Vector2 wallForward = new Vector2(0.35f, 0.8f);
+    [Tooltip("Parçaların çarpma noktasından etrafa savrulma hızı (metre/saniye, en az ve en çok).")]
+    public Vector2 wallSideways = new Vector2(6f, 16f);
+    [Tooltip("Parçaların aşağı savrulma hızı (metre/saniye, en az ve en çok).")]
+    public Vector2 wallDown = new Vector2(4f, 14f);
+    [Tooltip("Savrulan parçaların aşağı doğru hızlanması.")]
+    public float wallGravity = 10f;
+    [Tooltip("Savrulan parçalar bu kadar saniye sonra kaybolur.")]
+    public float wallFlyTime = 5f;
     [Tooltip("Arkadan gelen, kanca atılınca Bond'u paraşüte çeken parça.")]
     public Transform towPiece;
     public string towText = "HOOK THE TRUCK!";
@@ -173,6 +185,8 @@ public class RockEscape : MonoBehaviour
     private Vector3[] wallHome;
     private Quaternion[] wallHomeTurn;
     private Vector3[] wallVelocity;
+    private Vector3[] wallSpin; // degrees per second
+    private float[] wallDelay; // the far pieces fly a moment later
     private float wallLeft;
     private float wallDistance;
     private float towDone;
@@ -200,11 +214,14 @@ public class RockEscape : MonoBehaviour
             return;
         }
         if (spyVision == null) Debug.LogWarning("RockEscape: Spy Vision boş, sahnelerde casus görüşü açılmaz.", this);
+        if (sounds == null) Debug.LogWarning("RockEscape: Sounds boş, kamyonun duvara çarpma sesi çalmaz.", this);
         if (!HasWall()) Debug.LogWarning("RockEscape: Wall ya da Tow Piece boş, önü kapatan çöpler gelmez ve Bond paraşüte çekilmez.", this);
 
         wallHome = new Vector3[wallPieces.Count];
         wallHomeTurn = new Quaternion[wallPieces.Count];
         wallVelocity = new Vector3[wallPieces.Count];
+        wallSpin = new Vector3[wallPieces.Count];
+        wallDelay = new float[wallPieces.Count];
         for (int i = 0; i < wallPieces.Count; i++)
         {
             wallHome[i] = wallPieces[i].localPosition;
@@ -452,7 +469,7 @@ public class RockEscape : MonoBehaviour
             towDone += distance;
             towPiece.position += towDirection * distance;
             towPiece.rotation = Quaternion.Slerp(towPiece.rotation, Quaternion.LookRotation(towDirection), 1f - Mathf.Exp(-3f * dt));
-            if (towDone > wallDistance - 3f && wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(towPiece.position, ahead * 15f);
+            if (towDone > wallDistance - 3f && wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(towPiece.position, ahead * towSpeedNow);
             if (towDone > wallDistance) StartBend();
         }
 
@@ -524,7 +541,7 @@ public class RockEscape : MonoBehaviour
     /// <summary>He let go of the rope: the piece falls on without him, on the same way.</summary>
     public void EndTow(Vector3 middle)
     {
-        if (wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(middle, ahead * 15f); // the way is free for him
+        if (wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(middle, ahead * 30f); // the way is free for him
         if (step != RockStep.Off) EndSlow();
         step = RockStep.Off;
         if (!towBends) StartBend();
@@ -541,14 +558,19 @@ public class RockEscape : MonoBehaviour
         flyingLeft = flyPastTime;
     }
 
-    // The pieces shoot away from the point where it was hit, the near ones faster.
+    // The pieces fly on the way of what hit them, away from that point and down. The near ones first and fastest.
     private void BreakWall(Vector3 point, Vector3 velocity)
     {
-        wallLeft = flyPastTime * 2f;
+        wallLeft = wallFlyTime;
+        if (sounds != null) sounds.PlayTruckCrash();
         for (int i = 0; i < wallPieces.Count; i++)
         {
             Vector3 away = Vector3.ProjectOnPlane(wallPieces[i].position - point, ahead);
-            wallVelocity[i] = velocity + away.normalized * (30f / (1f + away.magnitude * 0.15f));
+            float near = 1f / (1f + away.magnitude * 0.1f);
+            Vector3 side = (away.normalized + Random.insideUnitSphere * 0.5f) * Random.Range(wallSideways.x, wallSideways.y);
+            wallVelocity[i] = velocity * (Random.Range(wallForward.x, wallForward.y) * near) + side + Vector3.down * Random.Range(wallDown.x, wallDown.y);
+            wallSpin[i] = Random.onUnitSphere * Random.Range(90f, 420f);
+            wallDelay[i] = away.magnitude * 0.015f;
         }
     }
 
@@ -576,8 +598,11 @@ public class RockEscape : MonoBehaviour
         {
             for (int i = 0; i < wallPieces.Count; i++)
             {
+                wallDelay[i] -= dt;
+                if (wallDelay[i] > 0f) continue;
+                wallVelocity[i] += Vector3.down * (wallGravity * dt);
                 wallPieces[i].position += wallVelocity[i] * dt;
-                wallPieces[i].Rotate(new Vector3(Mathf.Sin(i), Mathf.Cos(i * 2f), 0.4f), spin * dt, Space.World);
+                wallPieces[i].Rotate(wallSpin[i] * dt, Space.World);
             }
             wallLeft -= dt;
             if (wallLeft <= 0f) wall.gameObject.SetActive(false);

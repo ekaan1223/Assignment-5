@@ -28,7 +28,8 @@ public enum PlayerPose
     AimRun = 22,
     Takedown = 23,
     CrouchDown = 24,
-    StandUp = 25
+    StandUp = 25,
+    Blast = 26
 }
 
 /// <summary>One line of the list: who moves the bones in this pose, the clip or the old code.</summary>
@@ -258,8 +259,8 @@ public class PlayerAnimation : MonoBehaviour
             switch (skydive.state)
             {
                 case SkydiveState.PlaneOpening: return PlayerPose.Stand;
-                case SkydiveState.Sliding: return PlayerPose.Slide;
-                case SkydiveState.Falling: return skydive.isDiving ? PlayerPose.Dive : PlayerPose.FreeFall;
+                case SkydiveState.Sliding: return skydive.blastLeft > 0f ? PlayerPose.Blast : PlayerPose.Slide;
+                case SkydiveState.Falling: return skydive.blastLeft > 0f ? PlayerPose.Blast : skydive.isDiving ? PlayerPose.Dive : PlayerPose.FreeFall;
                 case SkydiveState.Pulling: return PlayerPose.AirHold;
                 case SkydiveState.Holding: return PlayerPose.AirHold;
                 case SkydiveState.RockComing: return PlayerPose.FreeFall;

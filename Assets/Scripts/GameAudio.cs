@@ -63,6 +63,9 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Quick time event başlarken çalar: sağdan kaya, soldan kaya, kamyon ve paraşüt. Yavaş çekimde kalınlaşmaz.")]
     public AudioClip quickTimeStart;
     [Range(0f, 1f)] public float quickTimeStartVolume = 1f;
+    [Tooltip("Kamyonun çöp duvarına çarpması.")]
+    public AudioClip truckCrash;
+    [Range(0f, 1f)] public float truckCrashVolume = 1f;
     [Tooltip("Paraşütün açılması. Toplama sesiyle birlikte çalar.")]
     public AudioClip parachute;
     [Range(0f, 1f)] public float parachuteVolume = 0.9f;
@@ -151,6 +154,12 @@ public class GameAudio : MonoBehaviour
     [Range(0f, 1f)] public float loweredByVoice = 0.4f;
     [Tooltip("Yavaş çekimde müzik dışındaki seslerin kalınlığı. 1 = değişmez, küçük = daha kalın ve yavaş.")]
     [Range(0.1f, 1f)] public float slowMotionPitch = 0.5f;
+    [Tooltip("Quick time event sırasında düşüş müziğinin yüksekliği bununla çarpılır. 0 = susar, 1 = kısılmaz.")]
+    [Range(0f, 1f)] public float quickTimeMusic = 0.35f;
+    [Tooltip("Quick time event sırasında müzikte bundan ince sesler duyulmaz (hertz). Küçük = daha boğuk.")]
+    public float quickTimeCutoff = 600f;
+    [Tooltip("Müziğin boğuklaşma ve geri gelme süresi (saniye).")]
+    public float quickTimeFade = 0.3f;
     [Tooltip("Müziklerin ve sürekli seslerin birbirine geçme süresi (saniye).")]
     public float loopFadeTime = 1.5f;
     [Tooltip("M'in iniş konuşması bitince paraşüt müziğinin susma ve Ambience'ın gelme süresi (saniye).")]
@@ -161,6 +170,8 @@ public class GameAudio : MonoBehaviour
     [Header("Audio Sources (Inspector'dan ata)")]
     public AudioSource planeMusicSource;
     public AudioSource fallingMusicSource;
+    [Tooltip("Falling Music Source'un yanındaki Audio Low Pass Filter. Quick time event'te müziği boğuklaştırır.")]
+    public AudioLowPassFilter fallingMusicFilter;
     public AudioSource parachuteMusicSource;
     public AudioSource gameMusicSource;
     public AudioSource pauseMusicSource;
@@ -190,6 +201,8 @@ public class GameAudio : MonoBehaviour
     public float fallingAmount;
     [Tooltip("Açık: kanca Bond'u çekiyor. PlayerInteraction ve SkydiveIntro ayarlar.")]
     public bool isPulling;
+    [Tooltip("Açık: quick time event var, müzik kısık ve boğuk. SkydiveIntro ayarlar.")]
+    public bool isQuickTime;
     [Tooltip("Açık: siren çalar. SetAlarm ayarlar.")]
     public bool isAlarm;
     [Tooltip("İniş sesi bitene kadar müziğin sustuğu süre (saniye).")]
@@ -197,6 +210,7 @@ public class GameAudio : MonoBehaviour
 
     private bool parachuteMusicStarted;
     private int nextSetSource;
+    private float quickTimeAmount; // 0 = normal music, 1 = quiet and muffled
     private float owlTimer;
     private float parachuteFadeSpeed;
 
@@ -225,6 +239,7 @@ public class GameAudio : MonoBehaviour
         if (parachutePickUp == null) empty += " Parachute Pick Up,";
         if (debrisHit == null) empty += " Debris Hit,";
         if (quickTimeStart == null) empty += " Quick Time Start,";
+        if (truckCrash == null) empty += " Truck Crash,";
         if (codecCall == null) empty += " Codec Call,";
         if (parachute == null) empty += " Parachute,";
         if (hurt.clips.Count == 0) empty += " Hurt,";
@@ -248,6 +263,9 @@ public class GameAudio : MonoBehaviour
         if (grappleWind == null) empty += " Grapple Wind,";
         if (grappleReload == null) empty += " Grapple Reload,";
         if (empty != "") Debug.LogWarning("GameAudio: şu ses alanları boş, bunlar çalmaz:" + empty.TrimEnd(','), this);
+
+        if (fallingMusicFilter == null) Debug.LogWarning("GameAudio: Falling Music Filter boş, müzik quick time event'te kısılır ama boğuklaşmaz.", this);
+        else fallingMusicFilter.enabled = false;
 
         if (grappleWindSource == null) Debug.LogWarning("GameAudio: Grapple Wind Source boş, kancanın çekme sesi çalmaz.", this);
 
@@ -400,9 +418,24 @@ public class GameAudio : MonoBehaviour
         float parachuteStep = inParachute || pauseMusicHeard ? step : parachuteFadeSpeed * Time.unscaledDeltaTime;
 
         FadeMusic(planeMusicSource, section == MusicSection.Plane, planeMusicVolume * amount, step);
-        FadeMusic(fallingMusicSource, section == MusicSection.Falling, fallingMusicVolume * amount, step);
+        FadeFallingMusic(amount, step);
         FadeMusic(parachuteMusicSource, playParachute, parachuteMusicVolume * amount, parachuteStep);
         FadeMusic(gameMusicSource, section == MusicSection.Game, gameMusicVolume * amount, step);
+    }
+
+    // During a quick time event it sounds like through a wall, so the sound of the event is heard.
+    private void FadeFallingMusic(float amount, float step)
+    {
+        float quickStep = Time.unscaledDeltaTime / Mathf.Max(0.01f, quickTimeFade);
+        bool changing = isQuickTime || quickTimeAmount > 0f;
+        if (!AudioListener.pause) quickTimeAmount = Mathf.MoveTowards(quickTimeAmount, isQuickTime ? 1f : 0f, quickStep);
+        if (fallingMusicFilter != null)
+        {
+            fallingMusicFilter.enabled = quickTimeAmount > 0f;
+            fallingMusicFilter.cutoffFrequency = 22000f * Mathf.Pow(Mathf.Max(10f, quickTimeCutoff) / 22000f, quickTimeAmount);
+        }
+        float volume = fallingMusicVolume * amount * (isQuickTime ? quickTimeMusic : 1f);
+        FadeMusic(fallingMusicSource, section == MusicSection.Falling, volume, changing ? Mathf.Max(step, quickStep) : step);
     }
 
     // The music of the current section starts from its beginning. The others fade out and stop.
@@ -442,6 +475,7 @@ public class GameAudio : MonoBehaviour
         source.Play();
     }
     public void PlayParachutePickUp() { PlayOnce(parachutePickUp, parachutePickUpVolume); }
+    public void PlayTruckCrash() { PlayOnce(truckCrash, truckCrashVolume); }
     public void PlayDebrisHit() { PlayOnce(debrisHit, debrisHitVolume); }
     /// <summary>Bond's voice when a hit hurts; the last hit has its own.</summary>
     public void PlayHurt(bool isDead)

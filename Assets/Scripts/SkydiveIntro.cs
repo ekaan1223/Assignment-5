@@ -110,6 +110,10 @@ public class SkydiveIntro : MonoBehaviour
     public float slideStartSpeed = 3f;
     [Tooltip("Kayarken hızlanma.")]
     public float slideAcceleration = 13f;
+    [Tooltip("Patlama yüzüne gelince oynayan klibin süresi (Zombie Death, saniye). Bitince Bond dalışa geçer.")]
+    public float blastClipTime = 2.9f;
+    [Tooltip("O klip bitince Shift'e basmadan daldığı süre (saniye). Sonra kontrol oyuncuda.")]
+    public float blastDiveTime = 1.5f;
     [Tooltip("Uçaktan çıkınca kutuların enkazdaki yerlerine dağılma süresi (saniye). Bu sırada alınamazlar.")]
     public float gearSpreadTime = 3f;
     [Tooltip("Kapaktan erken atlayıp bu kadar alçalınca uçak patlar ve düşüş başlar (metre).")]
@@ -183,6 +187,10 @@ public class SkydiveIntro : MonoBehaviour
     public float parachuteRadius = 12f;
     [Tooltip("Paraşütle WASD ile yana kayma hızı (metre/saniye).")]
     public float parachuteSteerSpeed = 8f;
+    [Tooltip("Paraşütteyken Shift basılıyken öne itilme hızı (metre/saniye).")]
+    public float parachutePushSpeed = 9f;
+    [Tooltip("Paraşütteyken Shift basılıyken öne eğilme (derece).")]
+    public float parachuteLean = 28f;
 
     [Header("Body")]
     [Tooltip("Ayaktan vücudun ortasına yükseklik (metre).")]
@@ -243,6 +251,8 @@ public class SkydiveIntro : MonoBehaviour
     public float fallSpeed;
     [Tooltip("Açık: Shift basılı, hızlı dalıyor. Dalış klibi oynar.")]
     public bool isDiving;
+    [Tooltip("Patlama klibinin kalan süresi (saniye).")]
+    public float blastLeft;
     [Tooltip("Enkazın şu anki düşme hızı.")]
     public float rubbleSpeed;
     [Tooltip("İniş noktasından yükseklik (metre).")]
@@ -261,6 +271,7 @@ public class SkydiveIntro : MonoBehaviour
     private List<Transform> safePieces = new List<Transform>();
     private Transform touchedPiece;
     private float freezeLeft;
+    private float blastDiveLeft;
     private bool pressedInFreeze;
     private Vector3 knockDirection;
     private float knockLeft;
@@ -367,6 +378,7 @@ public class SkydiveIntro : MonoBehaviour
         fade = Mathf.MoveTowards(fade, fading ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime));
 
         flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime / 0.5f);
+        if (sounds != null) sounds.isQuickTime = state == SkydiveState.RockComing || (state == SkydiveState.Towed && rockEscape.step == RockStep.Aim);
 
         if (state == SkydiveState.PlaneOpening || state == SkydiveState.OnPlane)
         {
@@ -400,6 +412,12 @@ public class SkydiveIntro : MonoBehaviour
         }
 
         bool fast = player.sprintAction.action.IsPressed();
+        if (blastLeft > 0f) blastLeft -= Time.deltaTime;
+        else if (blastDiveLeft > 0f && state == SkydiveState.Falling)
+        {
+            blastDiveLeft -= Time.deltaTime;
+            fast = true; // the clip is over: he goes into the dive by himself
+        }
         if (state == SkydiveState.Parachute)
         {
             UpdateParachute(fast);
@@ -746,6 +764,8 @@ public class SkydiveIntro : MonoBehaviour
         TakeControl();
         bodyYaw = gearYaw;
         slideSpeed = slideStartSpeed;
+        blastLeft = blastClipTime;
+        blastDiveLeft = blastDiveTime;
         slideStep = 0;
         planeCrash.FirstBlast();
         if (sounds != null)
@@ -762,6 +782,7 @@ public class SkydiveIntro : MonoBehaviour
     private void UpdateSlide()
     {
         float dt = Time.deltaTime;
+        blastLeft -= dt;
         slideSpeed += slideAcceleration * dt;
         cameraRig.shakeAmount = 1f;
         cameraRig.TurnTowards(bodyYaw, 8f, cameraTurnSpeed * dt);
@@ -1220,7 +1241,9 @@ public class SkydiveIntro : MonoBehaviour
         Vector2 input = player.GetMoveInput();
         float cameraYaw = cameraRig.transform.eulerAngles.y;
         Vector3 steer = Quaternion.Euler(0f, cameraYaw, 0f) * new Vector3(input.x, 0f, input.y);
-        steerVelocity = Vector3.MoveTowards(steerVelocity, steer * parachuteSteerSpeed, steerAcceleration * 0.4f * dt);
+        Vector3 goal = steer * parachuteSteerSpeed;
+        if (fast) goal += Quaternion.Euler(0f, cameraYaw, 0f) * Vector3.forward * parachutePushSpeed;
+        steerVelocity = Vector3.MoveTowards(steerVelocity, goal, steerAcceleration * 0.4f * dt);
         middle += (steerVelocity + Vector3.down * fallSpeed) * dt;
 
         // Stay above the landing place.
@@ -1229,7 +1252,7 @@ public class SkydiveIntro : MonoBehaviour
         middle = new Vector3(center.x + side.x, middle.y, center.z + side.z);
 
         bodyYaw = Mathf.LerpAngle(bodyYaw, cameraYaw, 1f - Mathf.Exp(-2f * dt));
-        Quaternion swing = Quaternion.Euler(Mathf.Sin(Time.time * 1.3f) * 4f, bodyYaw, Mathf.Sin(Time.time * 0.9f) * 5f);
+        Quaternion swing = Quaternion.Euler(Mathf.Sin(Time.time * 1.3f) * 4f + (fast ? parachuteLean : 0f), bodyYaw, Mathf.Sin(Time.time * 0.9f) * 5f);
         SetBody(Quaternion.Slerp(body.rotation, swing, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
 
         cameraRig.shakeAmount = fast ? slowShake : slowShake * 0.4f;
@@ -1239,7 +1262,14 @@ public class SkydiveIntro : MonoBehaviour
         float feet = middle.y - bodyMiddle;
         RaycastHit hit;
         bool ground = Physics.Raycast(new Vector3(middle.x, middle.y + 1f, middle.z), Vector3.down, out hit, bodyMiddle + 1.2f + fallSpeed * dt, ~0, QueryTriggerInteraction.Ignore);
-        if (ground && !hit.transform.IsChildOf(body))
+        if (ground && interaction.forest != null && hit.transform.IsChildOf(interaction.forest))
+        {
+            // Not on a tree: he slides off to the side and goes on down.
+            Vector3 off = middle - hit.collider.bounds.center;
+            off.y = 0f;
+            middle += (off.sqrMagnitude > 0.01f ? off.normalized : Vector3.right) * (8f * dt);
+        }
+        else if (ground && !hit.transform.IsChildOf(body))
         {
             middle.y = hit.point.y + bodyMiddle;
             Land();

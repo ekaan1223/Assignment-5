@@ -17,6 +17,8 @@ public class PlaneCrash : MonoBehaviour
     public List<Transform> slidePath = new List<Transform>();
     [Tooltip("Uçağın parçaları. Büyük patlamada her biri ayrı yöne savrulur.")]
     public List<Transform> pieces = new List<Transform>();
+    [Tooltip("Uçağın içindeki yükler ve enkaz. İlk patlamada kapağa doğru kayarlar, uçak parçalanınca etrafa savrulurlar.")]
+    public List<Transform> cargo = new List<Transform>();
     [Tooltip("Uçağın görünmez duvarları ve zemini. Uçak parçalanınca kapanır.")]
     public GameObject colliders;
 
@@ -40,12 +42,22 @@ public class PlaneCrash : MonoBehaviour
     [Tooltip("Parçalar bu kadar saniye sonra kaybolur.")]
     public float pieceTime = 14f;
 
+    [Header("Cargo")]
+    [Tooltip("İlk patlamada yüklerin kapağa doğru hızlanması.")]
+    public float cargoAcceleration = 11f;
+    [Tooltip("Uçak parçalanınca yüklerin savrulma hızı (metre/saniye, en az ve en çok).")]
+    public Vector2 cargoSpeed = new Vector2(8f, 22f);
+
     [Header("State (oyun sırasında izlemek için)")]
     public bool isBroken;
 
     private float[] alarmIntensity;
     private Vector3[] directions;
     private float brokenTime;
+    private bool cargoMoves;
+    private Vector3[] cargoVelocity;
+    private Vector3[] cargoSpin; // degrees per second
+    private float[] cargoFloor; // height in the plane; it does not fall through the floor
 
     private void Start()
     {
@@ -62,6 +74,45 @@ public class PlaneCrash : MonoBehaviour
     public void FirstBlast()
     {
         if (firstBlast != null) firstBlast.Play();
+        ThrowCargo();
+    }
+
+    // A small jump, then down the floor to the ramp.
+    private void ThrowCargo()
+    {
+        cargoMoves = true;
+        cargoVelocity = new Vector3[cargo.Count];
+        cargoSpin = new Vector3[cargo.Count];
+        cargoFloor = new float[cargo.Count];
+        for (int i = 0; i < cargo.Count; i++)
+        {
+            cargoVelocity[i] = transform.up * Random.Range(1f, 3.5f) + ToRamp() * Random.Range(1f, 5f);
+            cargoSpin[i] = Random.onUnitSphere * Random.Range(60f, 300f);
+            cargoFloor[i] = transform.InverseTransformPoint(cargo[i].position).y;
+        }
+    }
+
+    private Vector3 ToRamp()
+    {
+        return (slidePath[Mathf.Min(1, slidePath.Count - 1)].position - transform.position).normalized;
+    }
+
+    private void MoveCargo()
+    {
+        float dt = Time.deltaTime;
+        for (int i = 0; i < cargo.Count; i++)
+        {
+            if (!isBroken) cargoVelocity[i] += (ToRamp() * cargoAcceleration - transform.up * 8f) * dt;
+            cargo[i].position += cargoVelocity[i] * dt;
+            cargo[i].Rotate(cargoSpin[i] * dt, Space.World);
+            if (isBroken) continue;
+
+            Vector3 place = transform.InverseTransformPoint(cargo[i].position);
+            if (place.y >= cargoFloor[i]) continue;
+            place.y = cargoFloor[i];
+            cargo[i].position = transform.TransformPoint(place);
+            cargoVelocity[i] = Vector3.ProjectOnPlane(cargoVelocity[i], transform.up);
+        }
     }
 
     /// <summary>The big blast: every piece flies away from the middle of the plane.</summary>
@@ -78,10 +129,18 @@ public class PlaneCrash : MonoBehaviour
         foreach (Transform piece in pieces) center += piece.position / pieces.Count;
         directions = new Vector3[pieces.Count];
         for (int i = 0; i < pieces.Count; i++) directions[i] = (pieces[i].position - center).normalized;
+
+        if (!cargoMoves) ThrowCargo();
+        for (int i = 0; i < cargo.Count; i++)
+        {
+            Vector3 away = (cargo[i].position - center).normalized + Random.insideUnitSphere;
+            cargoVelocity[i] = cargoVelocity[i] * 0.5f + away.normalized * Random.Range(cargoSpeed.x, cargoSpeed.y) + Vector3.down * pieceFallSpeed;
+        }
     }
 
     private void Update()
     {
+        if (cargoMoves) MoveCargo();
         if (!isBroken)
         {
             float blink = 0.25f + 0.75f * Mathf.Abs(Mathf.Sin(Time.time * alarmSpeed * Mathf.PI));
