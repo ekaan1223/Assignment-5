@@ -21,7 +21,7 @@ public class Briefing
     public string speaker = "M";
     [Tooltip("Ekranda sırayla çıkan yazılar. Her eleman ayrı bir ekran. Süreleri sese göre kendiliğinden bölünür.")]
     [TextArea(2, 5)] public List<string> lines = new List<string>();
-    [Tooltip("Çizgi roman şeridi: fotoğraflar sırayla, yazı kutusunun üstünde çıkar. Doluysa video kullanılmaz.")]
+    [Tooltip("Çizgi roman şeridi: fotoğraflar sırayla soldaki karede, M'in yerinde çıkar. Doluysa video kullanılmaz.")]
     public List<ComicPanel> strip = new List<ComicPanel>();
     [Tooltip("Soldaki karede dönen video (MP4). GIF'i Unity oynatmaz, MP4'e çevrilmeli.")]
     public VideoClip video;
@@ -34,7 +34,7 @@ public class Briefing
 /// SkydiveIntro plays one briefing in the plane and one after the landing. A briefing with no voice, text or picture is skipped.
 /// The video runs from the start of the game, unseen and silent, and jumps to its beginning when the briefing opens.
 /// The briefing never waits for it: until the jump is done, the picture that was there stays.
-/// A briefing with photos in its strip shows them as comic panels, one after another, and uses no video.
+/// A briefing with photos in its strip shows them in the place of M, one after another, and uses no video.
 /// </summary>
 public class BriefingScreen : MonoBehaviour
 {
@@ -52,21 +52,11 @@ public class BriefingScreen : MonoBehaviour
     [Tooltip("Brief'i geçme tuşu.")]
     public Key skipKey = Key.Enter;
 
-    [Header("Comic strip (1080p ekrana göre piksel)")]
-    [Tooltip("Şeridin ekranın üstünden uzaklığı.")]
-    public float stripTop = 60f;
-    [Tooltip("Şeridin tamamının en büyük boyu ve eni. Paneller buna sığacak kadar büyür.")]
-    public Vector2 stripSize = new Vector2(1700f, 560f);
-    [Tooltip("Bir sırada en fazla bu kadar panel. Fazlası alt sıraya geçer.")]
-    public int panelsInRow = 4;
-    public float panelGap = 30f;
-    [Tooltip("Siyah çerçevenin kalınlığı.")]
-    public float ink = 10f;
-    [Tooltip("Fotoğrafın üstündeki çizgi roman noktaları. Alpha 0 = nokta yok.")]
-    public Color dotColor = new Color(0f, 0f, 0f, 0.22f);
-    public float dotSize = 9f;
-    [Tooltip("Bir panelin yerine oturma süresi (saniye).")]
+    [Header("Comic strip")]
+    [Tooltip("Yeni fotoğraf karede biraz yakından başlar ve bu sürede yerine oturur (saniye).")]
     public float popTime = 0.18f;
+    [Tooltip("Ne kadar yakından başladığı. 1 = hiç.")]
+    public float popZoom = 1.25f;
 
     [Header("References (Inspector'dan ata)")]
     public GameAudio sounds;
@@ -88,11 +78,9 @@ public class BriefingScreen : MonoBehaviour
     public float length;
 
     private Briefing current;
-    private Texture2D dot;
 
     private void Awake()
     {
-        useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         if (panel == null || picture == null || letterText == null || speakerText == null || bodyText == null || videoPlayer == null)
         {
             Debug.LogWarning("BriefingScreen: References altındaki alanlar Inspector'dan atanmalı. Brief çalmaz.", this);
@@ -214,6 +202,7 @@ public class BriefingScreen : MonoBehaviour
 
     private void ShowPicture()
     {
+        if (CountPhotos(current) > 0) ShowStrip();
         if (VideoOf(current) != null && isVideoRunning && videoPlayer.texture != null)
         {
             picture.texture = videoPlayer.texture;
@@ -246,112 +235,36 @@ public class BriefingScreen : MonoBehaviour
 
     // ---------- Comic strip ----------
 
-    private void OnGUI()
+    // The newest photo whose time has come. It fills the square where M is.
+    private void ShowStrip()
     {
-        if (!isPlaying || Event.current.type != EventType.Repaint) return;
         int count = CountPhotos(current);
-        if (count == 0) return;
+        bool hasTimes = false;
+        foreach (ComicPanel comic in current.strip)
+        {
+            if (comic.second > 0f) hasTimes = true;
+        }
 
-        if (dot == null) MakeDot();
-        GUI.depth = -4; // in front of the other texts, behind the pause menu
-        float size = Screen.height / 1080f;
-        int perRow = Mathf.Max(1, panelsInRow);
-        int rows = Mathf.CeilToInt(count / (float)perRow);
-        perRow = Mathf.CeilToInt(count / (float)rows); // 5 photos = 3 + 2, not 4 + 1
-        float gap = panelGap * size;
-        float rowHeight = (stripSize.y * size - gap * (rows - 1)) / rows;
-
-        // All rows get the same height, small enough for the widest one.
-        float widest = 0f;
-        for (int row = 0; row < rows; row++) widest = Mathf.Max(widest, RowShape(row, perRow));
-        float room = Mathf.Min(stripSize.x * size, Screen.width * 0.94f) - gap * (perRow - 1);
-        float height = Mathf.Min(rowHeight, room / widest);
-
-        float allHeight = height * rows + gap * (rows - 1);
-        float y = stripTop * size + (stripSize.y * size - allHeight) * 0.5f;
-        bool spread = !HasTimes();
         int number = 0;
-        float x = 0f;
+        float newest = -1f;
         foreach (ComicPanel comic in current.strip)
         {
             if (comic.photo == null) continue;
-            int row = number / perRow;
-            if (number % perRow == 0)
-            {
-                int inRow = Mathf.Min(perRow, count - number);
-                x = (Screen.width - RowShape(row, perRow) * height - gap * (inRow - 1)) * 0.5f;
-            }
-            Rect rect = new Rect(x, y + row * (height + gap), Shape(comic.photo) * height, height);
-            float age = timer - (spread ? length * number / count : comic.second);
-            if (age >= 0f) DrawPanel(rect, comic.photo, age, size);
-            x += rect.width + gap;
+            float start = hasTimes ? comic.second : length * number / count;
             number++;
+            if (start > timer || start < newest) continue;
+            newest = start;
+            picture.texture = comic.photo;
         }
-        GUI.color = Color.white;
-    }
+        if (newest < 0f) return;
 
-    private bool HasTimes()
-    {
-        foreach (ComicPanel comic in current.strip)
-        {
-            if (comic.second > 0f) return true;
-        }
-        return false;
-    }
-
-    // Width of a photo or of a whole row, when it is 1 high.
-    private float Shape(Texture photo)
-    {
-        return (float)photo.width / photo.height;
-    }
-
-    private float RowShape(int row, int perRow)
-    {
-        float shape = 0f;
-        int number = 0;
-        foreach (ComicPanel comic in current.strip)
-        {
-            if (comic.photo == null) continue;
-            if (number / perRow == row) shape += Shape(comic.photo);
-            number++;
-        }
-        return shape;
-    }
-
-    // It comes in a little too big and falls into its place.
-    private void DrawPanel(Rect rect, Texture photo, float age, float size)
-    {
-        float part = popTime > 0f ? Mathf.Clamp01(age / popTime) : 1f;
-        float bigger = Mathf.Lerp(1.25f, 1f, part);
-        Vector2 center = rect.center;
-        rect.size *= bigger;
-        rect.center = center;
-
-        float edge = ink * size;
-        GUI.color = new Color(0f, 0f, 0f, part);
-        GUI.DrawTexture(new Rect(rect.x - edge, rect.y - edge, rect.width + edge * 2f, rect.height + edge * 2f), Texture2D.whiteTexture);
-        GUI.color = new Color(1f, 1f, 1f, part);
-        GUI.DrawTexture(rect, photo);
-        GUI.color = new Color(dotColor.r, dotColor.g, dotColor.b, dotColor.a * part);
-        float step = Mathf.Max(2f, dotSize * size);
-        GUI.DrawTextureWithTexCoords(rect, dot, new Rect(0f, 0f, rect.width / step, rect.height / step));
-    }
-
-    // One round dot with a soft edge. It is repeated over the photo.
-    private void MakeDot()
-    {
-        int width = 32;
-        dot = new Texture2D(width, width, TextureFormat.RGBA32, true);
-        dot.wrapMode = TextureWrapMode.Repeat;
-        for (int x = 0; x < width; x++)
-        {
-            for (int y = 0; y < width; y++)
-            {
-                float distance = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(width * 0.5f, width * 0.5f));
-                dot.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(width * 0.3f - distance)));
-            }
-        }
-        dot.Apply();
+        float part = popTime > 0f ? Mathf.Clamp01((timer - newest) / popTime) : 1f;
+        float shown = 1f / Mathf.Lerp(Mathf.Max(1f, popZoom), 1f, part);
+        Rect square = SquarePart(picture.texture);
+        Vector2 center = square.center;
+        square.size *= shown;
+        square.center = center;
+        picture.uvRect = square;
     }
 
     private float CountLetters(Briefing briefing)
