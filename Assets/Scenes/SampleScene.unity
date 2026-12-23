@@ -284850,6 +284850,7 @@ MonoBehaviour:
   fadeTime: 0.4
   state: 0
   fallSpeed: 0
+  isDiving: 0
   rubbleSpeed: 0
   height: 0
   target: {fileID: 0}
@@ -394526,6 +394527,7 @@ MonoBehaviour:
   model: {fileID: 288969308}
   player: {fileID: 1612260957}
   interaction: {fileID: 1612260962}
+  cameraRig: {fileID: 330585548}
   skydive: {fileID: 1347178129}
   bones:
   - {fileID: 427745895}
@@ -394592,12 +394594,12 @@ MonoBehaviour:
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
-    clipSpeed: 4.5
+    clipSpeed: 1.75
   - pose: 2
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
-    clipSpeed: 6
+    clipSpeed: 4.5
   - pose: 3
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
@@ -394617,7 +394619,7 @@ MonoBehaviour:
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
-    clipSpeed: 3
+    clipSpeed: 1.75
   - pose: 7
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
@@ -394635,7 +394637,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 10
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.95, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 11
@@ -394650,22 +394652,17 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 13
     useClip: 1
-    modelOffset: {x: 0, y: -0, z: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 14
     useClip: 1
-    modelOffset: {x: 0, y: -0, z: 0}
-    modelTurn: 0
-    clipSpeed: 0
-  - pose: 15
-    useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.1, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 16
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.95, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 17
@@ -394678,6 +394675,26 @@ MonoBehaviour:
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
+  - pose: 19
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
+  - pose: 20
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
+  - pose: 21
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 1.75
+  - pose: 22
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 4.5
   gunPoses:
   - pose: 0
     useClip: 1
@@ -394688,12 +394705,12 @@ MonoBehaviour:
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
-    clipSpeed: 2.364178
+    clipSpeed: 1.75
   - pose: 2
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
-    clipSpeed: 4.284924
+    clipSpeed: 4.5
   - pose: 3
     useClip: 1
     modelOffset: {x: 0, y: 0, z: 0}
@@ -394731,7 +394748,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 10
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.95, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 11
@@ -394746,22 +394763,17 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 13
     useClip: 1
-    modelOffset: {x: 0, y: -0, z: 0}
+    modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 14
     useClip: 1
-    modelOffset: {x: 0, y: -0, z: 0}
-    modelTurn: 0
-    clipSpeed: 0
-  - pose: 15
-    useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.1, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 16
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: -0.95, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 17
@@ -394774,6 +394786,26 @@ MonoBehaviour:
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 0
+  - pose: 19
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
+  - pose: 20
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
+  - pose: 21
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 2.364178
+  - pose: 22
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 4.284924
   poseParameter: Pose
   speedParameter: MoveSpeed
   gunPoseNumber: 100

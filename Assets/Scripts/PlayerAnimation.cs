@@ -19,10 +19,13 @@ public enum PlayerPose
     Climb = 12,
     Slide = 13,
     FreeFall = 14,
-    AirPull = 15,
     AirHold = 16,
     Parachute = 17,
-    Kneel = 18
+    Kneel = 18,
+    Dive = 19,
+    AimStand = 20,
+    AimWalk = 21,
+    AimRun = 22
 }
 
 /// <summary>One line of the list: who moves the bones in this pose, the clip or the old code.</summary>
@@ -56,6 +59,8 @@ public class PlayerAnimation : MonoBehaviour
     public Transform model;
     public PlayerController player;
     public PlayerInteraction interaction;
+    [Tooltip("Main Camera'daki Third Person Camera. Sağ tık (zoom) nişan pozlarını açar. Boşsa nişan pozları oynamaz.")]
+    public ThirdPersonCamera cameraRig;
     [Tooltip("Sahnedeki SkydiveIntro objesi. Boşsa düşüş ve paraşüt pozları oynamaz.")]
     public SkydiveIntro skydive;
     [Tooltip("Animator'ın oynattığı bütün kemikler. Klipsiz bir poza geçince eski hallerine dönerler.")]
@@ -133,6 +138,7 @@ public class PlayerAnimation : MonoBehaviour
             return;
         }
         if (animator.applyRootMotion) Debug.LogWarning("PlayerAnimation: Animator'da Apply Root Motion açık. Kapat, yoksa klip karakteri kaydırır.", this);
+        if (cameraRig == null) Debug.LogWarning("PlayerAnimation: Camera Rig boş, sağ tıkta nişan pozları oynamaz.", this);
         if (skydive == null) Debug.LogWarning("PlayerAnimation: Skydive boş, düşüş ve paraşüt pozları oynamaz.", this);
 
         if (gunPoses.Count == 0) Debug.LogWarning("PlayerAnimation: Gun Poses boş, silah eldeyken animasyon oynamaz.", this);
@@ -225,8 +231,8 @@ public class PlayerAnimation : MonoBehaviour
             {
                 case SkydiveState.PlaneOpening: return PlayerPose.Stand;
                 case SkydiveState.Sliding: return PlayerPose.Slide;
-                case SkydiveState.Falling: return PlayerPose.FreeFall;
-                case SkydiveState.Pulling: return PlayerPose.AirPull;
+                case SkydiveState.Falling: return skydive.isDiving ? PlayerPose.Dive : PlayerPose.FreeFall;
+                case SkydiveState.Pulling: return PlayerPose.AirHold;
                 case SkydiveState.Holding: return PlayerPose.AirHold;
                 case SkydiveState.OpeningParachute: return PlayerPose.FreeFall;
                 case SkydiveState.Parachute: return PlayerPose.Parachute;
@@ -242,7 +248,7 @@ public class PlayerAnimation : MonoBehaviour
             case InteractionState.Grappling: return PlayerPose.GrapplePull;
             case InteractionState.Hanging: return PlayerPose.Hang;
             case InteractionState.Climbing: return PlayerPose.Climb;
-            case InteractionState.OnBranch: return interaction.hangsOnTree && !interaction.standsUnderHook ? PlayerPose.Hang : PlayerPose.Stand;
+            case InteractionState.OnBranch: return interaction.hangsOnTree && !interaction.standsUnderHook ? PlayerPose.Hang : IsAiming() ? PlayerPose.AimStand : PlayerPose.Stand;
         }
 
         if (!player.canMove)
@@ -270,7 +276,15 @@ public class PlayerAnimation : MonoBehaviour
         moveSpeed = new Vector2(velocity.x, velocity.z).magnitude;
         bool moving = moveSpeed > moveThreshold;
         if (player.isCrouching) return moving ? PlayerPose.CrouchWalk : PlayerPose.Crouch;
-        if (!moving) return PlayerPose.Stand;
-        return player.isSprinting ? PlayerPose.Run : PlayerPose.Walk;
+        bool aiming = IsAiming();
+        if (!moving) return aiming ? PlayerPose.AimStand : PlayerPose.Stand;
+        if (player.isSprinting) return aiming ? PlayerPose.AimRun : PlayerPose.Run;
+        return aiming ? PlayerPose.AimWalk : PlayerPose.Walk;
+    }
+
+    // Right mouse button, and only when he has something to aim with.
+    private bool IsAiming()
+    {
+        return cameraRig != null && cameraRig.isZooming && interaction.hasGrappleGun;
     }
 }

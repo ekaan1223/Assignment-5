@@ -29,65 +29,60 @@ public class BondAnimations : EditorWindow
         {
             switch (pose)
             {
-                case PlayerPose.Stand: return new[] { "pistolidle" };
-                case PlayerPose.Walk: return new[] { "pistolwalk" };
-                case PlayerPose.Run: return new[] { "pistolrun" };
-                case PlayerPose.Dash: return new[] { "pistolrun" };
+                // Aiming (right mouse button): the gun hand stays up. Otherwise the arms swing.
+                case PlayerPose.AimStand: return new[] { "pistolidle" };
+                case PlayerPose.AimWalk: return new[] { "pistolwalk" };
+                case PlayerPose.AimRun: return new[] { "pistolrun" };
                 case PlayerPose.Jump: return new[] { "pistoljump" };
                 case PlayerPose.Vault: return new[] { "pistoljump" };
                 case PlayerPose.Climb: return new[] { "pistoljump" };
                 case PlayerPose.Fall: return new[] { "pistoljump" };
-                case PlayerPose.Slide: return new[] { "flying", "falling" };
-                case PlayerPose.FreeFall: return new[] { "flying", "falling" };
                 case PlayerPose.Crouch: return new[] { "pistolkneelingidle" };
                 case PlayerPose.Hide: return new[] { "pistolkneelingidle" };
                 case PlayerPose.Kneel: return new[] { "pistolkneelingidle" };
                 case PlayerPose.CrouchWalk: return new[] { "pistolcrouchwalk", "crouchedwalking", "walkcrouchingforward", "pistolwalk" };
-                case PlayerPose.GrapplePull: return new[] { "hangingidle" };
-                case PlayerPose.Hang: return new[] { "hangingidle" };
-                case PlayerPose.AirPull: return new[] { "hangingidle" };
-                case PlayerPose.AirHold: return new[] { "hangingidle" };
-                case PlayerPose.Parachute: return new[] { "hangingidle" };
             }
-            return new string[0];
         }
 
         switch (pose)
         {
-            case PlayerPose.Stand: return new[] { "idle", "breathingidle", "standingidle" };
-            case PlayerPose.Walk: return new[] { "jogging", "sprint" };
+            case PlayerPose.Walk: return new[] { "swaggerwalk" };
+            case PlayerPose.AimWalk: return new[] { "swaggerwalk" };
             case PlayerPose.Run: return new[] { "sprint", "running" };
+            case PlayerPose.AimRun: return new[] { "sprint", "running" };
             case PlayerPose.Dash: return new[] { "sprint", "running" };
             case PlayerPose.Jump: return new[] { "jumping", "sprint" };
             case PlayerPose.Fall: return new[] { "jumping", "sprint" };
             case PlayerPose.Vault: return new[] { "jumping", "sprint" };
             case PlayerPose.Climb: return new[] { "jumping", "sprint" };
-            case PlayerPose.Slide: return new[] { "flying", "falling", "hangingidle" };
-            case PlayerPose.FreeFall: return new[] { "flying", "falling", "hangingidle" };
-            case PlayerPose.Crouch: return new[] { "crouchidle", "crouchingidle", "idle" };
-            case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "walkcrouchingforward", "sprint" };
-            case PlayerPose.Hide: return new[] { "crouchidle", "crouchingidle", "idle" };
-            case PlayerPose.Kneel: return new[] { "kneelingidle", "idle" };
+            case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "walkcrouchingforward", "swaggerwalk" };
+            case PlayerPose.Slide: return new[] { "flying" };
+            case PlayerPose.Dive: return new[] { "flying" };
+            case PlayerPose.FreeFall: return new[] { "falling" };
+            case PlayerPose.GrapplePull: return new[] { "swinging" };
+            case PlayerPose.AirHold: return new[] { "swinging" };
+            case PlayerPose.Hang: return new[] { "hangingidle" };
+            case PlayerPose.Parachute: return new[] { "hangingidle" };
         }
-        return new[] { "hangingidle" }; // everything on the rope
+        return new[] { "idle", "breathingidle", "standingidle" };
     }
 
     // These play faster or slower with the real speed of the character.
     static bool FollowsSpeed(PlayerPose pose)
     {
-        return pose == PlayerPose.Walk || pose == PlayerPose.Run || pose == PlayerPose.CrouchWalk;
+        return pose == PlayerPose.Walk || pose == PlayerPose.Run || pose == PlayerPose.CrouchWalk || pose == PlayerPose.AimWalk || pose == PlayerPose.AimRun;
     }
 
     // The clip travels while it falls. All of it is thrown away, so he falls in place and only the game moves him.
     static bool FallsInPlace(PlayerPose pose)
     {
-        return pose == PlayerPose.Slide || pose == PlayerPose.FreeFall;
+        return pose == PlayerPose.Slide || pose == PlayerPose.FreeFall || pose == PlayerPose.Dive;
     }
 
-    // One movement upwards: played once, and the clip's own height is thrown away.
-    static bool GoesUp(PlayerPose pose)
+    // One movement (a jump, a swing on the rope): played once, and the clip's own height is thrown away.
+    static bool PlaysOnce(PlayerPose pose)
     {
-        return pose == PlayerPose.Jump || pose == PlayerPose.Vault || pose == PlayerPose.Climb;
+        return pose == PlayerPose.Jump || pose == PlayerPose.Vault || pose == PlayerPose.Climb || pose == PlayerPose.GrapplePull || pose == PlayerPose.AirHold;
     }
 
     string sourceFolder = "";
@@ -437,7 +432,7 @@ public class BondAnimations : EditorWindow
                 transition.AddCondition(AnimatorConditionMode.Equals, number + (armed ? gunPoseNumber : 0), "Pose");
                 transition.hasExitTime = false;
                 transition.hasFixedDuration = true;
-                transition.duration = pose == PlayerPose.Kneel ? 0.5f : 0.15f; // M is on the radio: he kneels down calmly
+                transition.duration = pose == PlayerPose.Kneel ? 0.5f : FallsInPlace(pose) ? 0.35f : 0.15f; // M is on the radio: he kneels down calmly
                 transition.canTransitionToSelf = false;
                 // Falling with the gun is the second half of the jump clip: up and over, then down.
                 if (armed && pose == PlayerPose.Fall) transition.offset = 0.4f;
@@ -520,14 +515,14 @@ public class BondAnimations : EditorWindow
             {
                 if (!firstPose.ContainsKey(path + "|" + clip.name)) continue;
                 PlayerPose pose = firstPose[path + "|" + clip.name];
-                clip.loopTime = !GoesUp(pose);
-                clip.loopPose = !GoesUp(pose);
+                clip.loopTime = !PlaysOnce(pose);
+                clip.loopPose = !PlaysOnce(pose);
 
-                clip.lockRootPositionXZ = !FollowsSpeed(pose) && !GoesUp(pose) && !FallsInPlace(pose);
+                clip.lockRootPositionXZ = !FollowsSpeed(pose) && !PlaysOnce(pose) && !FallsInPlace(pose);
                 clip.keepOriginalPositionXZ = false;
 
                 // The height of a jump comes from the Character Controller, so the clip's own height is not added to it.
-                clip.lockRootHeightY = !GoesUp(pose) && !FallsInPlace(pose);
+                clip.lockRootHeightY = !PlaysOnce(pose) && !FallsInPlace(pose);
                 clip.keepOriginalPositionY = true;
                 clip.heightFromFeet = false;
 
@@ -557,6 +552,7 @@ public class BondAnimations : EditorWindow
         animation.model = animator.transform;
         animation.player = player;
         animation.interaction = interaction;
+        animation.cameraRig = interaction.cameraRig;
         animation.skydive = skydive;
 
         animation.bones.Clear();

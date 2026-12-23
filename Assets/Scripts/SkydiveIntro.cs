@@ -213,6 +213,8 @@ public class SkydiveIntro : MonoBehaviour
     [Header("State (oyun sırasında izlemek için)")]
     public SkydiveState state = SkydiveState.PlaneOpening;
     public float fallSpeed;
+    [Tooltip("Açık: Shift basılı, hızlı dalıyor. Dalış klibi oynar.")]
+    public bool isDiving;
     [Tooltip("Enkazın şu anki düşme hızı.")]
     public float rubbleSpeed;
     [Tooltip("İniş noktasından yükseklik (metre).")]
@@ -640,6 +642,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         float dt = Time.deltaTime;
         bool holding = heldPiece != null;
+        isDiving = fast && !holding;
         Vector3 steer = Vector3.zero;
 
         if (holding)
