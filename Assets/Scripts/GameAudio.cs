@@ -99,8 +99,8 @@ public class GameAudio : MonoBehaviour
     [Tooltip("M'yi ararken çalan çağrı sesi. Bir kez çalar, bitince M açar.")]
     public AudioClip codecCall;
     [Range(0f, 1f)] public float codecCallVolume = 0.8f;
-    [Tooltip("Senin M kayıtların. Rastgele biri çalar, hepsi çalmadan aynısı tekrar gelmez. Burada sadece Clips ve Volume kullanılır.")]
-    public SoundSet radioTalks = new SoundSet();
+    [Tooltip("M'in görev sırasındaki konuşmalarının yüksekliği. Klipler: CodecScreen > Lines > Voice.")]
+    [Range(0f, 1f)] public float codecVolume = 1f;
 
     [Header("WHOLE GAME")]
     [Tooltip("Orman gecesi (rüzgar, cırcır böceği...). M'in iniş konuşması bitince yavaşça gelir, sonra hep çalar.")]
@@ -542,9 +542,10 @@ public class GameAudio : MonoBehaviour
 
         voiceSource.Stop();
         voiceSource.clip = clip;
-        float volume = clip == landingBriefing ? landingBriefingVolume : planeBriefingVolume;
+        float volume = codecVolume;
+        if (clip == planeBriefing) volume = planeBriefingVolume;
+        if (clip == landingBriefing) volume = landingBriefingVolume;
         if (clip == codecCall) volume = codecCallVolume;
-        if (radioTalks.clips.Contains(clip)) volume = radioTalks.volume;
         voiceSource.volume = volume * masterVolume;
         if (clip != null) voiceSource.Play();
     }

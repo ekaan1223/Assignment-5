@@ -11046,17 +11046,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 1502641103}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 2049563003}
   skyBeam: {fileID: 1504029943}
   groundBeam: {fileID: 1591617928}
   groundLight: {fileID: 1149113663}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.245
   turnSpeed: 25
   seed: 21.900002
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!1 &44223161
 GameObject:
   m_ObjectHideFlags: 0
@@ -14510,6 +14521,7 @@ MonoBehaviour:
   buttonFontSize: 24
   subtitleFontSize: 26
   buttonSize: {x: 280, y: 56}
+  titleColor: {r: 1, g: 1, b: 1, a: 1}
   buttonColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.9}
   selectedColor: {r: 1, g: 0.85, b: 0.1, a: 1}
   note: 
@@ -30288,6 +30300,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &83937185
 GameObject:
   m_ObjectHideFlags: 0
@@ -73238,6 +73251,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &188237905
 GameObject:
   m_ObjectHideFlags: 0
@@ -79221,6 +79235,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &211151657
 GameObject:
   m_ObjectHideFlags: 0
@@ -123700,6 +123715,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!43 &238580493
 Mesh:
   m_ObjectHideFlags: 0
@@ -128113,6 +128129,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &258344367
 GameObject:
   m_ObjectHideFlags: 0
@@ -145268,6 +145285,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &324939998
 GameObject:
   m_ObjectHideFlags: 0
@@ -150105,6 +150123,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &345198874
 GameObject:
   m_ObjectHideFlags: 0
@@ -153822,17 +153841,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 1555463794}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 918373864}
   skyBeam: {fileID: 1020079352}
   groundBeam: {fileID: 247978878}
   groundLight: {fileID: 671036382}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.32
   turnSpeed: 25
   seed: 58.4
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!4 &361577157
 Transform:
   m_ObjectHideFlags: 0
@@ -158929,6 +158959,7 @@ MonoBehaviour:
   buttonFontSize: 24
   subtitleFontSize: 26
   buttonSize: {x: 280, y: 56}
+  titleColor: {r: 1, g: 1, b: 1, a: 1}
   buttonColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.9}
   selectedColor: {r: 1, g: 0.85, b: 0.1, a: 1}
   note: 
@@ -168591,6 +168622,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &392494721
 GameObject:
   m_ObjectHideFlags: 0
@@ -183107,6 +183139,8 @@ MonoBehaviour:
   - {fileID: 1081974323}
   - {fileID: 811856183}
   - {fileID: 618227142}
+  unloadPlace: {fileID: 0}
+  carriers: []
   route:
   - {fileID: 1188414035}
   - {fileID: 1133936400}
@@ -183120,7 +183154,6 @@ MonoBehaviour:
   - {fileID: 1612260962}
   timeLimit: 600
   loadDelay: 240
-  bondDistance: 10
   startTime: 1.8
   sceneTime: 8
   driveSpeed: 5
@@ -183132,7 +183165,6 @@ MonoBehaviour:
   redTime: 60
   state: 0
   timeLeft: 0
-  nextLoad: 0
   loaded: 0
 --- !u!1 &432190535
 GameObject:
@@ -183183,17 +183215,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 367795775}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 1970931989}
   skyBeam: {fileID: 1834737405}
   groundBeam: {fileID: 897663485}
   groundLight: {fileID: 804143744}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.23
   turnSpeed: 25
   seed: 14.6
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!43 &432606630
 Mesh:
   m_ObjectHideFlags: 0
@@ -225316,6 +225359,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &581551139
 GameObject:
   m_ObjectHideFlags: 0
@@ -225938,6 +225982,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!43 &581665491
 Mesh:
   m_ObjectHideFlags: 0
@@ -237728,6 +237773,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &608486514
 GameObject:
   m_ObjectHideFlags: 0
@@ -274384,6 +274430,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &718536886
 GameObject:
   m_ObjectHideFlags: 0
@@ -292087,6 +292134,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1001 &739146096
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -293496,6 +293544,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &745292810
 GameObject:
   m_ObjectHideFlags: 0
@@ -302192,6 +302241,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!114 &768549218 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4487343229766042394, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
@@ -318308,6 +318358,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &846619326
 GameObject:
   m_ObjectHideFlags: 0
@@ -319286,6 +319337,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &850460476
 GameObject:
   m_ObjectHideFlags: 0
@@ -320187,26 +320239,174 @@ MonoBehaviour:
   sounds: {fileID: 1432325266}
   mission: {fileID: 2129078231}
   briefingScreen: {fileID: 1116957845}
-  talk:
-    speaker: M
-    lines: []
-    strip:
-    - photo: {fileID: 2800000, guid: 042b45d84b590714fb354677316bfaf8, type: 3}
-      second: 0
-    - photo: {fileID: 2800000, guid: 65e060c416029014abd24bdad899c463, type: 3}
-      second: 0
-    - photo: {fileID: 2800000, guid: ab75af039a5d9af45a60c84c2cd2d56a, type: 3}
-      second: 0
-    video: {fileID: 0}
-    picture: {fileID: 0}
-  talkTexts: []
+  lines:
+  - moment: 0
+    talk:
+      speaker: M
+      lines:
+      - "Sadece 10 dakikan var Bond. E\u011Fer o araban\u0131n tutsaklarla ve istihbaratla
+        kalkmas\u0131na izin verirsen Almanlara kar\u015F\u0131 hi\xE7bir \u015Fans\u0131m\u0131z
+        kalmayacak."
+      strip:
+      - photo: {fileID: 2800000, guid: f719eca85b7e2b341ac49a13a4ee4a63, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 9bd66005c65802a42bbbbc6e547dcc7a, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 61e4f54f07c51214ab913ecc4fe51d66, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 1
+    talk:
+      speaker: M
+      lines:
+      - "Sol Alt butonuyla spy vision'\u0131n\u0131 a\xE7arsan kancayla gidebilece\u011Fin
+        yerleri ve toplaman gereken istihbarat\u0131 kolayca g\xF6rebilirsin."
+      strip:
+      - photo: {fileID: 2800000, guid: 937995520a2cf864eb0ec13bc37594ac, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 37be536df3ba58d4ba78f8c946cf3379, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: f3f1b7bc06d817345ba72587889f04ba, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 2
+    talk:
+      speaker: M
+      lines:
+      - "Bond, e\u011Fer Ctrl kullanarak e\u011Filirsen rakibin seni g\xF6rmesi zorla\u015F\u0131r."
+      strip:
+      - photo: {fileID: 2800000, guid: a8e95b71563589449935f99e804caafd, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 137b56de5c125464382d015085ced8a1, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 3
+    talk:
+      speaker: M
+      lines:
+      - "Sis bombas\u0131n\u0131 kullanarak rakibin arkas\u0131na yakla\u015F ve
+        rakibini devir Bond."
+      strip:
+      - photo: {fileID: 2800000, guid: 4ca662c839c519b4e8b69ae54469f1d3, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 2c45e6b5adaab534dbe84b76a770e7f2, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 4
+    talk:
+      speaker: M
+      lines:
+      - "Bond, seni 1223 helikopterle bekliyor olacak. Sadece tutsaklar\u0131 \xE7\u0131kart\u0131p
+        sinyal vermen yeterli."
+      - "E\u011Fer sen geri d\xF6nmek istiyorsan elinde tutsak yokken sinyal vermen
+        gerekiyor."
+      strip:
+      - photo: {fileID: 2800000, guid: be6ace2fb9157a54fbd0acaed7596abb, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: a3a4258593da84147a05f8e0ad59011c, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: c72d29a6e19145b4b80637f28252e6c7, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 5
+    talk:
+      speaker: M
+      lines:
+      - "Bond, e\u011Fer havadayken sa\u011F t\u0131k ile ni\u015Fan al\u0131rsan
+        kan\u0131na koydu\u011Fumuz reflektif h\u0131zland\u0131r\u0131c\u0131lar
+        sayesinde zaman\u0131 yava\u015Flat\u0131lm\u0131\u015F \u015Fekilde g\xF6rebileceksin."
+      strip:
+      - photo: {fileID: 2800000, guid: a172410d29732bd438090af871731945, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 0c0134a02ce9b3a42bbff9798eecf169, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: ef5e8df5872f84b4298be1ad1adb0095, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 6
+    talk:
+      speaker: M
+      lines:
+      - "Susturucunun s\u0131n\u0131rl\u0131 oldu\u011Funu unutma Bond."
+      strip:
+      - photo: {fileID: 2800000, guid: 0211a6fb328ddaf42be0488396382a66, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: b5bc01f2fae69af4391d1a36dfc18d36, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 7
+    talk:
+      speaker: M
+      lines:
+      - "Bond, sana hi\xE7 Lyra ad\u0131ndaki bir ajan\u0131m\u0131zdan bahsetmi\u015F
+        miydim? Kendisi b\xFCy\xFCler ve bu b\xFCy\xFClerin birle\u015Fmesi konusunda
+        ustala\u015Fm\u0131\u015F bir \xF6zel ajan."
+      - "Belki bir sonraki g\xF6revinizi onunla birlikte yapars\u0131n\u0131z."
+      strip:
+      - photo: {fileID: 2800000, guid: 182cee0c9bf04ac4eaa44c063c7de618, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 60c85730bd20c284da1535e15ee7d3eb, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: aa5d028258758f04fbe15e2765dab5b4, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: ef5e8df5872f84b4298be1ad1adb0095, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  - moment: 8
+    talk:
+      speaker: M
+      lines:
+      - "Bond, konu\u015Fmak i\xE7in zaman yok, g\xF6reve odaklan."
+      strip:
+      - photo: {fileID: 2800000, guid: cfba70cf7ca44fb448b59df4c8fde92c, type: 3}
+        second: 0
+      - photo: {fileID: 2800000, guid: 137b56de5c125464382d015085ced8a1, type: 3}
+        second: 0
+      video: {fileID: 0}
+      picture: {fileID: 0}
+    voice: {fileID: 0}
+    isTold: 0
+  speaker: M
   callingText: CALLING...
-  noAnswerText: NO ANSWER
+  callingPhoto: {fileID: 2800000, guid: 583b4abe38583934e85044021805b253, type: 3}
   callKey: 27
   callTime: 1.2
+  startTime: 2
+  afterStartTime: 25
+  quietTime: 150
+  pauseBetween: 12
+  nearDistance: 25
+  veryNearDistance: 14
   state: 0
   timer: 0
   length: 0
+  missionTime: 0
+  pauseLeft: 0
+  soldierDistance: 0
 --- !u!1 &857936581
 GameObject:
   m_ObjectHideFlags: 0
@@ -334666,6 +334866,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &912742389
 GameObject:
   m_ObjectHideFlags: 0
@@ -361433,6 +361634,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &988605345
 GameObject:
   m_ObjectHideFlags: 0
@@ -362656,6 +362858,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &993178421
 GameObject:
   m_ObjectHideFlags: 0
@@ -375307,6 +375510,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1052182495 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4636178004110590522, guid: 64a8652ad4758f74597a9b1d429de705, type: 3}
@@ -381396,6 +381600,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1078101180
 GameObject:
   m_ObjectHideFlags: 0
@@ -382374,6 +382579,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1079171437
 GameObject:
   m_ObjectHideFlags: 0
@@ -383538,6 +383744,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1082377510
 GameObject:
   m_ObjectHideFlags: 0
@@ -390207,6 +390414,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1100904827
 GameObject:
   m_ObjectHideFlags: 0
@@ -394206,9 +394414,9 @@ MonoBehaviour:
     - "Lanet olsun Bond, fark edildik! \xC7ok ge\xE7 olmadan u\xE7aktan atla ve g\xF6reve
       devam et."
     strip:
-    - photo: {fileID: 2800000, guid: 14bc566d4d6f88347bdd7cf425ce0666, type: 3}
+    - photo: {fileID: 2800000, guid: c569e99822ed49f4fb9badbc5e29bd90, type: 3}
       second: 2
-    - photo: {fileID: 2800000, guid: 3d9cb67a1071ce1439671fc558563826, type: 3}
+    - photo: {fileID: 2800000, guid: 46f4bcb5a61ef004d94009cf6e9d5181, type: 3}
       second: 3
     video: {fileID: 0}
     picture: {fileID: 0}
@@ -394218,11 +394426,11 @@ MonoBehaviour:
     - "Bond, tek yapman gereken \u015Fey kaleye ula\u015F\u0131p istihbaratla birlikte
       tutsaklar\u0131 kurtarmak."
     strip:
-    - photo: {fileID: 2800000, guid: 042b45d84b590714fb354677316bfaf8, type: 3}
+    - photo: {fileID: 2800000, guid: b5bc01f2fae69af4391d1a36dfc18d36, type: 3}
       second: 0
-    - photo: {fileID: 2800000, guid: 65e060c416029014abd24bdad899c463, type: 3}
+    - photo: {fileID: 2800000, guid: 0c0134a02ce9b3a42bbff9798eecf169, type: 3}
       second: 0
-    - photo: {fileID: 2800000, guid: ab75af039a5d9af45a60c84c2cd2d56a, type: 3}
+    - photo: {fileID: 2800000, guid: 78a1e696ec20c864ba520e6d6fcb3251, type: 3}
       second: 0
     video: {fileID: 0}
     picture: {fileID: 0}
@@ -394935,6 +395143,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1001 &1118108232
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -398797,6 +399006,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1001 &1131026148
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -515194,17 +515404,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 1003518132}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 870526085}
   skyBeam: {fileID: 161983967}
   groundBeam: {fileID: 97210797}
   groundLight: {fileID: 1183566122}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.215
   turnSpeed: 25
   seed: 7.3
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!1 &1346427623
 GameObject:
   m_ObjectHideFlags: 0
@@ -519486,17 +519707,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 1061738459}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 345198875}
   skyBeam: {fileID: 674038899}
   groundBeam: {fileID: 1010983463}
   groundLight: {fileID: 10692947}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.275
   turnSpeed: 25
   seed: 36.5
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!1 &1359066088
 GameObject:
   m_ObjectHideFlags: 0
@@ -577381,6 +577613,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1424038230
 GameObject:
   m_ObjectHideFlags: 0
@@ -579420,12 +579653,7 @@ MonoBehaviour:
   landingBriefingVolume: 1
   codecCall: {fileID: 0}
   codecCallVolume: 0.8
-  radioTalks:
-    clips: []
-    volume: 1
-    volumeRange: {x: 1, y: 1}
-    pitchRange: {x: 1, y: 1}
-    leftAndRight: 0
+  codecVolume: 1
   ambience: {fileID: 8300000, guid: 95afecd046bb8374f989543109642dde, type: 3}
   ambienceVolume: 0.6
   forestLife: {fileID: 8300000, guid: 732a16bacc8649b49982b5088409c50c, type: 3}
@@ -579740,17 +579968,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 2033777209}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 855627703}
   skyBeam: {fileID: 2139994060}
   groundBeam: {fileID: 2100854461}
   groundLight: {fileID: 1265643574}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.26
   turnSpeed: 25
   seed: 29.2
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!1 &1434072703
 GameObject:
   m_ObjectHideFlags: 0
@@ -638479,17 +638718,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 328267416}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 198648083}
   skyBeam: {fileID: 1017450185}
   groundBeam: {fileID: 1702329059}
   groundLight: {fileID: 1856929143}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.29
   turnSpeed: 25
   seed: 43.800003
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!1 &1505397576
 GameObject:
   m_ObjectHideFlags: 0
@@ -678793,6 +679043,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!43 &1599129271
 Mesh:
   m_ObjectHideFlags: 0
@@ -691351,6 +691602,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1636200603
 GameObject:
   m_ObjectHideFlags: 0
@@ -697741,6 +697993,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!43 &1663592607
 Mesh:
   m_ObjectHideFlags: 0
@@ -753592,6 +753845,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1810283094 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4636178004110590522, guid: 64a8652ad4758f74597a9b1d429de705, type: 3}
@@ -778044,6 +778298,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1897284261
 GameObject:
   m_ObjectHideFlags: 0
@@ -781062,6 +781317,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &1904684926
 GameObject:
   m_ObjectHideFlags: 0
@@ -784534,11 +784790,11 @@ MonoBehaviour:
     - "Kapa\u011F\u0131n\u0131 a\xE7: kap\u0131 a\xE7\u0131l\u0131r, \u0131\u015F\u0131klar
       da bir s\xFCre s\xF6ner. Karanl\u0131kta seni zor g\xF6r\xFCrler."
     strip:
-    - photo: {fileID: 2800000, guid: 042b45d84b590714fb354677316bfaf8, type: 3}
+    - photo: {fileID: 2800000, guid: 79dd0585b2e3cef4394dc2d643e2477d, type: 3}
       second: 0
-    - photo: {fileID: 2800000, guid: 65e060c416029014abd24bdad899c463, type: 3}
+    - photo: {fileID: 2800000, guid: 37be536df3ba58d4ba78f8c946cf3379, type: 3}
       second: 0
-    - photo: {fileID: 2800000, guid: ab75af039a5d9af45a60c84c2cd2d56a, type: 3}
+    - photo: {fileID: 2800000, guid: c193da4d4597a7545bb6c8b75c8478a7, type: 3}
       second: 0
     video: {fileID: 0}
     picture: {fileID: 0}
@@ -869667,6 +869923,7 @@ MonoBehaviour:
   killWord: BANG!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &2025717320
 GameObject:
   m_ObjectHideFlags: 0
@@ -875905,6 +876162,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &2050602431
 GameObject:
   m_ObjectHideFlags: 0
@@ -883101,17 +883359,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SearchlightSeeker
   head: {fileID: 1419129165}
+  tiltParts: []
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 1283112658}
   skyBeam: {fileID: 2006350364}
   groundBeam: {fileID: 577321029}
   groundLight: {fileID: 306515290}
+  alarm: {fileID: 0}
   skyAngle: 14
   groundRadius: 14
   wanderSpeed: 0.305
   turnSpeed: 25
   seed: 51.100002
+  noticeTime: 1.8
+  sightDistance: 60
+  followSpeed: 8
+  alertTurnSpeed: 60
+  sightLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   searchSky: 1
+  seesBond: 0
+  notice: 0
 --- !u!1001 &2077596955
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -891516,6 +891785,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!43 &2120075407
 Mesh:
   m_ObjectHideFlags: 0
@@ -892316,6 +892586,7 @@ MonoBehaviour:
   burnWord: FWOOSH!
   state: 0
   isOnTruck: 0
+  isWithGuard: 0
 --- !u!1 &2120997804
 GameObject:
   m_ObjectHideFlags: 0
@@ -893650,6 +893921,8 @@ MonoBehaviour:
   subtitles: {fileID: 2129078230}
   deathScreen: {fileID: 58149108}
   failScreen: {fileID: 374695349}
+  partialScreen: {fileID: 0}
+  completeScreen: {fileID: 0}
   truck: {fileID: 431808407}
   restartPoint: {fileID: 898047509}
   forestRestartPoint: {fileID: 1780900399}
@@ -893661,6 +893934,7 @@ MonoBehaviour:
   objectiveText: REACH THE CASTLE. GET THE INTEL. RESCUE THE PRISONERS.
   objectiveTime: 10
   completeTitle: MISSION COMPLETE
+  partialTitle: MISSION PARTLY COMPLETE
   deadTitle: BOND IS DOWN
   failedTitle: MISSION FAILED
   truckGoneText: THE TRUCK IS GONE. GO TO AN EXIT AND EXTRACT YOURSELF.
@@ -893750,6 +894024,7 @@ MonoBehaviour:
   - {fileID: 307079713}
   - {fileID: 563833136}
   - {fileID: 1561002225}
+  searchlights: []
   hostages:
   - {fileID: 1902605684}
   - {fileID: 391848298}
@@ -893802,6 +894077,7 @@ MonoBehaviour:
   maxListeners: 2
   maxChasers: 3
   chaseRange: 25
+  coverDepth: 2.5
   shoutSpeaker: Asker
   alarmShouts:
   - Alarm! Kalede biri var!
