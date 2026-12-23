@@ -579431,7 +579431,7 @@ MonoBehaviour:
   forestLife: {fileID: 8300000, guid: 732a16bacc8649b49982b5088409c50c, type: 3}
   forestLifeVolume: 0.2
   owl: {fileID: 8300000, guid: b21b7ee507f1be4409e866fbe6aa5f9a, type: 3}
-  owlVolume: 0.4
+  owlVolume: 0.6
   owlPause: {x: 25, y: 60}
   lightHum: {fileID: 8300000, guid: 87096b37fad4f994e896a63e53f0219e, type: 3}
   lightHumVolume: 0.35
