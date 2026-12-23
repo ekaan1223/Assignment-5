@@ -282473,13 +282473,14 @@ MonoBehaviour:
   viewCamera: {fileID: 330585545}
   sounds: {fileID: 1432325266}
   firstDelay: 4
-  slowInterval: 1.5
-  fastInterval: 0.7
+  slowInterval: 1.1
+  fastInterval: 0.55
   buildUpTime: 50
   startDistance: 90
-  slowSpeed: 30
-  fastSpeed: 45
-  aimedShare: 0.5
+  slowSpeed: 40
+  fastSpeed: 60
+  aimedShare: 0.6
+  leadShare: 0.4
   missDistance: 8
   fromBelowShare: 0.4
   spin: 200
@@ -284234,6 +284235,464 @@ MonoBehaviour:
   - {fileID: 1819432898}
   - {fileID: 482050011}
   - {fileID: 984240473}
+  endlessShapes:
+  - {fileID: 288791875}
+  - {fileID: 538066473}
+  - {fileID: 1833379404}
+  - {fileID: 566388363}
+  - {fileID: 2071383518}
+  - {fileID: 2040970744}
+  - {fileID: 1752169363}
+  - {fileID: 2122290601}
+  - {fileID: 797428715}
+  - {fileID: 113517966}
+  - {fileID: 691995346}
+  - {fileID: 1393515691}
+  - {fileID: 591645048}
+  - {fileID: 213831308}
+  - {fileID: 1465183500}
+  - {fileID: 89844461}
+  - {fileID: 1265764452}
+  - {fileID: 1883521795}
+  - {fileID: 2087205627}
+  - {fileID: 1493975077}
+  - {fileID: 1555682018}
+  - {fileID: 234186139}
+  - {fileID: 285745527}
+  - {fileID: 546902898}
+  - {fileID: 1615211382}
+  - {fileID: 1818101734}
+  - {fileID: 890275346}
+  - {fileID: 1896227621}
+  - {fileID: 1740469546}
+  - {fileID: 1410441416}
+  - {fileID: 161065340}
+  - {fileID: 1070935835}
+  - {fileID: 1176416318}
+  - {fileID: 62643668}
+  - {fileID: 430304242}
+  - {fileID: 484224469}
+  - {fileID: 546094490}
+  - {fileID: 1388906935}
+  - {fileID: 232139528}
+  - {fileID: 615980572}
+  - {fileID: 174238401}
+  - {fileID: 1592950946}
+  - {fileID: 373809653}
+  - {fileID: 1573807785}
+  - {fileID: 980276520}
+  - {fileID: 625849863}
+  - {fileID: 1912030885}
+  - {fileID: 1807843520}
+  - {fileID: 1366935764}
+  - {fileID: 653152286}
+  - {fileID: 966027010}
+  - {fileID: 742574101}
+  - {fileID: 1791206525}
+  - {fileID: 1309294079}
+  - {fileID: 1376315748}
+  - {fileID: 2054653464}
+  - {fileID: 553692586}
+  - {fileID: 1763614736}
+  - {fileID: 1990971283}
+  - {fileID: 2096425745}
+  - {fileID: 1252024005}
+  - {fileID: 716612499}
+  - {fileID: 488832738}
+  - {fileID: 823193160}
+  - {fileID: 1359363592}
+  - {fileID: 1632296232}
+  - {fileID: 2077948062}
+  - {fileID: 1645235426}
+  - {fileID: 375706394}
+  - {fileID: 2009970931}
+  - {fileID: 1556652927}
+  - {fileID: 296531337}
+  - {fileID: 1332073903}
+  - {fileID: 1964758705}
+  - {fileID: 2043059702}
+  - {fileID: 1868971578}
+  - {fileID: 1653283310}
+  - {fileID: 2105423350}
+  - {fileID: 678942778}
+  - {fileID: 1505397580}
+  - {fileID: 933566954}
+  - {fileID: 704615528}
+  - {fileID: 987327671}
+  - {fileID: 161283491}
+  - {fileID: 602387567}
+  - {fileID: 686258776}
+  - {fileID: 822103769}
+  - {fileID: 758185006}
+  - {fileID: 1816979689}
+  - {fileID: 1952298097}
+  - {fileID: 158510024}
+  - {fileID: 824050792}
+  - {fileID: 609721292}
+  - {fileID: 1500808413}
+  - {fileID: 1145015664}
+  - {fileID: 791109477}
+  - {fileID: 843707111}
+  - {fileID: 1924005755}
+  - {fileID: 1628523617}
+  - {fileID: 49541129}
+  - {fileID: 421210084}
+  - {fileID: 1303105676}
+  - {fileID: 539522349}
+  - {fileID: 1586020199}
+  - {fileID: 1702240855}
+  - {fileID: 1104516973}
+  - {fileID: 1336295194}
+  - {fileID: 115848270}
+  - {fileID: 316066368}
+  - {fileID: 1440441545}
+  - {fileID: 1221606167}
+  - {fileID: 1714307427}
+  - {fileID: 523968050}
+  - {fileID: 764805148}
+  - {fileID: 178560665}
+  - {fileID: 1055453340}
+  - {fileID: 1312789508}
+  - {fileID: 1065550533}
+  - {fileID: 548571463}
+  - {fileID: 1261920777}
+  - {fileID: 82748543}
+  - {fileID: 56859067}
+  - {fileID: 269450288}
+  - {fileID: 1356064953}
+  - {fileID: 913715077}
+  - {fileID: 1262164098}
+  - {fileID: 550246931}
+  - {fileID: 1691374206}
+  - {fileID: 1732464234}
+  - {fileID: 734534276}
+  - {fileID: 461108337}
+  - {fileID: 420696188}
+  - {fileID: 1362341527}
+  - {fileID: 888184434}
+  - {fileID: 167845226}
+  - {fileID: 1028568279}
+  - {fileID: 1818310905}
+  - {fileID: 644023709}
+  - {fileID: 1171150548}
+  - {fileID: 1455482839}
+  - {fileID: 1560475973}
+  - {fileID: 1788952039}
+  - {fileID: 1105874675}
+  - {fileID: 2058235134}
+  - {fileID: 2050602433}
+  - {fileID: 1681517376}
+  - {fileID: 1919496918}
+  - {fileID: 1507539351}
+  - {fileID: 2063375452}
+  - {fileID: 1800380710}
+  - {fileID: 991035749}
+  - {fileID: 695295664}
+  - {fileID: 7481865}
+  - {fileID: 513397393}
+  - {fileID: 1773108174}
+  - {fileID: 1159563005}
+  - {fileID: 63157959}
+  - {fileID: 967429401}
+  - {fileID: 25539435}
+  - {fileID: 1021266176}
+  - {fileID: 234288349}
+  - {fileID: 373672504}
+  - {fileID: 1627108233}
+  - {fileID: 1068619056}
+  - {fileID: 1464437813}
+  - {fileID: 1474573701}
+  - {fileID: 2054466621}
+  - {fileID: 659159847}
+  - {fileID: 2019499588}
+  - {fileID: 933446611}
+  - {fileID: 167412552}
+  - {fileID: 1100204897}
+  - {fileID: 1345576981}
+  - {fileID: 123151890}
+  - {fileID: 296431948}
+  - {fileID: 725045468}
+  - {fileID: 790566288}
+  - {fileID: 26410770}
+  - {fileID: 557015722}
+  - {fileID: 1972249691}
+  - {fileID: 1303142887}
+  - {fileID: 172316812}
+  - {fileID: 1109576065}
+  - {fileID: 1508650721}
+  - {fileID: 534449847}
+  - {fileID: 349933207}
+  - {fileID: 1603832246}
+  - {fileID: 2032659161}
+  - {fileID: 1053206966}
+  - {fileID: 514499656}
+  - {fileID: 565245236}
+  - {fileID: 1181756109}
+  - {fileID: 1604319863}
+  - {fileID: 1008758964}
+  - {fileID: 1298487367}
+  - {fileID: 1352220146}
+  - {fileID: 1104429316}
+  - {fileID: 639301070}
+  - {fileID: 462474794}
+  - {fileID: 1755261046}
+  - {fileID: 1315252632}
+  - {fileID: 1737185163}
+  - {fileID: 1153886050}
+  - {fileID: 1602167918}
+  - {fileID: 1177419085}
+  - {fileID: 1998229133}
+  - {fileID: 28529209}
+  - {fileID: 1536711290}
+  - {fileID: 1951972302}
+  - {fileID: 1216862989}
+  - {fileID: 1650922208}
+  - {fileID: 2099923133}
+  - {fileID: 1384580646}
+  - {fileID: 1006278539}
+  - {fileID: 645061324}
+  - {fileID: 1631404826}
+  - {fileID: 643129013}
+  - {fileID: 615279446}
+  - {fileID: 1158997107}
+  - {fileID: 1472535654}
+  - {fileID: 1924008634}
+  - {fileID: 493852379}
+  - {fileID: 2085474782}
+  - {fileID: 1614327521}
+  - {fileID: 1633802751}
+  - {fileID: 417280905}
+  - {fileID: 1933441680}
+  - {fileID: 797297583}
+  - {fileID: 1936803553}
+  - {fileID: 226283170}
+  - {fileID: 1520490645}
+  - {fileID: 1958024121}
+  - {fileID: 1797433900}
+  - {fileID: 393743971}
+  - {fileID: 1179459278}
+  - {fileID: 1865290951}
+  - {fileID: 1093115942}
+  - {fileID: 1417718922}
+  - {fileID: 937674019}
+  - {fileID: 1165847392}
+  - {fileID: 34792474}
+  - {fileID: 712585004}
+  - {fileID: 850922124}
+  - {fileID: 1313947429}
+  - {fileID: 1747459426}
+  - {fileID: 1355350559}
+  - {fileID: 132086092}
+  - {fileID: 1884999848}
+  - {fileID: 2016939050}
+  - {fileID: 2065009304}
+  - {fileID: 165660084}
+  - {fileID: 295909682}
+  - {fileID: 147943405}
+  - {fileID: 198127355}
+  - {fileID: 322009774}
+  - {fileID: 2144130303}
+  - {fileID: 611642680}
+  - {fileID: 228763781}
+  - {fileID: 1125511322}
+  - {fileID: 1137907213}
+  - {fileID: 505867068}
+  - {fileID: 1471363394}
+  - {fileID: 625254467}
+  - {fileID: 400121397}
+  - {fileID: 796705802}
+  - {fileID: 1443135523}
+  - {fileID: 439681884}
+  - {fileID: 1695265496}
+  - {fileID: 989359928}
+  - {fileID: 1998028098}
+  - {fileID: 1156019411}
+  - {fileID: 240795339}
+  - {fileID: 1389620780}
+  - {fileID: 504740561}
+  - {fileID: 1288754433}
+  - {fileID: 497561512}
+  - {fileID: 1617272300}
+  - {fileID: 1594990812}
+  - {fileID: 1356871999}
+  - {fileID: 1849851472}
+  - {fileID: 258344369}
+  - {fileID: 420666776}
+  - {fileID: 1131396719}
+  - {fileID: 71085876}
+  - {fileID: 1261156660}
+  - {fileID: 1917131868}
+  - {fileID: 813628751}
+  - {fileID: 1096927028}
+  - {fileID: 892439758}
+  - {fileID: 193539592}
+  - {fileID: 5121041}
+  - {fileID: 992604579}
+  - {fileID: 1823098256}
+  - {fileID: 2029942344}
+  - {fileID: 1852487383}
+  - {fileID: 637424985}
+  - {fileID: 1030038701}
+  - {fileID: 1623119747}
+  - {fileID: 400265351}
+  - {fileID: 1852759463}
+  - {fileID: 1061968198}
+  - {fileID: 263133098}
+  - {fileID: 99583075}
+  - {fileID: 1895051514}
+  - {fileID: 225948807}
+  - {fileID: 935834031}
+  - {fileID: 923294917}
+  - {fileID: 7381395}
+  - {fileID: 1345161278}
+  - {fileID: 909672933}
+  - {fileID: 1446026107}
+  - {fileID: 1014865416}
+  - {fileID: 1150569718}
+  - {fileID: 774490166}
+  - {fileID: 46992727}
+  - {fileID: 940053293}
+  - {fileID: 1151716949}
+  - {fileID: 31831463}
+  - {fileID: 1192209947}
+  - {fileID: 1324762346}
+  - {fileID: 1676987942}
+  - {fileID: 1599291380}
+  - {fileID: 1122591534}
+  - {fileID: 841216413}
+  - {fileID: 282433999}
+  - {fileID: 1522070514}
+  - {fileID: 914937423}
+  - {fileID: 522694260}
+  - {fileID: 2065049134}
+  - {fileID: 1801516933}
+  - {fileID: 1399807288}
+  - {fileID: 1975661312}
+  - {fileID: 1064690283}
+  - {fileID: 1942581201}
+  - {fileID: 1600076444}
+  - {fileID: 392929989}
+  - {fileID: 552436670}
+  - {fileID: 1771611212}
+  - {fileID: 1062135364}
+  - {fileID: 571647096}
+  - {fileID: 1028562501}
+  - {fileID: 1026385318}
+  - {fileID: 1228574579}
+  - {fileID: 472940148}
+  - {fileID: 1868425167}
+  - {fileID: 1885372516}
+  - {fileID: 1186098602}
+  - {fileID: 281832016}
+  - {fileID: 1408863082}
+  - {fileID: 1370286367}
+  - {fileID: 1136831812}
+  - {fileID: 572276038}
+  - {fileID: 1684850561}
+  - {fileID: 1446549641}
+  - {fileID: 1742789616}
+  - {fileID: 1840607352}
+  - {fileID: 1090409230}
+  - {fileID: 376783565}
+  - {fileID: 464924552}
+  - {fileID: 2058141655}
+  - {fileID: 1314176002}
+  - {fileID: 2114873357}
+  - {fileID: 576222308}
+  - {fileID: 1689915099}
+  - {fileID: 455440877}
+  - {fileID: 606016178}
+  - {fileID: 2142712432}
+  - {fileID: 1329992916}
+  - {fileID: 475298356}
+  - {fileID: 2014608630}
+  - {fileID: 288636604}
+  - {fileID: 1268980808}
+  - {fileID: 521106811}
+  - {fileID: 2109903219}
+  - {fileID: 184162032}
+  - {fileID: 594469598}
+  - {fileID: 17589366}
+  - {fileID: 1262977291}
+  - {fileID: 659672452}
+  - {fileID: 858926689}
+  - {fileID: 535473530}
+  - {fileID: 690530901}
+  - {fileID: 44223163}
+  - {fileID: 542217408}
+  - {fileID: 197637754}
+  - {fileID: 1517169137}
+  - {fileID: 1267542936}
+  - {fileID: 1271664178}
+  - {fileID: 1000164520}
+  - {fileID: 1593438579}
+  - {fileID: 1739390388}
+  - {fileID: 2067889171}
+  - {fileID: 603508545}
+  - {fileID: 1284422748}
+  - {fileID: 1510526758}
+  - {fileID: 1997926025}
+  - {fileID: 1103485849}
+  - {fileID: 68304969}
+  - {fileID: 1590587360}
+  - {fileID: 2096710645}
+  - {fileID: 51958109}
+  - {fileID: 1997906548}
+  - {fileID: 773949078}
+  - {fileID: 985179353}
+  - {fileID: 723254353}
+  - {fileID: 680410224}
+  - {fileID: 1993103406}
+  - {fileID: 1733218198}
+  - {fileID: 1775061861}
+  - {fileID: 653201023}
+  - {fileID: 454119499}
+  - {fileID: 1890571340}
+  - {fileID: 1036928129}
+  - {fileID: 397758170}
+  - {fileID: 401573723}
+  - {fileID: 1639289641}
+  - {fileID: 1712949530}
+  - {fileID: 185694575}
+  - {fileID: 680248558}
+  - {fileID: 243344723}
+  - {fileID: 1166347269}
+  - {fileID: 804362499}
+  - {fileID: 1284326435}
+  - {fileID: 859774494}
+  - {fileID: 644456180}
+  - {fileID: 1673530348}
+  - {fileID: 1158105421}
+  - {fileID: 1383659382}
+  - {fileID: 1736723719}
+  - {fileID: 1169976252}
+  - {fileID: 1577663534}
+  - {fileID: 28741632}
+  - {fileID: 1556071598}
+  - {fileID: 1106987703}
+  - {fileID: 876444585}
+  - {fileID: 1832262739}
+  - {fileID: 232916843}
+  - {fileID: 1767087107}
+  - {fileID: 1981151466}
+  - {fileID: 1866591932}
+  - {fileID: 168680211}
+  - {fileID: 876966810}
+  - {fileID: 1761486462}
+  - {fileID: 1954686329}
+  - {fileID: 519307339}
+  - {fileID: 345579462}
+  - {fileID: 1116458344}
+  - {fileID: 432958044}
+  - {fileID: 682908262}
+  - {fileID: 1240721151}
+  - {fileID: 93049521}
+  - {fileID: 2075745864}
+  - {fileID: 1010545590}
+  - {fileID: 1425217765}
+  - {fileID: 1819432899}
+  - {fileID: 482050012}
+  - {fileID: 984240474}
   endlessSize: 200
   tumblingPieces:
   - {fileID: 1882305515}
@@ -284728,6 +285187,8 @@ MonoBehaviour:
   steerRadius: 715
   steerExtra: 30
   letGoTime: 1
+  rubbleHitRadius: 0.9
+  rubbleSafeTime: 2
   tooLowHeight: 130
   pickUpRange: 8
   grappleRange: 42
@@ -393750,6 +394211,7 @@ GameObject:
   - component: {fileID: 1612260966}
   - component: {fileID: 1612260967}
   - component: {fileID: 1612260968}
+  - component: {fileID: 1612260969}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -393917,6 +394379,7 @@ MonoBehaviour:
   controller: {fileID: 1612260958}
   viewCamera: {fileID: 330585545}
   cameraRig: {fileID: 330585548}
+  gasTank: {fileID: 1612260969}
   comicWords: {fileID: 1612260963}
   sounds: {fileID: 1432325266}
   rope: {fileID: 1745821312}
@@ -394241,15 +394704,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
   maxHealth: 100
+  safeTime: 0.8
   barSize: {x: 260, y: 18}
   barPosition: {x: 30, y: 30}
   barColor: {r: 0.9, g: 0.1, b: 0.1, a: 1}
-  backColor: {r: 0, g: 0, b: 0, a: 0.7}
+  backColor: {r: 0.15, g: 0.15, b: 0.18, a: 1}
+  frameColor: {r: 0, g: 0, b: 0, a: 1}
   hitColor: {r: 0.9, g: 0, b: 0, a: 0.6}
   hitTime: 0.7
   health: 100
   isDead: 0
   hitAmount: 0
+  safeTimeLeft: 0
 --- !u!114 &1612260967
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -394569,6 +395035,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GrappleGunInHand
   interaction: {fileID: 1612260962}
   gun: {fileID: 7904724}
+--- !u!114 &1612260969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1612260956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a51f82c460ae68b498c71ac6835c4dc8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GasTank
+  interaction: {fileID: 1612260962}
+  maxGas: 100
+  gasPerHook: 20
+  refillPerSecond: 4
+  canPosition: {x: 27, y: 64}
+  canSize: {x: 80, y: 100}
+  gasColor: {r: 1, g: 0.6, b: 0.1, a: 1}
+  lowColor: {r: 0.9, g: 0.1, b: 0.1, a: 1}
+  emptyColor: {r: 0.15, g: 0.15, b: 0.18, a: 1}
+  metalColor: {r: 0.75, g: 0.12, b: 0.1, a: 1}
+  inkColor: {r: 0, g: 0, b: 0, a: 1}
+  warningTime: 0.6
+  noGasText: NO GAS!
+  noGasFontSize: 26
+  gas: 100
+  warningLeft: 0
 --- !u!1 &1612563486
 GameObject:
   m_ObjectHideFlags: 0

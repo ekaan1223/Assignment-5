@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Burning pieces of the plane that shoot at the falling player from all sides, mostly from below. A hit takes health.
-/// Each one flies to where he would be if he kept falling the same way, so steering, Shift or a grapple dodges it.
+/// Some fly to where he falls, some also to where he is steering, so changing the direction, Shift or a grapple dodges them.
 /// Unlike the pieces to hold on to, they glow and leave a trail. SkydiveIntro starts, moves and stops the storm.
 /// </summary>
 public class DebrisStorm : MonoBehaviour
@@ -22,18 +22,20 @@ public class DebrisStorm : MonoBehaviour
     [Tooltip("Düşüş başlayınca ilk parçaya kadar geçen süre (saniye).")]
     public float firstDelay = 4f;
     [Tooltip("İki parça arasındaki süre, düşüşün başında (saniye).")]
-    public float slowInterval = 1.5f;
+    public float slowInterval = 1.1f;
     [Tooltip("İki parça arasındaki süre, düşüşün sonuna doğru (saniye).")]
-    public float fastInterval = 0.7f;
+    public float fastInterval = 0.55f;
     [Tooltip("Parçaların sıklaşma süresi (saniye).")]
     public float buildUpTime = 50f;
     [Tooltip("Parçalar oyuncudan bu kadar uzakta başlar (metre).")]
     public float startDistance = 90f;
     [Tooltip("Parçaların oyuncuya yaklaşma hızı (metre/saniye).")]
-    public float slowSpeed = 30f;
-    public float fastSpeed = 45f;
+    public float slowSpeed = 40f;
+    public float fastSpeed = 60f;
     [Tooltip("Tam oyuncuya gelen parçaların payı. 0 = hepsi biraz ıskalar, 1 = hepsi üstüne gelir.")]
-    [Range(0f, 1f)] public float aimedShare = 0.5f;
+    [Range(0f, 1f)] public float aimedShare = 0.6f;
+    [Tooltip("Oyuncunun WASD ile kaydığı yönü de hesaba katanların payı. 0 = hep aynı yöne kaymak hepsinden kaçırır, 1 = hepsi önünü keser.")]
+    [Range(0f, 1f)] public float leadShare = 0.4f;
     [Tooltip("Diğerleri oyuncunun en fazla bu kadar yanından geçer (metre).")]
     public float missDistance = 8f;
     [Tooltip("Aşağıdan gelenlerin payı. Kalanı sağdan, soldan, önden, arkadan ve yukarıdan gelir.")]
@@ -90,12 +92,12 @@ public class DebrisStorm : MonoBehaviour
     }
 
     /// <summary>Called every frame of the fall. Returns true when a piece hit the player.</summary>
-    public bool Move(Vector3 playerMiddle, float fallSpeed)
+    public bool Move(Vector3 playerMiddle, Vector3 playerVelocity)
     {
         if (!enabled) return false;
 
         target = playerMiddle;
-        targetVelocity = Vector3.down * fallSpeed;
+        targetVelocity = playerVelocity;
         stormTime += Time.deltaTime;
         if (stormTime >= nextTime)
         {
@@ -117,9 +119,7 @@ public class DebrisStorm : MonoBehaviour
             if (Vector3.Distance(pieces[i].position, target) < hitRadius)
             {
                 pieces[i].gameObject.SetActive(false);
-                health.TakeDamage(damage);
-                if (sounds != null) sounds.PlayDebrisHit();
-                hit = true;
+                if (Hurt()) hit = true;
             }
             else if (ages[i] > startDistance * 2f / slowSpeed)
             {
@@ -127,6 +127,15 @@ public class DebrisStorm : MonoBehaviour
             }
         }
         return hit;
+    }
+
+    /// <summary>Also for the pieces that only fall along: SkydiveIntro calls it when the player bumps into one.</summary>
+    public bool Hurt()
+    {
+        if (!enabled || !health.TakeDamage(damage)) return false;
+
+        if (sounds != null) sounds.PlayDebrisHit();
+        return true;
     }
 
     private void Launch(int i)
@@ -139,7 +148,8 @@ public class DebrisStorm : MonoBehaviour
 
         Vector3 miss = Random.value < aimedShare ? Vector3.zero : Random.onUnitSphere * Random.Range(hitRadius, missDistance);
         pieces[i].position = target + side * startDistance + miss;
-        velocities[i] = targetVelocity - side * Random.Range(slowSpeed, fastSpeed);
+        Vector3 follow = Random.value < leadShare ? targetVelocity : new Vector3(0f, targetVelocity.y, 0f);
+        velocities[i] = follow - side * Random.Range(slowSpeed, fastSpeed);
         ages[i] = 0f;
         trails[i].Clear();
         pieces[i].gameObject.SetActive(true);

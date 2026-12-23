@@ -2,18 +2,21 @@ using UnityEngine;
 
 /// <summary>
 /// The player's health. Other scripts call TakeDamage and Heal and look at "isDead"; what happens then is up to them.
-/// A hit turns the screen edges red for a moment, and the bar is visible while some health is missing.
+/// A hit turns the screen edges red for a moment, and the bar is always at the top left.
 /// </summary>
 public class PlayerHealth : MonoBehaviour
 {
     public float maxHealth = 100f;
+    [Tooltip("Bir hasardan sonra yeni hasar alınmayan süre (saniye).")]
+    public float safeTime = 0.8f;
 
     [Header("Look")]
     public Vector2 barSize = new Vector2(260f, 18f);
-    [Tooltip("Can çubuğunun ekranın sol altından uzaklığı (piksel).")]
+    [Tooltip("Can çubuğunun ekranın sol üstünden uzaklığı (piksel).")]
     public Vector2 barPosition = new Vector2(30f, 30f);
     public Color barColor = new Color(0.9f, 0.1f, 0.1f, 1f);
-    public Color backColor = new Color(0f, 0f, 0f, 0.7f);
+    public Color backColor = new Color(0.15f, 0.15f, 0.18f, 1f);
+    public Color frameColor = Color.black;
     [Tooltip("Hasar alınca ekranın kenarında çıkan renk.")]
     public Color hitColor = new Color(0.9f, 0f, 0f, 0.6f);
     [Tooltip("Kırmızılığın geçme süresi (saniye).")]
@@ -24,6 +27,8 @@ public class PlayerHealth : MonoBehaviour
     public bool isDead;
     [Tooltip("1 = şimdi vuruldu, 0 = geçti.")]
     public float hitAmount;
+    [Tooltip("Hasar alınmayan sürenin kalanı (saniye).")]
+    public float safeTimeLeft;
 
     private Texture2D edgeTexture;
 
@@ -33,13 +38,16 @@ public class PlayerHealth : MonoBehaviour
         Heal();
     }
 
-    public void TakeDamage(float damage)
+    /// <summary>Returns true when it really hurt: not right after another hit and not when he is already dead.</summary>
+    public bool TakeDamage(float damage)
     {
-        if (isDead) return;
+        if (isDead || safeTimeLeft > 0f) return false;
 
         health = Mathf.Max(0f, health - damage);
         isDead = health <= 0f;
         hitAmount = 1f;
+        safeTimeLeft = safeTime;
+        return true;
     }
 
     public void Heal()
@@ -50,6 +58,7 @@ public class PlayerHealth : MonoBehaviour
 
     private void Update()
     {
+        safeTimeLeft = Mathf.Max(0f, safeTimeLeft - Time.deltaTime);
         hitAmount = Mathf.MoveTowards(hitAmount, 0f, Time.deltaTime / Mathf.Max(0.01f, hitTime));
     }
 
@@ -61,15 +70,21 @@ public class PlayerHealth : MonoBehaviour
             GUI.color = new Color(hitColor.r, hitColor.g, hitColor.b, hitColor.a * hitAmount);
             GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), edgeTexture);
         }
-        if (health < maxHealth)
-        {
-            Rect bar = new Rect(barPosition.x, Screen.height - barPosition.y - barSize.y, barSize.x, barSize.y);
-            GUI.color = backColor;
-            GUI.DrawTexture(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), Texture2D.whiteTexture);
-            GUI.color = barColor;
-            GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * health / maxHealth, bar.height), Texture2D.whiteTexture);
-        }
+
+        // Ink frame, dark back, the health, and a light line on top of it.
+        Rect bar = new Rect(barPosition.x, barPosition.y, barSize.x, barSize.y);
+        float filled = maxHealth > 0f ? bar.width * Mathf.Clamp01(health / maxHealth) : 0f;
+        DrawBox(new Rect(bar.x - 3f, bar.y - 3f, bar.width + 6f, bar.height + 6f), frameColor);
+        DrawBox(bar, backColor);
+        DrawBox(new Rect(bar.x, bar.y, filled, bar.height), Color.Lerp(barColor, Color.white, hitAmount));
+        DrawBox(new Rect(bar.x, bar.y + 2f, filled, bar.height * 0.2f), new Color(1f, 1f, 1f, 0.35f));
         GUI.color = Color.white;
+    }
+
+    private void DrawBox(Rect rect, Color color)
+    {
+        GUI.color = color;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
     }
 
     // White at the edges, clear in the middle.

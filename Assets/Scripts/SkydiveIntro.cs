@@ -67,6 +67,8 @@ public class SkydiveIntro : MonoBehaviour
     public List<Transform> grabPieces = new List<Transform>();
     [Tooltip("Hep oyuncunun etrafında kalan enkaz (tutunulan parçalar ve küçükler). Uzaklaşan parça karşı taraftan geri gelir, yani enkaz hiç bitmez.")]
     public List<Transform> endlessPieces = new List<Transform>();
+    [Tooltip("Endless Pieces listesindeki parçaların Renderer'ları, aynı sırayla. Bond bunlara çarpınca canı azalır. Boşsa çarpmaz.")]
+    public List<Renderer> endlessShapes = new List<Renderer>();
     [Tooltip("Endless Pieces'in oyuncunun etrafında doldurduğu kutunun kenarı (metre). Küçük = daha sık enkaz.")]
     public float endlessSize = 200f;
     [Tooltip("Düşerken dönen görseller.")]
@@ -128,6 +130,10 @@ public class SkydiveIntro : MonoBehaviour
     public float steerExtra = 15f;
     [Tooltip("Parçayı bırakınca düşme hızının yumuşakça değiştiği süre (saniye). Büyük = daha yumuşak bırakma.")]
     public float letGoTime = 1f;
+    [Tooltip("Etrafta düşen sıradan parçalar Bond'un ortasına bu kadar yaklaşınca çarpar (metre). Hasarı: Debris Storm > Damage. Tuttuğu ve yeni bıraktığı parça çarpmaz.")]
+    public float rubbleHitRadius = 0.9f;
+    [Tooltip("Düşüş başlayınca parçaların çarpmadığı süre (saniye).")]
+    public float rubbleSafeTime = 2f;
     [Tooltip("Paraşütsüz bu kadar alçalınca (iniş noktasından metre) uçağa geri dönülür.")]
     public float tooLowHeight = 130f;
 
@@ -220,6 +226,9 @@ public class SkydiveIntro : MonoBehaviour
     private float bodyYaw;
     private Transform heldPiece;
     private Transform nextPiece;
+    private List<Transform> safePieces = new List<Transform>();
+    private bool touchesRubble;
+    private float rubbleSafeLeft;
     private float hookTimer;
     private Vector3 holdSide;
     private float cameraTurnLeft;
@@ -263,6 +272,7 @@ public class SkydiveIntro : MonoBehaviour
         else sounds.section = skipIntro ? MusicSection.None : MusicSection.Plane;
         if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
         if (debrisStorm == null) Debug.LogWarning("SkydiveIntro: Debris Storm boş, düşerken enkaz gelmez.", this);
+        if (endlessShapes.Count != endlessPieces.Count) Debug.LogWarning("SkydiveIntro: Endless Shapes ile Endless Pieces aynı uzunlukta olmalı, eksik parçalar çarpmaz.", this);
         if (health == null) Debug.LogWarning("SkydiveIntro: Health boş, can bitince düşüş baştan başlamaz.", this);
         if (planeCrash == null)
         {
@@ -365,14 +375,17 @@ public class SkydiveIntro : MonoBehaviour
             UpdateActions();
             if (state == SkydiveState.OpeningParachute) return;
 
-            if (debrisStorm != null && debrisStorm.Move(middle, fallSpeed))
-            {
-                hitShake = 1f;
-                Say(hitWord);
-            }
+            if (debrisStorm != null && debrisStorm.Move(middle, steerVelocity + Vector3.down * fallSpeed)) ShowHit();
+            if (touchesRubble && debrisStorm != null && debrisStorm.Hurt()) ShowHit();
             if (health != null && health.isDead) FailFall(deadWord);
             else if (height < tooLowHeight) FailFall(tooLowWord);
         }
+    }
+
+    private void ShowHit()
+    {
+        hitShake = 1f;
+        Say(hitWord);
     }
 
     // The screen goes black, then RestartFall.
@@ -586,6 +599,9 @@ public class SkydiveIntro : MonoBehaviour
         if (clouds != null) clouds.Play();
         if (health != null) health.Heal();
         if (debrisStorm != null) debrisStorm.StartStorm();
+        if (interaction.gasTank != null) interaction.gasTank.Fill();
+        rubbleSafeLeft = rubbleSafeTime;
+        safePieces.Clear();
         TurnCamera(cameraPitch);
     }
 
@@ -603,8 +619,11 @@ public class SkydiveIntro : MonoBehaviour
             grappleGunBox.localPosition = Vector3.Lerp(gunStart, gunHome, spread);
             parachuteBox.localPosition = Vector3.Lerp(parachuteStart, parachuteHome, spread);
         }
-        foreach (Transform piece in endlessPieces)
+        touchesRubble = false;
+        rubbleSafeLeft -= Time.deltaTime;
+        for (int i = 0; i < endlessPieces.Count; i++)
         {
+            Transform piece = endlessPieces[i];
             // The box moves with the player: what leaves it on one side comes back on the other side.
             if (piece == null) continue;
             Vector3 place = piece.position;
@@ -615,6 +634,7 @@ public class SkydiveIntro : MonoBehaviour
                 Mathf.Repeat(fromPlayer.y + half, endlessSize) - half,
                 Mathf.Repeat(fromPlayer.z + half, endlessSize) - half);
             if ((wrapped - fromPlayer).sqrMagnitude > 1f) piece.position = middle + wrapped;
+            else if (i < endlessShapes.Count) CheckTouch(piece, endlessShapes[i]);
         }
         for (int i = 0; i < tumblingPieces.Count; i++)
         {
@@ -625,11 +645,35 @@ public class SkydiveIntro : MonoBehaviour
         }
     }
 
+    // Bumping into a falling piece hurts once. The piece he hooks, holds or has just left never does.
+    private void CheckTouch(Transform piece, Renderer shape)
+    {
+        if (shape == null) return;
+        if ((piece.position - middle).sqrMagnitude > 64f) // all pieces are smaller than this
+        {
+            if (safePieces.Count > 0) safePieces.Remove(piece);
+            return;
+        }
+
+        // The box around the piece turns with it, so a thin plank stays thin.
+        Vector3 point = shape.transform.InverseTransformPoint(middle);
+        float distance = Mathf.Sqrt(shape.localBounds.SqrDistance(point));
+        if (safePieces.Contains(piece))
+        {
+            if (distance > rubbleHitRadius + 1.5f) safePieces.Remove(piece); // far enough: from now on it hurts again
+            return;
+        }
+        if (distance > rubbleHitRadius || piece == heldPiece || piece == nextPiece) return;
+
+        safePieces.Add(piece);
+        if (rubbleSafeLeft <= 0f) touchesRubble = true;
+    }
+
     private void UpdateFall(bool fast)
     {
         float dt = Time.deltaTime;
         bool holding = heldPiece != null;
-        interaction.UpdateReload();
+        interaction.UpdateGun(holding);
         isDiving = fast && !holding;
         Vector3 steer = Vector3.zero;
 
@@ -777,6 +821,8 @@ public class SkydiveIntro : MonoBehaviour
     // The gun has to be loaded. On a rope he lets go first, and the shot comes when the reload is over.
     private void ShootAt(Transform piece)
     {
+        if (!interaction.HasGas()) return;
+
         if (heldPiece != null)
         {
             LetGo();
@@ -792,6 +838,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         nextPiece = null;
         hookTimer = 0f;
+        interaction.UseGas();
         heldPiece = piece;
         holdSide = (middle - piece.position).normalized;
         steerReleased = false;
@@ -804,6 +851,7 @@ public class SkydiveIntro : MonoBehaviour
     {
         if (heldPiece != null) interaction.StartReload();
         nextPiece = null;
+        if (heldPiece != null) safePieces.Add(heldPiece);
         heldPiece = null;
         state = SkydiveState.Falling;
         letGoTimer = 0f;
@@ -900,6 +948,7 @@ public class SkydiveIntro : MonoBehaviour
         SetBody(Quaternion.Slerp(body.rotation, swing, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
 
         cameraRig.shakeAmount = fast ? slowShake : slowShake * 0.4f;
+        interaction.UpdateGun(false);
 
         // The ground (terrain or anything on it) right below the feet.
         float feet = middle.y - bodyMiddle;

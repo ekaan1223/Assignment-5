@@ -33,6 +33,8 @@ public class PlayerInteraction : MonoBehaviour
     public Camera viewCamera;
     [Tooltip("Main Camera'daki Third Person Camera.")]
     public ThirdPersonCamera cameraRig;
+    [Tooltip("Player'daki Gas Tank. Boşsa kanca gaz harcamaz.")]
+    public GasTank gasTank;
     [Tooltip("Çizgi roman yazıları. Boşsa yazı çıkmaz.")]
     public ComicWords comicWords;
     [Tooltip("Sahnedeki GameAudio objesi (kanca sesi). Boşsa ses çalmaz.")]
@@ -237,6 +239,7 @@ public class PlayerInteraction : MonoBehaviour
         }
 
         if (sounds == null) Debug.LogWarning("PlayerInteraction: Sounds boş, kanca sesi çalmaz.", this);
+        if (gasTank == null) Debug.LogWarning("PlayerInteraction: Gas Tank boş, kanca sınırsız.", this);
         if (ropeOrigin == null) Debug.LogWarning("PlayerInteraction: Rope Origin boş, ip silahın ucundan değil karakterin yanından çıkar.", this);
         if (forest == null) Debug.LogWarning("PlayerInteraction: Forest boş, ağaçlara kanca atılamaz.", this);
 
@@ -267,7 +270,7 @@ public class PlayerInteraction : MonoBehaviour
         target = busy ? null : FindTarget();
 
         // E was pressed while he still hung on the last hook: the gun is loaded again, so now it shoots.
-        UpdateReload();
+        UpdateGun(hookIsOut);
         if (nextSpot != null && reloadLeft <= 0f)
         {
             Collider spot = nextSpot;
@@ -531,9 +534,25 @@ public class PlayerInteraction : MonoBehaviour
         if (sounds != null) sounds.PlayGrappleReload();
     }
 
-    public void UpdateReload()
+    /// <summary>Every frame: the gun reloads, and the gas fills up while the hook is not in use.</summary>
+    public void UpdateGun(bool hookInUse)
     {
         reloadLeft = Mathf.Max(0f, reloadLeft - Time.deltaTime);
+        if (gasTank != null && !hookInUse) gasTank.Refill();
+    }
+
+    /// <summary>Not enough gas for one more hook: the gas can shakes.</summary>
+    public bool HasGas()
+    {
+        if (gasTank == null || gasTank.HasGas()) return true;
+
+        gasTank.ShowNoGas();
+        return false;
+    }
+
+    public void UseGas()
+    {
+        if (gasTank != null) gasTank.Use();
     }
 
     private void ReleaseHook()
@@ -555,6 +574,10 @@ public class PlayerInteraction : MonoBehaviour
         {
             ReleaseHook();
             GoTo(spot);
+        }
+        else if (!HasGas())
+        {
+            return;
         }
         else if (hookIsOut)
         {
@@ -672,6 +695,7 @@ public class PlayerInteraction : MonoBehaviour
         ropeAnchor = anchor;
         ropeTimer = 0f;
         hookIsOut = true;
+        UseGas();
         if (rope != null) rope.enabled = true;
         state = InteractionState.Grappling;
         if (sounds != null) sounds.PlayGrappleFire();
