@@ -8564,6 +8564,8 @@ MonoBehaviour:
   - {fileID: 1612260974}
   - {fileID: 1612260973}
   - {fileID: 1612260975}
+  - {fileID: 975011630}
+  - {fileID: 857591259}
   pauseKey: 60
   title: PAUSED
   resumeText: RESUME
@@ -295007,6 +295009,59 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4286170697161028138, guid: ecdaf414777f0dc4c8e09f6948781b87, type: 3}
   m_PrefabInstance: {fileID: 857520996}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &857591258
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 857591260}
+  - component: {fileID: 857591259}
+  m_Layer: 0
+  m_Name: RadioTalk
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &857591259
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857591258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2d180eff0c377948b928bfce1ff858e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RadioTalk
+  sounds: {fileID: 1432325266}
+  briefingScreen: {fileID: 1116957845}
+  mission: {fileID: 2129078231}
+  talkKey: 16
+  screen:
+    speaker: M
+    lines: []
+    video: {fileID: 32900000, guid: eac4629eaf468c8438714533656eb37b, type: 3}
+    picture: {fileID: 0}
+--- !u!4 &857591260
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857591258}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &857936581
 GameObject:
   m_ObjectHideFlags: 0
@@ -324550,6 +324605,72 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 3900925709538757279, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
   m_PrefabInstance: {fileID: 923568670}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &975011629
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 975011631}
+  - component: {fileID: 975011630}
+  m_Layer: 0
+  m_Name: MapScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &975011630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 975011629}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f2b377fec5c98974fb243f160e670d6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapScreen
+  mission: {fileID: 2129078231}
+  turnOffWhileOpen:
+  - {fileID: 1612260957}
+  - {fileID: 1612260962}
+  - {fileID: 330585548}
+  - {fileID: 330585550}
+  - {fileID: 1347178129}
+  - {fileID: 1612260971}
+  - {fileID: 1612260972}
+  - {fileID: 1612260974}
+  - {fileID: 1612260973}
+  - {fileID: 1612260975}
+  - {fileID: 39185359}
+  - {fileID: 857591259}
+  map: {fileID: 0}
+  mapKey: 27
+  backgroundColor: {r: 0.05, g: 0.05, b: 0.07, a: 0.95}
+  margin: 60
+  emptyText: NO MAP YET
+  closeHint: M to close
+  fontSize: 22
+  isOpen: 0
+--- !u!4 &975011631
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 975011629}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &975240606
 GameObject:
   m_ObjectHideFlags: 0
@@ -540624,6 +540745,12 @@ MonoBehaviour:
   landingVolume: 0.9
   landingBriefing: {fileID: 8300000, guid: 3615c687b5fd24c4d8efcc81180cccb5, type: 3}
   landingBriefingVolume: 1
+  radioTalks:
+    clips: []
+    volume: 1
+    volumeRange: {x: 1, y: 1}
+    pitchRange: {x: 1, y: 1}
+    leftAndRight: 0
   ambience: {fileID: 8300000, guid: 95afecd046bb8374f989543109642dde, type: 3}
   ambienceVolume: 0.6
   forestLife: {fileID: 8300000, guid: 732a16bacc8649b49982b5088409c50c, type: 3}
@@ -837149,3 +837276,5 @@ SceneRoots:
   - {fileID: 1994661292}
   - {fileID: 1967782947}
   - {fileID: 1257501132}
+  - {fileID: 857591260}
+  - {fileID: 975011631}

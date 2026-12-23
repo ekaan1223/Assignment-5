@@ -92,6 +92,10 @@ public class GameAudio : MonoBehaviour
     public AudioClip landingBriefing;
     [Range(0f, 1f)] public float landingBriefingVolume = 1f;
 
+    [Header("M RADIO (oyunda B'ye basınca)")]
+    [Tooltip("Senin M kayıtların. Rastgele biri çalar, hepsi çalmadan aynısı tekrar gelmez. Burada sadece Clips ve Volume kullanılır.")]
+    public SoundSet radioTalks = new SoundSet();
+
     [Header("WHOLE GAME")]
     [Tooltip("Orman gecesi (rüzgar, cırcır böceği...). M'in iniş konuşması bitince yavaşça gelir, sonra hep çalar.")]
     public AudioClip ambience;
@@ -498,7 +502,9 @@ public class GameAudio : MonoBehaviour
 
         voiceSource.Stop();
         voiceSource.clip = clip;
-        voiceSource.volume = (clip == landingBriefing ? landingBriefingVolume : planeBriefingVolume) * masterVolume;
+        float volume = clip == landingBriefing ? landingBriefingVolume : planeBriefingVolume;
+        if (radioTalks.clips.Contains(clip)) volume = radioTalks.volume;
+        voiceSource.volume = volume * masterVolume;
         if (clip != null) voiceSource.Play();
     }
 
