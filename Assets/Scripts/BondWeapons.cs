@@ -292,6 +292,11 @@ public class BondWeapons : MonoBehaviour
 
         EnemyGuard guard = touched ? FindGuard(hit.transform) : null;
         Vector3 bond = player.transform.position;
+        Vector3 eye = viewCamera.transform.position;
+        Vector3 way = (end - eye).normalized;
+        eye += way * Mathf.Max(0f, Vector3.Dot(bond - eye, way)); // soldiers between the camera and Bond do not count
+        Ray line = new Ray(eye, way);
+        if (guard == null) guard = FindGuardOnLine(line, Vector3.Distance(eye, end));
         if (selected == WeaponItem.SleepDart)
         {
             Play(dartSounds);
@@ -301,7 +306,7 @@ public class BondWeapons : MonoBehaviour
             return;
         }
 
-        if (guard != null) guard.HitByBullet();
+        if (guard != null) guard.HitByBullet(line);
         if (selected == WeaponItem.Bullet)
         {
             Play(bulletSounds);
@@ -329,6 +334,22 @@ public class BondWeapons : MonoBehaviour
             if (guard != null && !guard.IsDown && part.IsChildOf(guard.transform)) return guard;
         }
         return null;
+    }
+
+    // An arm or a leg can be outside the soldier's capsule, so the ray flies past him. His hit zones know better.
+    private EnemyGuard FindGuardOnLine(Ray line, float distance)
+    {
+        EnemyGuard nearest = null;
+        float best = Mathf.Infinity;
+        foreach (EnemyGuard guard in alarm.guards)
+        {
+            if (guard == null || guard.IsDown || !guard.IsOnLine(line, distance)) continue;
+            float away = Vector3.Distance(line.origin, guard.transform.position);
+            if (away >= best) continue;
+            best = away;
+            nearest = guard;
+        }
+        return nearest;
     }
 
     // What is in the middle of the screen. Things between the camera and Bond do not count.

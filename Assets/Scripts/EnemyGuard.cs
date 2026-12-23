@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -13,6 +14,14 @@ public enum GuardState
     Takedown,
     Asleep,
     Dead
+}
+
+/// <summary>Where a bullet hit him.</summary>
+public enum GuardHitZone
+{
+    Head,
+    Body,
+    Limb
 }
 
 /// <summary>
@@ -107,6 +116,20 @@ public class EnemyGuard : MonoBehaviour
     [Tooltip("Askerin Capsule Collider'ı. Yerde yatarken kapanır.")]
     public Collider body;
 
+    [Header("Hit zones (POW > Setup Enemy Hit Zones doldurur)")]
+    [Tooltip("Kafadan kaç normal mermide ölür.")]
+    public int headBullets = 1;
+    [Tooltip("Gövdeden kaç normal mermide ölür.")]
+    public int bodyBullets = 2;
+    [Tooltip("Kol ve bacaktan kaç normal mermide ölür. Karışık vuruşlar toplanır: 1 gövde + 1 kol yetmez, bir mermi daha gerekir.")]
+    public int limbBullets = 3;
+    [Tooltip("Kafanın Collider'ları (kemiklerde, Is Trigger açık).")]
+    public List<Collider> headZones = new List<Collider>();
+    [Tooltip("Gövdenin Collider'ları.")]
+    public List<Collider> bodyZones = new List<Collider>();
+    [Tooltip("Kolların ve bacakların Collider'ları.")]
+    public List<Collider> limbZones = new List<Collider>();
+
     [Header("Alert")]
     public float runSpeed = 4.2f;
     [Tooltip("Bond'a bu kadar yaklaşınca durup ateş eder (metre).")]
@@ -139,6 +162,8 @@ public class EnemyGuard : MonoBehaviour
     public bool isFound;
     [Tooltip("Uyanmasına kalan süre (saniye).")]
     public float sleepLeft;
+    [Tooltip("Aldığı yara: 1 = öldü.")]
+    public float wound;
 
     private Vector3 homePosition;
     private Quaternion homeRotation;
@@ -231,6 +256,7 @@ public class EnemyGuard : MonoBehaviour
             route = null;
         }
         if (body == null) Debug.LogWarning("EnemyGuard: Body boş, " + name + " yerde yatarken de yolu kapatır.", this);
+        if (headZones.Count == 0 || bodyZones.Count == 0 || limbZones.Count == 0) Debug.LogWarning("EnemyGuard: " + name + " için Hit Zones boş, her vuruş gövde sayılır.", this);
 
         homePosition = transform.position;
         homeRotation = transform.rotation;
@@ -254,6 +280,7 @@ public class EnemyGuard : MonoBehaviour
         isInvestigating = false;
         isFound = false;
         sleepLeft = 0f;
+        wound = 0f;
         if (body != null) body.enabled = true;
         agent.enabled = true;
         pointIndex = route != null ? firstPoint % route.points.Count : 0;
@@ -441,11 +468,60 @@ public class EnemyGuard : MonoBehaviour
         LieDown(GuardState.Asleep, sleepTime);
     }
 
-    /// <summary>Bond's normal bullet.</summary>
-    public void HitByBullet()
+    /// <summary>Bond's normal bullet, which flew along this line. Returns where it hit him.</summary>
+    public GuardHitZone HitByBullet(Ray shot)
     {
-        if (!enabled || state == GuardState.Dead || state == GuardState.Takedown) return;
-        LieDown(GuardState.Dead, 0f);
+        GuardHitZone zone = FindZone(shot);
+        if (!enabled || state == GuardState.Dead || state == GuardState.Takedown) return zone;
+
+        int bullets = zone == GuardHitZone.Head ? headBullets : zone == GuardHitZone.Body ? bodyBullets : limbBullets;
+        wound += 1f / Mathf.Max(1, bullets);
+        if (wound > 0.99f) // three times 1/3 is not exactly 1
+        {
+            LieDown(GuardState.Dead, 0f);
+            return zone;
+        }
+
+        // Only wounded: he knows from where the shot came. He sees Bond much sooner now, if he can see him at all.
+        if (!alarm.isAlert)
+        {
+            LookAt(alarm.player.transform.position);
+            notice = Mathf.Max(notice, 0.5f);
+        }
+        return zone;
+    }
+
+    /// <summary>The line touches him within this distance. For an arm or a leg that is outside his capsule.</summary>
+    public bool IsOnLine(Ray shot, float distance)
+    {
+        float nearest = distance;
+        return IsNearer(headZones, shot, ref nearest) || IsNearer(bodyZones, shot, ref nearest) || IsNearer(limbZones, shot, ref nearest);
+    }
+
+    // The nearest zone on the line. Between two zones (beside the neck, between the legs) it counts as a limb.
+    private GuardHitZone FindZone(Ray shot)
+    {
+        if (headZones.Count == 0 || bodyZones.Count == 0 || limbZones.Count == 0) return GuardHitZone.Body;
+
+        float nearest = Mathf.Infinity;
+        GuardHitZone zone = GuardHitZone.Limb;
+        if (IsNearer(headZones, shot, ref nearest)) zone = GuardHitZone.Head;
+        if (IsNearer(bodyZones, shot, ref nearest)) zone = GuardHitZone.Body;
+        if (IsNearer(limbZones, shot, ref nearest)) zone = GuardHitZone.Limb;
+        return zone;
+    }
+
+    private bool IsNearer(List<Collider> zones, Ray shot, ref float nearest)
+    {
+        bool found = false;
+        foreach (Collider zone in zones)
+        {
+            RaycastHit hit;
+            if (zone == null || !zone.Raycast(shot, out hit, 200f) || hit.distance >= nearest) continue;
+            nearest = hit.distance;
+            found = true;
+        }
+        return found;
     }
 
     /// <summary>Bond stands near enough behind him and he does not see him.</summary>

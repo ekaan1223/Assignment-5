@@ -88,6 +88,7 @@ public static class SetupMission
         Route("Route_NorthHall_01a", false, 3f, new Vector3[] { V(-42, 3.2f, -912), V(-8, 3.2f, -912) }, "10a", "15a:1");
         Route("Route_WestYard_01a", false, 3f, new Vector3[] { V(-51.5f, 3.2f, -953), V(-51.5f, 3.2f, -912) }, "06a", "08a:1");
 
+        OutsideSoldiers();
         Talks();
         FillEnemies();
         FillIntelAndHostages(comicWords);
@@ -292,6 +293,28 @@ public static class SetupMission
         report.Add(guard.name + " sees " + outdoorView + " m (outdoors)");
     }
 
+    // Around the castle and in the forest. Each has a way around him: the routes are short and he waits at both ends.
+    static void OutsideSoldiers()
+    {
+        string[] numbers = { "43a", "44a", "45a", "46a", "47a", "48a", "49a" };
+        Vector3[] places = { V(-44, -4, -1085), V(-40, -4, -1050), V(-14, -4, -1075), V(-64, -4, -1070), V(-64, -2, -1000), V(4, 0, -972), V(-54, 0, -966) };
+        for (int i = 0; i < numbers.Length; i++)
+        {
+            bool isNew = FindEnemy(numbers[i]) == null;
+            EnemyGuard guard = Enemy(numbers[i], places[i]).GetComponent<EnemyGuard>();
+            if (!isNew) continue;
+            guard.walksOnDirt = true;
+            guard.viewDistance = outdoorView;
+            Save(guard);
+        }
+        Route("Route_ForestPath_01a", false, 5f, new Vector3[] { places[0], places[1] }, "43a", "44a:1");
+        Route("Route_ForestEast_01a", false, 6f, new Vector3[] { places[2], V(-10, -4, -1050) }, "45a");
+        Route("Route_ForestWest_01a", false, 6f, new Vector3[] { places[3], V(-60, -4, -1045) }, "46a");
+        Route("Route_Cottage_01a", false, 6f, new Vector3[] { places[4], V(-62, -2, -975) }, "47a");
+        Route("Route_CastleEast_01a", false, 6f, new Vector3[] { places[5], V(-8, 0, -972) }, "48a");
+        Route("Route_CastleWest_01a", false, 6f, new Vector3[] { places[6], V(-42, 0, -966) }, "49a");
+    }
+
     // ---------- What the soldiers say ----------
 
     static void Talks()
@@ -314,6 +337,9 @@ public static class SetupMission
         Talk("Talk_WestYard_01a", new string[] { "06a", "08a" },
             new string[] { "0Ormandan ses geldi sanki.", "1Rüzgârdır.", "0Rüzgâr ıslık çalmaz." },
             new string[] { "1Projektörler yine takılıyor.", "0Karanlıkta kalırsak bağır, yeter." });
+        Talk("Talk_ForestPath_01a", new string[] { "43a", "44a" },
+            new string[] { "0Yoldan ayrılma, orman karanlık.", "1Uçak bu tarafa mı düştü?", "0Kuyruğu düşmüş. Gerisini arıyorlar." },
+            new string[] { "1Kaç saattir yürüyoruz?", "0Sayma. Sayınca uzuyor." });
         Talk("Talk_ForestRoad_01a", new string[] { "38a", "39a" },
             new string[] { "0Paraşüt gördüğünü söyleyen var.", "1Bu havada mı? Kartaldır o.", "0Kartal smokin giymez." },
             new string[] { "1Yanık kulübeye baktın mı?", "0Orada bir şey yok. Dönüp duruyoruz işte." });
