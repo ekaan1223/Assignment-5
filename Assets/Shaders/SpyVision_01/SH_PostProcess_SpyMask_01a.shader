@@ -1,5 +1,6 @@
 // Spy vision mask: SpyVision.cs draws the highlighted objects with this into a hidden texture (_POWSpyMask).
-// R = group number, G = web pattern, B = 1 in the open / 0 behind a wall. ComicInk reads it and draws the outline and colours.
+// R = group number, G = web pattern, B = 1 in the open / 0 behind a wall, A = how strong (plain lines get weaker far away).
+// ComicInk reads it and draws the outline and colours.
 Shader "POW/PostProcess/SpyMask"
 {
     Properties
@@ -25,7 +26,7 @@ Shader "POW/PostProcess/SpyMask"
             CBUFFER_START(UnityPerMaterial)
             float _WebSize, _WebWidth, _DepthBias;
             CBUFFER_END
-            float _POWSpyGroup, _POWSpyThroughWalls;
+            float _POWSpyGroup, _POWSpyThroughWalls, _POWSpyFadeRange;
 
             struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 web : TEXCOORD0; float3 normal : TEXCOORD1; };
@@ -75,13 +76,14 @@ Shader "POW/PostProcess/SpyMask"
                 float scene = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
                 float own = LinearEyeDepth(i.positionCS.z, _ZBufferParams);
                 float open = own <= scene + _DepthBias + own * 0.002;
-                clip(open + _POWSpyThroughWalls - 0.5);
+                float strength = _POWSpyFadeRange > 0 ? 1 - smoothstep(_POWSpyFadeRange * 0.6, _POWSpyFadeRange, own) : 1;
+                clip(min(open + _POWSpyThroughWalls - 0.5, strength - 0.01));
 
                 float3 n = abs(i.normal);
                 float2 p = n.y > n.x && n.y > n.z ? i.web.xz : (n.x > n.z ? i.web.zy : i.web.xy);
                 p /= max(_WebSize, 0.01);
                 float web = Web(p, max(length(ddx(p)), length(ddy(p))));
-                return float4(_POWSpyGroup / 255.0, web, open, 1);
+                return float4(_POWSpyGroup / 255.0, web, open, strength);
             }
             ENDHLSL
         }

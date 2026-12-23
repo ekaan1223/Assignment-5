@@ -98,7 +98,8 @@ Shader "POW/PostProcess/ComicInk"
 
             // Set from code (SpyVision): 0 = off, 1 = on. The mask holds the highlighted objects (see SH_PostProcess_SpyMask_01a).
             float _POWSpy;
-            float4 _POWSpyColors[16];
+            float4 _POWSpyColors[16]; // a = how strong: 1 = full, less = soft
+            float _POWSpyLooks[16];   // SpyLook: 0 = full, 1 = only the outline, 2 = flat line, 3 = flat with outline and glow
             TEXTURE2D(_POWSpyMask);
             int SpyGroup(float2 uv) { return (int)round(SAMPLE_TEXTURE2D_LOD(_POWSpyMask, sampler_PointClamp, uv, 0).r * 255); }
 
@@ -110,11 +111,12 @@ Shader "POW/PostProcess/ComicInk"
                 float gray = Luminance(color);
                 float3 result = lerp(frosted, gray.xxx, _SpyGray) * _SpyBrightness;
                 if (own == 15) result = gray * 0.7 + 0.3;
-                else if (own > 0)
+                else if (own > 0 && _POWSpyLooks[own] != 1)
                 {
-                    float3 group = _POWSpyColors[own].rgb;
-                    float3 inside = mask.b > 0.5 ? lerp(color, (gray * 1.5 + 0.1) * group, _SpyTint) : lerp(result, group, _SpyHidden);
-                    result = lerp(inside, group * 1.3 + 0.15, mask.g * _SpyWeb * (mask.b > 0.5 ? 1 : 0.6));
+                    float4 group = _POWSpyColors[own];
+                    float3 inside = mask.b > 0.5 ? lerp(color, (gray * 1.5 + 0.1) * group.rgb, _SpyTint) : lerp(result, group.rgb, _SpyHidden);
+                    float web = (_POWSpyLooks[own] >= 2 ? 1 : mask.g * _SpyWeb) * (mask.b > 0.5 ? 1 : 0.6);
+                    result = lerp(result, lerp(inside, group.rgb * 1.3 + 0.15, web), saturate(group.a) * mask.a);
                 }
 
                 // Outline where the group changes within a few pixels; glow is a softer, wider ring on the grey world only.
@@ -124,9 +126,10 @@ Shader "POW/PostProcess/ComicInk"
                     float2 d; sincos(k * 0.5236, d.y, d.x);
                     int side = SpyGroup(uv + d * px * _SpyOutline * (k % 2 ? 1 : 0.6));
                     int pick = own == 0 ? side : (own != 15 && side == 15 ? 15 : own);
-                    if (side != own) { edge += 1; lineColor += _POWSpyColors[pick].rgb; }
+                    float weight = side == own || _POWSpyLooks[side] == 2 || _POWSpyLooks[pick] == 2 ? 0 : saturate(_POWSpyColors[pick].a);
+                    edge += weight; lineColor += _POWSpyColors[pick].rgb * weight;
                     int halo = own == 0 ? SpyGroup(uv + d * px * _SpyGlowSize * (0.35 + 0.65 * (k % 3) / 2.0)) : 0;
-                    if (halo > 0 && halo < 15) { glow += 1; glowColor += _POWSpyColors[halo].rgb; }
+                    if (halo > 0 && halo < 15 && (_POWSpyLooks[halo] == 0 || _POWSpyLooks[halo] == 3)) { glow += 1; glowColor += _POWSpyColors[halo].rgb * saturate(_POWSpyColors[halo].a); }
                 }
                 if (glow > 0) result += glowColor / 12 * _SpyGlow;
                 if (edge > 0) result = lerp(result, lineColor / edge * 1.4, saturate(edge / 3));

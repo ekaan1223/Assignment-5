@@ -8,6 +8,7 @@ using UnityEngine;
 /// Editor-only helper: POW > Fill Hook Platforms. Fills the visible list "Platforms" on PlayerInteraction with every collider
 /// that has a high edge Bond can stand on: beams, the gallery, roofs, wall tops, rocks, the wreck.
 /// Run it again after you add, move or delete something high. Purple spots and trees have their own lists.
+/// It also redraws the thin lines on those edges in spy vision (POW > Fill Climb Edges).
 /// POW > Setup Intel Hook puts IntelHook on the Player and fills its fields and the Body of every document.
 /// </summary>
 public static class HookPlatforms
@@ -34,6 +35,7 @@ public static class HookPlatforms
         EditorUtility.SetDirty(interaction);
         EditorSceneManager.MarkSceneDirty(interaction.gameObject.scene);
         Debug.Log("POW: hook platforms filled (" + found.Count + "): " + string.Join(", ", found.Select(c => c.name)), interaction);
+        SpyClimbEdges.Run(); // the thin lines in spy vision follow this list
     }
 
     [MenuItem("POW/Setup Intel Hook")]

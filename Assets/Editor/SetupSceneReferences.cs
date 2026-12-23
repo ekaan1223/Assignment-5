@@ -112,18 +112,25 @@ public static class SetupSceneReferences
         if (spy == null)
         {
             spy = Undo.AddComponent<SpyVision>(cameraObject);
-            spy.groups.Add(NewSpyGroup("Objectives", new Color(1f, 0.82f, 0.1f), true, 0f, "Hostage, TunnelKey, Parachute"));
+            spy.groups.Add(NewSpyGroup("Objectives", new Color(1f, 0.82f, 0.1f), true, 0f, "TunnelKey, Parachute"));
             spy.groups.Add(NewSpyGroup("Grapple Gun", new Color(0.75f, 0.25f, 1f), true, 0f, "GrappleGun, GrapplingGun"));
             spy.groups.Add(NewSpyGroup("Enemies", new Color(1f, 0.12f, 0.1f), true, 30f, "Character_Enemy"));
             spy.groups.Add(NewSpyGroup("Intel", new Color(1f, 0.5f, 0.1f), false, 40f, "ValuableInfo"));
             spy.groups.Add(NewSpyGroup("Hiding Spots", new Color(1f, 0.3f, 0.9f), false, 40f, "HidingSpot"));
             spy.groups.Add(NewSpyGroup("Grab Points", new Color(0.15f, 0.85f, 1f), false, 40f, "HoldingPoint, CargoPallet, WingPanel, Prop_Container"));
-            report.Add("Added SpyVision to Main Camera");
+            spy.groups.Add(NewSpyGroup("Hostages", new Color(0.3f, 1f, 0.4f), true, 0f, "Hostage"));
+            spy.groups.Add(NewSpyGroup("Secret Ways", new Color(0.05f, 0.3f, 1f), true, 60f, "SpyMarker_SecretWay, Castle_GapFrame, Castle_SkylightFrame, Castle_ChuteFrame"));
+            spy.groups[spy.groups.Count - 1].look = SpyLook.FlatGlow;
+            spy.groups.Add(NewSpyGroup("Learned Way", new Color(0.05f, 0.3f, 1f), true, 0f, "SpyMarker_LearnedWay, EscapeTunnel_HoleFrame"));
+            spy.groups[spy.groups.Count - 1].look = SpyLook.FlatGlow;
+            spy.groups[spy.groups.Count - 1].afterSecret = true;
+            report.Add("Added SpyVision to Main Camera (climb edges: POW > Fill Climb Edges)");
         }
         Undo.RecordObject(spy, "POW setup");
         if (spy.viewCamera == null) { spy.viewCamera = camera; report.Add("SpyVision.viewCamera"); }
         if (spy.cameraData == null) { spy.cameraData = cameraObject.GetComponent<UniversalAdditionalCameraData>(); report.Add("SpyVision.cameraData"); }
         if (spy.cameraRig == null) { spy.cameraRig = cameraRig; report.Add("SpyVision.cameraRig"); }
+        if (spy.alarm == null) { spy.alarm = Object.FindFirstObjectByType<AlarmSystem>(FindObjectsInactive.Include); report.Add("SpyVision.alarm"); }
         if (spy.maskMaterial == null) { spy.maskMaterial = AssetDatabase.LoadAssetAtPath<Material>(spyMaskPath); report.Add("SpyVision.maskMaterial"); }
         if (spy.playerRenderers.Count == 0 && cameraRig != null) { spy.playerRenderers.AddRange(cameraRig.characterRenderers); report.Add("SpyVision.playerRenderers"); }
         AutoSpotLists.FillSpyGroups(spy);

@@ -5,17 +5,30 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
 
+/// <summary>How the objects of a group are drawn. The ComicInk screen shader uses these numbers.</summary>
+public enum SpyLook
+{
+    Full,        // outline, web and glow, the object's own colour shows through
+    OutlineOnly, // only the outline, the object itself stays grey
+    FlatLine,    // one flat colour that gets weaker far away, for thin lines
+    FlatGlow     // one flat colour with outline and glow, for the frames of hidden ways
+}
+
 /// <summary>One kind of highlighted object: its colour, how far it shines and the objects themselves.</summary>
 [System.Serializable]
 public class SpyGroup
 {
     public string name = "New Group";
-    [Tooltip("Konturun, ağın ve parlamanın rengi.")]
+    [Tooltip("Konturun, ağın ve parlamanın rengi. A değeri ne kadar belirgin olduğu: 1 = tam, 0.4 = hafif.")]
     public Color color = Color.yellow;
     [Tooltip("Açıksa duvarın arkasındayken de görünür.")]
     public bool throughWalls;
     [Tooltip("En fazla kaç metreden parlar. 0 = sınırsız.")]
     public float range = 0f;
+    [Tooltip("Full: kontur, ağ ve parlama. Outline Only: sadece kontur, obje gri kalır. Flat Line: ince çizgiler için düz renk, Range'in sonuna doğru kaybolur. Flat Glow: düz renk, kontur ve parlama (gizli yol çerçeveleri).")]
+    public SpyLook look;
+    [Tooltip("Açıksa rehine gizli geçidi anlatana kadar görünmez (yukarıdaki Alarm bilir).")]
+    public bool afterSecret;
     [Tooltip("Editör bu listeyi isminde bu kelimeler geçen objelerle kendisi doldurur (virgülle ayır). Boşsa liste sana kalır, elle sürükle.")]
     public string autoFillNames = "";
     [Tooltip("Parlayacak objelerin Renderer'ları.")]
@@ -39,6 +52,8 @@ public class SpyVision : MonoBehaviour
     public Material maskMaterial;
     [Tooltip("Main Camera'daki Third Person Camera. Casus görüşünde karakteri yarı saydam yapar. Boşsa karakter saydamlaşmaz.")]
     public ThirdPersonCamera cameraRig;
+    [Tooltip("Mission objesindeki Alarm System: rehinenin gizli geçidi anlatıp anlatmadığını bilir. Boşsa After Secret grupları hiç görünmez.")]
+    public AlarmSystem alarm;
 
     [Header("Key")]
     public Key spyKey = Key.LeftAlt;
@@ -70,6 +85,7 @@ public class SpyVision : MonoBehaviour
 
     private SpyMaskPass pass;
     private Vector4[] colors = new Vector4[16];
+    private float[] looks = new float[16];
     private Plane[] planes = new Plane[6];
 
     private void OnEnable()
@@ -82,6 +98,7 @@ public class SpyVision : MonoBehaviour
         }
         if (cameraRig == null) Debug.LogWarning("SpyVision: Camera Rig boş, casus görüşünde karakter saydamlaşmaz.", this);
         if (groups.Count > MaxGroups) Debug.LogWarning("SpyVision: sadece ilk " + MaxGroups + " grup çizilir.", this);
+        if (alarm == null && groups.Exists(group => group.afterSecret)) Debug.LogWarning("SpyVision: Alarm boş, rehinenin anlattığı gizli geçit hiç görünmez.", this);
 
         pass = new SpyMaskPass(maskMaterial);
         RenderPipelineManager.beginCameraRendering += OnBeginCamera;
@@ -126,17 +143,20 @@ public class SpyVision : MonoBehaviour
         for (int i = 0; i < groups.Count && i < MaxGroups; i++)
         {
             SpyGroup group = groups[i];
+            if (group.afterSecret && (alarm == null || !alarm.IsSecretKnown)) continue;
             colors[i + 1] = group.color.linear;
-            foreach (Renderer r in group.renderers) AddItem(r, i + 1, group.throughWalls, group.range);
+            looks[i + 1] = (float)group.look;
+            foreach (Renderer r in group.renderers) AddItem(r, i + 1, group.throughWalls, group.range, group.look == SpyLook.FlatLine);
         }
         colors[PlayerIndex] = playerColor.linear;
-        foreach (Renderer r in playerRenderers) AddItem(r, PlayerIndex, false, 0f);
+        foreach (Renderer r in playerRenderers) AddItem(r, PlayerIndex, false, 0f, false);
 
         Shader.SetGlobalVectorArray("_POWSpyColors", colors);
+        Shader.SetGlobalFloatArray("_POWSpyLooks", looks);
         cameraData.scriptableRenderer.EnqueuePass(pass);
     }
 
-    private void AddItem(Renderer r, int index, bool throughWalls, float range)
+    private void AddItem(Renderer r, int index, bool throughWalls, float range, bool fades)
     {
         // Picked up (destroyed or switched off), too far, or off screen: skip.
         if (r == null || !r.enabled || !r.gameObject.activeInHierarchy || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) return;
@@ -148,6 +168,7 @@ public class SpyVision : MonoBehaviour
         item.renderer = r;
         item.index = index;
         item.throughWalls = throughWalls;
+        item.fadeRange = fades ? range : 0f;
         item.subMeshes = pass.CountSubMeshes(r);
         pass.items.Add(item);
     }
@@ -160,6 +181,7 @@ public class SpyVision : MonoBehaviour
             public Renderer renderer;
             public int index;
             public bool throughWalls;
+            public float fadeRange; // 0 = does not get weaker far away
             public int subMeshes;
         }
 
@@ -230,6 +252,7 @@ public class SpyVision : MonoBehaviour
             {
                 cmd.SetGlobalFloat("_POWSpyGroup", item.index);
                 cmd.SetGlobalFloat("_POWSpyThroughWalls", item.throughWalls ? 1f : 0f);
+                cmd.SetGlobalFloat("_POWSpyFadeRange", item.fadeRange);
                 for (int s = 0; s < item.subMeshes; s++) cmd.DrawRenderer(item.renderer, data.material, s, 0);
             }
         }
