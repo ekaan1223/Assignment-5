@@ -77,3 +77,4 @@ crashlytics-build.properties
 # Mixamo pack characters: over 100 MB, GitHub refuses them. The game does not use them.
 /Assets/ImportedAssets/Animations/*/Ch49_nonPBR.fbx
 /Assets/ImportedAssets/Animations/*/Ch49_nonPBR.fbx.meta
+Assets/ImportedAssets/Sounds/S_Ambience_Forest_01a.mp3
