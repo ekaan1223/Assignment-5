@@ -409,7 +409,7 @@ public static class SetupMission
             else if (shape.name.Contains("Blockout_Hostage"))
             {
                 Hostage hostage = Component<Hostage>(shape.gameObject);
-                hostage.visual = shape.gameObject;
+                if (hostage.visual == null) hostage.visual = shape.gameObject; // a model that was put there stays
                 hostage.body = shape;
                 hostage.comicWords = comicWords;
                 alarm.hostages.Add(hostage);
