@@ -9,7 +9,7 @@ using UnityEngine.Video;
 public class ComicPanel
 {
     public Texture photo;
-    [Tooltip("Konuşmanın kaçıncı saniyesinde çıkacağı. Hepsi 0 ise paneller konuşmaya eşit aralıklarla dağılır.")]
+    [Tooltip("Konuşmanın kaçıncı saniyesinde çıkacağı. İlk fotoğraf her zaman başta görünür. Hepsi 0 ise paneller konuşmaya eşit aralıklarla dağılır.")]
     public float second;
 }
 
@@ -25,7 +25,7 @@ public class Briefing
     public List<ComicPanel> strip = new List<ComicPanel>();
     [Tooltip("Soldaki karede dönen video (MP4). GIF'i Unity oynatmaz, MP4'e çevrilmeli.")]
     public VideoClip video;
-    [Tooltip("Video yoksa karede duran resim. İkisi de boşsa karede ismin ilk harfi görünür.")]
+    [Tooltip("Video yoksa karede duran resim.")]
     public Texture picture;
 }
 
@@ -64,7 +64,7 @@ public class BriefingScreen : MonoBehaviour
     public GameObject panel;
     [Tooltip("Soldaki kare.")]
     public RawImage picture;
-    [Tooltip("Video ve resim yokken karede görünen harf.")]
+    [Tooltip("Eskiden resim yokken görünen harf. Artık hep kapalı.")]
     public Text letterText;
     public Text speakerText;
     public Text bodyText;
@@ -150,7 +150,6 @@ public class BriefingScreen : MonoBehaviour
         isPlaying = true;
         speakerText.text = briefing.speaker;
         bodyText.text = "";
-        letterText.text = briefing.speaker != "" ? briefing.speaker.Substring(0, 1) : "";
 
         picture.texture = briefing.picture;
         picture.uvRect = SquarePart(briefing.picture);
@@ -209,7 +208,7 @@ public class BriefingScreen : MonoBehaviour
             picture.uvRect = SquarePart(videoPlayer.texture);
         }
         picture.enabled = picture.texture != null;
-        letterText.enabled = !picture.enabled;
+        letterText.enabled = false; // Kaan never wants to see the letter
     }
 
     // Longer lines stay longer. The letters of a line appear one after another.
@@ -251,6 +250,7 @@ public class BriefingScreen : MonoBehaviour
         {
             if (comic.photo == null) continue;
             float start = hasTimes ? comic.second : length * number / count;
+            if (number == 0) start = 0f; // the square is never empty
             number++;
             if (start > timer || start < newest) continue;
             newest = start;

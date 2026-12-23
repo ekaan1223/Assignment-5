@@ -232,9 +232,9 @@ public class CodecScreen : MonoBehaviour
         float waveWidth = 480f * size;
         float gap = 40f * size;
         float top = 190f * size;
-        Texture moving = state == CodecState.Talking && voice != null && isVideoRunning ? videoPlayer.texture : speakerPicture;
-        DrawPortrait(new Rect(middle - waveWidth * 0.5f - gap - side, top, side, side), moving, speakerName, size);
-        DrawPortrait(new Rect(middle + waveWidth * 0.5f + gap, top, side, side), bondPicture, bondName, size);
+        Texture moving = isVideoRunning && videoPlayer.texture != null ? videoPlayer.texture : speakerPicture;
+        DrawPortrait(new Rect(middle - waveWidth * 0.5f - gap - side, top, side, side), moving, speakerName, false, size);
+        DrawPortrait(new Rect(middle + waveWidth * 0.5f + gap, top, side, side), bondPicture, bondName, true, size);
         DrawMiddle(new Rect(middle - waveWidth * 0.5f, top, waveWidth, side), size);
 
         float textWidth = waveWidth + (gap + side) * 2f;
@@ -253,7 +253,7 @@ public class CodecScreen : MonoBehaviour
         return text.Substring(0, Mathf.RoundToInt(text.Length * shown));
     }
 
-    private void DrawPortrait(Rect rect, Texture portrait, string title, float size)
+    private void DrawPortrait(Rect rect, Texture portrait, string title, bool showLetter, float size)
     {
         DrawBox(rect, size);
         if (portrait != null)
@@ -265,7 +265,7 @@ public class CodecScreen : MonoBehaviour
             GUI.color = portraitTint;
             GUI.DrawTextureWithTexCoords(rect, portrait, new Rect((1f - width) * 0.5f, (1f - height) * 0.5f, width, height));
         }
-        else if (title != "")
+        else if (showLetter && title != "")
         {
             DrawText(rect, title.Substring(0, 1), 200f * size, lightColor);
         }
