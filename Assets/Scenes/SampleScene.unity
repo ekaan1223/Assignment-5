@@ -9628,7 +9628,7 @@ MonoBehaviour:
   - {fileID: 1612260973}
   - {fileID: 1612260975}
   - {fileID: 975011630}
-  - {fileID: 857591259}
+  - {fileID: 857591261}
   pauseKey: 60
   title: PAUSED
   resumeText: RESUME
@@ -306675,35 +306675,15 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 857591260}
-  - component: {fileID: 857591259}
+  - component: {fileID: 857591262}
+  - component: {fileID: 857591261}
   m_Layer: 0
-  m_Name: RadioTalk
+  m_Name: CodecScreen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &857591259
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 857591258}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f2d180eff0c377948b928bfce1ff858e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RadioTalk
-  sounds: {fileID: 1432325266}
-  briefingScreen: {fileID: 1116957845}
-  mission: {fileID: 2129078231}
-  talkKey: 16
-  screen:
-    speaker: M
-    lines: []
-    video: {fileID: 32900000, guid: eac4629eaf468c8438714533656eb37b, type: 3}
-    picture: {fileID: 0}
 --- !u!4 &857591260
 Transform:
   m_ObjectHideFlags: 0
@@ -306719,6 +306699,97 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &857591261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857591258}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9aa438226cf005b45bd859d94438ff39, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CodecScreen
+  sounds: {fileID: 1432325266}
+  mission: {fileID: 2129078231}
+  videoPlayer: {fileID: 857591262}
+  turnOffWhileOpen:
+  - {fileID: 1612260957}
+  - {fileID: 1612260962}
+  - {fileID: 330585548}
+  - {fileID: 330585550}
+  - {fileID: 1347178129}
+  - {fileID: 1612260971}
+  - {fileID: 1612260972}
+  - {fileID: 1612260974}
+  - {fileID: 1612260973}
+  - {fileID: 1612260975}
+  - {fileID: 975011630}
+  - {fileID: 39185359}
+  video: {fileID: 32900000, guid: eac4629eaf468c8438714533656eb37b, type: 3}
+  speakerPicture: {fileID: 0}
+  bondPicture: {fileID: 0}
+  speakerName: M
+  bondName: BOND
+  talkTexts: []
+  frequency: 007.00
+  callingText: CALLING...
+  noAnswerText: NO ANSWER
+  closeHint: M to hang up
+  callKey: 27
+  callTime: 1.2
+  endPause: 0.8
+  backgroundColor: {r: 0.02, g: 0.07, b: 0.05, a: 0.97}
+  dotColor: {r: 0.1, g: 0.35, b: 0.22, a: 0.5}
+  screenColor: {r: 0.03, g: 0.16, b: 0.1, a: 1}
+  lightColor: {r: 0.45, g: 1, b: 0.65, a: 1}
+  wavesOffColor: {r: 0.1, g: 0.35, b: 0.22, a: 1}
+  portraitTint: {r: 0.7, g: 1, b: 0.8, a: 1}
+  inkColor: {r: 0, g: 0, b: 0, a: 1}
+  portraitSize: 400
+  ink: 10
+  textFontSize: 32
+  waveStrength: 6
+  state: 0
+  timer: 0
+  length: 0
+--- !u!328 &857591262
+VideoPlayer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 857591258}
+  m_Enabled: 1
+  m_VideoClip: {fileID: 0}
+  m_TargetCameraAlpha: 1
+  m_TargetCamera3DLayout: 0
+  m_TargetCamera: {fileID: 0}
+  m_TargetTexture: {fileID: 0}
+  m_TimeReference: 0
+  m_TargetMaterialRenderer: {fileID: 0}
+  m_TargetMaterialProperty: <noninit>
+  m_RenderMode: 4
+  m_AspectRatio: 2
+  m_DataSource: 0
+  m_TimeUpdateMode: 2
+  m_PlaybackSpeed: 1
+  m_AudioOutputMode: 0
+  m_TargetAudioSources:
+  - {fileID: 0}
+  m_DirectAudioVolumes:
+  - 1
+  m_Url: 
+  m_EnabledAudioTracks: 01
+  m_DirectAudioMutes: 00
+  m_ControlledAudioTrackCount: 1
+  m_PlayOnAwake: 0
+  m_SkipOnDrop: 1
+  m_Looping: 1
+  m_WaitForFirstFrame: 1
+  m_FrameReadyEventEnabled: 0
+  m_VideoShaders: []
 --- !u!1 &857936581
 GameObject:
   m_ObjectHideFlags: 0
@@ -337660,13 +337731,12 @@ MonoBehaviour:
   - {fileID: 1612260973}
   - {fileID: 1612260975}
   - {fileID: 39185359}
-  - {fileID: 857591259}
+  - {fileID: 857591261}
   map: {fileID: 0}
-  mapKey: 27
   backgroundColor: {r: 0.05, g: 0.05, b: 0.07, a: 0.95}
   margin: 60
   emptyText: NO MAP YET
-  closeHint: M to close
+  closeHint: MIDDLE MOUSE to close
   fontSize: 22
   isOpen: 0
 --- !u!4 &975011631
@@ -556085,6 +556155,8 @@ MonoBehaviour:
   landingVolume: 0.9
   landingBriefing: {fileID: 8300000, guid: 3615c687b5fd24c4d8efcc81180cccb5, type: 3}
   landingBriefingVolume: 1
+  codecCall: {fileID: 0}
+  codecCallVolume: 0.8
   radioTalks:
     clips: []
     volume: 1
@@ -860576,6 +860648,17 @@ MonoBehaviour:
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
+  secretLines:
+  - "Dur, dinle! Zindan\u0131n alt\u0131nda gizli bir ge\xE7it var. Biz kazd\u0131k."
+  - "G\xFCneydo\u011Fu k\xF6\u015Fesine bak: sand\u0131klarla k\xF6m\xFCr y\u0131\u011F\u0131n\u0131n\u0131n
+    aras\u0131nda, yerde bir delik."
+  - "T\xFCnele inince sola d\xF6n ve sonuna kadar git. Kalenin d\u0131\u015F\u0131na,
+    k\xF6\u015Fesine \xE7\u0131kars\u0131n."
+  secretSpeaker: Tutsak
+  secretVoice: {fileID: 0}
+  secretVolume: 1
+  secretDelay: 1
+  secretSecondsPerLetter: 0.07
   alarmText: ALARM
   hidingText: STAY OUT OF SIGHT
   hostageLostText: A HOSTAGE WAS KILLED
@@ -860594,6 +860677,7 @@ MonoBehaviour:
   timeLeft: 0
   unseenTime: 0
   lastSeenPosition: {x: 0, y: 0, z: 0}
+  secretTeller: {fileID: 0}
 --- !u!4 &2129078233
 Transform:
   m_ObjectHideFlags: 0

@@ -20,7 +20,7 @@ public class Briefing
 
 /// <summary>
 /// M talks to Bond over the radio, like in Star Fox: a square picture on the left, the text next to it.
-/// SkydiveIntro plays one briefing in the plane and one after the landing, RadioTalk one whenever Bond calls M. A briefing with no voice, text or picture is skipped.
+/// SkydiveIntro plays one briefing in the plane and one after the landing. A briefing with no voice, text or picture is skipped.
 /// The next video waits in the background, already opened and paused on its first picture.
 /// Voice and text start together with the moving video.
 /// </summary>
