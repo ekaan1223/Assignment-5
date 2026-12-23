@@ -5,7 +5,8 @@ public enum MusicSection
     Plane,
     Falling,
     Parachute,
-    Game
+    Game,
+    None
 }
 
 /// <summary>
@@ -24,12 +25,14 @@ public class GameAudio : MonoBehaviour
     [Tooltip("2) Düşerken, kancayı ve paraşütü ararken. Paraşüt alınınca susar.")]
     public AudioClip fallingMusic;
     [Range(0f, 1f)] public float fallingMusicVolume = 0.8f;
-    [Tooltip("3) Paraşütü alınca başlar. Bir kez çalar, inince de kesilmez; bitince Game Music başlar.")]
+    [Tooltip("3) Paraşütü alınca başlar. Bir kez çalar, inince de kesilmez; M'in iniş konuşması bitince yavaşça susar (Landing Fade Time).")]
     public AudioClip parachuteMusic;
     [Range(0f, 1f)] public float parachuteMusicVolume = 0.5f;
-    [Tooltip("4) Paraşüt müziği bitince başlar, oyunun geri kalanında tekrar tekrar çalar.")]
+    [Tooltip("4) M'in iniş konuşmasından sonra çalar, sadece Play Game Music açıksa.")]
     public AudioClip gameMusic;
     [Range(0f, 1f)] public float gameMusicVolume = 0.5f;
+    [Tooltip("Kapalı: M'in iniş konuşmasından sonra sadece Ambience duyulur. Açık: Game Music de başlar.")]
+    public bool playGameMusic;
     [Tooltip("Pause ekranının müziği. Oyun başından beri sessizce ilerler, pause açılınca kaldığı yerden duyulur. Boşsa pause'da oyunun müziği kısık devam eder.")]
     public AudioClip pauseMusic;
     [Range(0f, 1f)] public float pauseMusicVolume = 0.5f;
@@ -69,7 +72,7 @@ public class GameAudio : MonoBehaviour
     [Range(0f, 1f)] public float landingBriefingVolume = 1f;
 
     [Header("WHOLE GAME")]
-    [Tooltip("Orman gecesi (rüzgar, cırcır böceği...). Paraşüt açılınca yavaşça gelir, sonra hep çalar.")]
+    [Tooltip("Orman gecesi (rüzgar, cırcır böceği...). M'in iniş konuşması bitince yavaşça gelir, sonra hep çalar.")]
     public AudioClip ambience;
     [Range(0f, 1f)] public float ambienceVolume = 0.6f;
     [Tooltip("Kancayı atmak (havada ve yerde).")]
@@ -87,6 +90,8 @@ public class GameAudio : MonoBehaviour
     [Range(0.1f, 1f)] public float slowMotionPitch = 0.5f;
     [Tooltip("Müziklerin ve sürekli seslerin birbirine geçme süresi (saniye).")]
     public float loopFadeTime = 1.5f;
+    [Tooltip("M'in iniş konuşması bitince paraşüt müziğinin susma ve Ambience'ın gelme süresi (saniye).")]
+    public float landingFadeTime = 4f;
     [Tooltip("Pause açılıp kapanınca müziklerin birbirine geçme süresi (saniye).")]
     public float pauseFadeTime = 0.6f;
 
@@ -113,6 +118,7 @@ public class GameAudio : MonoBehaviour
     public float landingTimeLeft;
 
     private bool parachuteMusicStarted;
+    private float parachuteFadeSpeed;
 
     private void Start()
     {
@@ -182,7 +188,8 @@ public class GameAudio : MonoBehaviour
         UpdateMusic(voice * masterVolume, step);
         bool inPlane = section == MusicSection.Plane;
         malfunctionSource.volume = Mathf.MoveTowards(malfunctionSource.volume, inPlane ? planeMalfunctionVolume * voice * masterVolume : 0f, step);
-        ambienceSource.volume = Mathf.MoveTowards(ambienceSource.volume, ambienceVolume * ambienceAmount * masterVolume, step);
+        float ambienceStep = AudioListener.pause ? 0f : ambienceVolume * masterVolume * Time.unscaledDeltaTime / Mathf.Max(0.01f, landingFadeTime);
+        ambienceSource.volume = Mathf.MoveTowards(ambienceSource.volume, ambienceVolume * ambienceAmount * masterVolume, ambienceStep);
         windSource.volume = Mathf.MoveTowards(windSource.volume, fallingWindVolume * fallingAmount * masterVolume, step);
 
         bool slow = Time.timeScale > 0f && Time.timeScale < 0.99f;
@@ -207,17 +214,15 @@ public class GameAudio : MonoBehaviour
         if (landingTimeLeft > 0f) amount = 0f;
         if (paused) amount *= pauseMusic != null ? 0f : pausedMusic;
 
-        // The parachute music plays once. When it is over, the game music takes its place.
-        if (section == MusicSection.Parachute)
-        {
-            bool isOver = parachuteMusicStarted && !parachuteMusicSource.isPlaying;
-            if (parachuteMusic == null || isOver) section = MusicSection.Game;
-            parachuteMusicStarted = true;
-        }
+        // The parachute music plays once. If it is over before M is done, it stays quiet until StartGame.
+        bool inParachute = section == MusicSection.Parachute;
+        bool playParachute = inParachute && (!parachuteMusicStarted || parachuteMusicSource.isPlaying);
+        if (inParachute) parachuteMusicStarted = true;
+        float parachuteStep = inParachute || pauseMusicHeard ? step : parachuteFadeSpeed * Time.unscaledDeltaTime;
 
         FadeMusic(planeMusicSource, section == MusicSection.Plane, planeMusicVolume * amount, step);
         FadeMusic(fallingMusicSource, section == MusicSection.Falling, fallingMusicVolume * amount, step);
-        FadeMusic(parachuteMusicSource, section == MusicSection.Parachute, parachuteMusicVolume * amount, step);
+        FadeMusic(parachuteMusicSource, playParachute, parachuteMusicVolume * amount, parachuteStep);
         FadeMusic(gameMusicSource, section == MusicSection.Game, gameMusicVolume * amount, step);
     }
 
@@ -229,6 +234,14 @@ public class GameAudio : MonoBehaviour
         if (isCurrent && !source.isPlaying) source.Play();
         source.volume = Mathf.MoveTowards(source.volume, isCurrent ? goal : 0f, step);
         if (!isCurrent && source.isPlaying && source.volume <= 0f) source.Stop();
+    }
+
+    /// <summary>M's landing talk is over: the parachute music fades out while the forest fades in.</summary>
+    public void StartGame()
+    {
+        if (parachuteMusicSource != null) parachuteFadeSpeed = parachuteMusicSource.volume / Mathf.Max(0.01f, landingFadeTime);
+        section = playGameMusic ? MusicSection.Game : MusicSection.None;
+        ambienceAmount = 1f;
     }
 
     /// <summary>strength 1 = full volume.</summary>

@@ -258,7 +258,7 @@ public class SkydiveIntro : MonoBehaviour
         }
 
         if (sounds == null) Debug.LogWarning("SkydiveIntro: Sounds boş, açılışta ses çalmaz.", this);
-        else sounds.section = skipIntro ? MusicSection.Game : MusicSection.Plane;
+        else sounds.section = skipIntro ? MusicSection.None : MusicSection.Plane;
         if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
         if (debrisStorm == null) Debug.LogWarning("SkydiveIntro: Debris Storm boş, düşerken enkaz gelmez.", this);
         if (health == null) Debug.LogWarning("SkydiveIntro: Health boş, can bitince düşüş baştan başlamaz.", this);
@@ -838,7 +838,6 @@ public class SkydiveIntro : MonoBehaviour
         cameraRig.TurnTowards(bodyYaw, parachutePitch, 360f);
         cameraTurnLeft = 0f;
         SetWind(0.35f);
-        if (sounds != null) sounds.ambienceAmount = 1f; // the forest can be heard from here on
     }
 
     private void UpdateParachute(bool fast)
@@ -890,11 +889,7 @@ public class SkydiveIntro : MonoBehaviour
         if (windLines != null) windLines.Stop();
         SetSearchlights(false);
         SetWind(0f);
-        if (sounds != null)
-        {
-            sounds.ambienceAmount = 1f;
-            if (!skipIntro) sounds.PlayLanding();
-        }
+        if (sounds != null && !skipIntro) sounds.PlayLanding();
 
         body.SetPositionAndRotation(middle - Vector3.up * (bodyMiddle - 0.05f), Quaternion.Euler(0f, bodyYaw, 0f));
         RestoreCamera();
@@ -923,6 +918,7 @@ public class SkydiveIntro : MonoBehaviour
         state = SkydiveState.Landed;
         player.canMove = true;
         interaction.enabled = true;
+        if (sounds != null) sounds.StartGame();
     }
 
     // The plane is gone, so another try starts in the air where the plane was.
