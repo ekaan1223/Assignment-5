@@ -1,4 +1,4 @@
-// Draws a photo or a video like a panel of a comic book: few flat colours, black ink, halftone dots and a crooked frame.
+// Draws a photo or a video like a panel of a comic book: few calm colours, thin ink lines and soft halftone dots.
 // The photo itself is not changed. For a RawImage that shows the middle square of a picture (BriefingScreen).
 Shader "POW/ComicPhoto_01a"
 {
@@ -7,28 +7,24 @@ Shader "POW/ComicPhoto_01a"
         [PerRendererData] _MainTex ("Photo", 2D) = "white" {}
 
         [Header(Colours from dark to light)]
-        _InkColor ("Ink", Color) = (0.04, 0.03, 0.07, 1)
-        _ShadowColor ("Shadow", Color) = (0.23, 0.14, 0.38, 1)
-        _MiddleColor ("Middle", Color) = (0.87, 0.38, 0.2, 1)
-        _LightColor ("Light", Color) = (1, 0.84, 0.42, 1)
-        _PhotoColor ("Colour of the photo itself", Range(0, 1)) = 0.2
+        _InkColor ("Ink", Color) = (0.09, 0.09, 0.11, 1)
+        _ShadowColor ("Shadow", Color) = (0.27, 0.28, 0.33, 1)
+        _MiddleColor ("Middle", Color) = (0.6, 0.52, 0.47, 1)
+        _LightColor ("Light", Color) = (0.86, 0.82, 0.74, 1)
+        _PhotoColor ("Colour of the photo itself", Range(0, 1)) = 0.5
 
         [Header(How bright a place must be)]
-        _InkLevel ("Ink ends", Range(0, 1)) = 0.17
+        _InkLevel ("Ink ends", Range(0, 1)) = 0.12
         _ShadowLevel ("Shadow ends", Range(0, 1)) = 0.42
         _LightLevel ("Light starts", Range(0, 1)) = 0.62
-        _Contrast ("Contrast of details", Range(0, 2)) = 0.8
+        _Contrast ("Contrast of details", Range(0, 2)) = 0.25
 
         [Header(Drawing)]
         _Paint ("Size of the flat areas", Range(0, 8)) = 4
-        _LineStart ("Ink lines (less means more lines)", Range(0.02, 1)) = 0.22
-        _LineWidth ("Width of the ink lines", Range(0.5, 6)) = 2.5
-        _Dots ("Dots across the panel", Range(10, 120)) = 46
-
-        [Header(Frame)]
-        _GutterColor ("Outside the panel", Color) = (0.78, 0.06, 0.1, 1)
-        _FrameInk ("Width of the frame", Range(0, 0.1)) = 0.022
-        _Crooked ("How crooked", Range(0, 0.15)) = 0.055
+        _LineStart ("Ink lines (less means more lines)", Range(0.02, 1)) = 0.32
+        _LineWidth ("Width of the ink lines", Range(0.5, 6)) = 1.8
+        _Dots ("Dots across the panel", Range(10, 120)) = 60
+        _DotStrength ("Strength of the dots", Range(0, 1)) = 0.35
 
         [HideInInspector] _StencilComp ("Stencil Comparison", Float) = 8
         [HideInInspector] _Stencil ("Stencil ID", Float) = 0
@@ -67,9 +63,9 @@ Shader "POW/ComicPhoto_01a"
 
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
-            fixed4 _InkColor, _ShadowColor, _MiddleColor, _LightColor, _GutterColor;
+            fixed4 _InkColor, _ShadowColor, _MiddleColor, _LightColor;
             float _PhotoColor, _InkLevel, _ShadowLevel, _LightLevel, _Contrast;
-            float _Paint, _LineStart, _LineWidth, _Dots, _FrameInk, _Crooked;
+            float _Paint, _LineStart, _LineWidth, _Dots, _DotStrength;
 
             struct Input
             {
@@ -138,14 +134,15 @@ Shader "POW/ComicPhoto_01a"
                 return best;
             }
 
-            // Round dots in slanted rows. amount 0 = none, 1 = they fill everything.
+            // Round dots in slanted rows. amount 0 = none, 1 = they fill everything. Weak dots fade into a smooth change.
             float Dots(float2 place, float amount)
             {
                 float2 turned = float2(place.x + place.y, place.y - place.x) * 0.7071 * _Dots;
                 float distance = length(frac(turned) - 0.5);
                 float radius = sqrt(saturate(amount)) * 0.72;
                 float soft = max(fwidth(turned.x), 0.001);
-                return amount <= 0 ? 0 : smoothstep(radius + soft, radius - soft, distance);
+                float dots = amount <= 0 ? 0 : smoothstep(radius + soft, radius - soft, distance);
+                return lerp(smoothstep(0, 1, amount), dots, _DotStrength);
             }
 
             fixed4 Fragment(Varyings input) : SV_Target
@@ -184,17 +181,6 @@ Shader "POW/ComicPhoto_01a"
                 float ink = smoothstep(_LineStart, _LineStart * 1.5, edge);
                 ink = max(ink, 1 - smoothstep(_InkLevel - 0.015, _InkLevel + 0.015, bright));
                 paint = lerp(paint, _InkColor.rgb, ink);
-
-                // The crooked frame: no side is straight.
-                float4 sides = float4(
-                    place.x - _Crooked * lerp(0.2, 1, place.y),
-                    1 - place.x - _Crooked * lerp(1, 0.25, place.y),
-                    place.y - _Crooked * lerp(0.9, 0.2, place.x),
-                    1 - place.y - _Crooked * lerp(0.2, 1.1, place.x));
-                float inside = min(min(sides.x, sides.y), min(sides.z, sides.w));
-                float soft = max(fwidth(inside), 0.0005);
-                paint = lerp(_InkColor.rgb, paint, smoothstep(_FrameInk - soft, _FrameInk + soft, inside));
-                paint = lerp(_GutterColor.rgb, paint, smoothstep(-soft, soft, inside));
 
                 return fixed4(paint, 1) * input.color;
             }
