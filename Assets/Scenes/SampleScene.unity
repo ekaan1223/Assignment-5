@@ -11121,12 +11121,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 21.900002
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -154217,12 +154218,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 58.4
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -183504,12 +183506,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 14.6
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -237281,7 +237284,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3646615810972237068, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: m_Name
-      value: PF_Character_Enemy_01a
+      value: PF_Character_Enemy_51a
       objectReference: {fileID: 0}
     - target: {fileID: 4487343229766042394, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: alarm
@@ -325130,7 +325133,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3646615810972237068, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: m_Name
-      value: PF_Character_Enemy_01a
+      value: PF_Character_Enemy_50a
       objectReference: {fileID: 0}
     - target: {fileID: 4487343229766042394, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: alarm
@@ -352377,12 +352380,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 77.3
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 75
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 3.2
   searchSky: 0
   seesBond: 0
   notice: 0
@@ -515780,12 +515784,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 7.3
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -520083,12 +520088,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 36.5
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -580445,12 +580451,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 29.2
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -639195,12 +639202,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 43.800003
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -699537,7 +699545,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3646615810972237068, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: m_Name
-      value: PF_Character_Enemy_01a
+      value: PF_Character_Enemy_52a
       objectReference: {fileID: 0}
     - target: {fileID: 4487343229766042394, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: alarm
@@ -884090,12 +884098,13 @@ MonoBehaviour:
   turnSpeed: 25
   seed: 51.100002
   noticeTime: 1.8
-  sightDistance: 60
+  sightDistance: 70
   followSpeed: 8
   alertTurnSpeed: 60
   sightLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  ignoreNear: 0.6
   searchSky: 1
   seesBond: 0
   notice: 0
@@ -891187,7 +891196,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3646615810972237068, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: m_Name
-      value: PF_Character_Enemy_01a
+      value: PF_Character_Enemy_53a
       objectReference: {fileID: 0}
     - target: {fileID: 4487343229766042394, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
       propertyPath: alarm

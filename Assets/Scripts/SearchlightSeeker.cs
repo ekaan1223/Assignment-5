@@ -50,6 +50,8 @@ public class SearchlightSeeker : MonoBehaviour
     public float alertTurnSpeed = 60f;
     [Tooltip("Görüşü kesen katmanlar.")]
     public LayerMask sightLayers = ~0;
+    [Tooltip("Projektörün önündeki bu kadar metrede duran duvar görüşü kesmez (kendi camı, kuledekinin önündeki korkuluk).")]
+    public float ignoreNear = 0.6f;
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool searchSky = true;
@@ -159,7 +161,7 @@ public class SearchlightSeeker : MonoBehaviour
         if (way.magnitude > Mathf.Min(sightDistance, groundLight.range)) return false;
         if (Vector3.Angle(lens.forward, way) > groundLight.spotAngle * 0.5f) return false;
 
-        Vector3 eye = lens.position + lens.forward * 0.6f; // in front of its own glass
+        Vector3 eye = lens.position + way.normalized * ignoreNear; // in front of its own glass and of the wall it stands behind
         return alarm.HasClearLineToBond(eye, 0.9f, sightLayers) || alarm.HasClearLineToBond(eye, 0.55f, sightLayers);
     }
 

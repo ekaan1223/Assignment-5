@@ -25,6 +25,7 @@ public static class SetupSearchlights
         foreach (SearchlightSeeker searchlight in Object.FindObjectsByType<SearchlightSeeker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             searchlight.alarm = alarm;
+            if (searchlight.groundLight != null && searchlight.sightDistance == 60f) searchlight.sightDistance = Mathf.Min(75f, searchlight.groundLight.range); // as far as its light reaches
             alarm.searchlights.Add(searchlight);
             Save(searchlight);
             if (searchlight.groundLight == null) report.Add("BAD " + searchlight.name + " has no Ground Light");
@@ -45,7 +46,12 @@ public static class SetupSearchlights
             report.Add("BAD no /Lighting/Searchlight");
             return;
         }
-        if (tower.GetComponent<SearchlightSeeker>() != null) return;
+        SearchlightSeeker old = tower.GetComponent<SearchlightSeeker>();
+        if (old != null)
+        {
+            if (old.ignoreNear < 1f) old.ignoreNear = 3.2f; // it stands behind the wall of the tower
+            return;
+        }
 
         Transform head = tower.transform.Find("Head");
         Transform mesh = head.Find("HeadMesh");
@@ -55,6 +61,7 @@ public static class SetupSearchlights
         seeker.tiltParts = new List<Transform> { mesh, spot };
         seeker.skyTarget = alarm.player.transform;
         seeker.groundLight = spot.GetComponent<Light>();
+        seeker.ignoreNear = 3.2f; // it stands behind the wall of the tower
         seeker.searchSky = false;
         seeker.groundRadius = 16f;
         seeker.seed = 77.3f;

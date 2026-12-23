@@ -135,7 +135,7 @@ public class MissionManager : MonoBehaviour
             pickUp.canLeaveAlone = IsTruckGone;
             if (health.isDead) End(MissionState.Failed, deadTitle);
             else if (pickUp.wantsToLeave) End(IsTruckGone ? MissionState.Failed : MissionState.Complete, IsTruckGone ? failedTitle : IsAllDone ? completeTitle : partialTitle);
-            else if (hostagesAlive == 0 && hostagesRescued == 0 && !IsTruckGone) End(MissionState.Failed, hostagesDeadTitle);
+            else if (hostagesAlive == 0 && hostagesRescued == 0 && !IsTruckGone && !IsTruckLeaving) End(MissionState.Failed, hostagesDeadTitle);
             return;
         }
 
@@ -150,6 +150,12 @@ public class MissionManager : MonoBehaviour
     private bool IsTruckGone
     {
         get { return truck != null && truck.state == TruckState.Gone; }
+    }
+
+    // The scene in which it takes the rest away: Bond can still go to an exit after it, so the mission does not end yet.
+    private bool IsTruckLeaving
+    {
+        get { return truck != null && truck.state == TruckState.Leaving; }
     }
 
     private bool IsAllDone

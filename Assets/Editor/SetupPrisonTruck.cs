@@ -154,6 +154,7 @@ public static class SetupPrisonTruck
                 guard.carrier = carrier;
                 made.carriers.Add(carrier);
             }
+            PrefabUtility.RecordPrefabInstancePropertyModifications(soldier); // its name
             PrefabUtility.RecordPrefabInstancePropertyModifications(guard);
             PrefabUtility.RecordPrefabInstancePropertyModifications(soldier.transform);
             report.Add(names[i] + " at " + soldier.transform.position + (i < 2 ? " guards" : " carries"));
