@@ -183113,7 +183113,7 @@ MonoBehaviour:
   - {fileID: 1356373703}
   cameraPlace: {fileID: 1944203677}
   engine: {fileID: 905786508}
-  engineSound: {fileID: 0}
+  engineSound: {fileID: 8300000, guid: d146ca954350359449c6935a0a11bb85, type: 3}
   engineVolume: 0.9
   turnOffInScene:
   - {fileID: 1612260957}
@@ -209214,7 +209214,8 @@ MonoBehaviour:
   smokeTime: 12
   landWord: PSSSH!
   landSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 36d1d1144c6e2ca47b8b48c6c9281ab1, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
@@ -400167,7 +400168,8 @@ MonoBehaviour:
   smokeTime: 12
   landWord: PSSSH!
   landSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 36d1d1144c6e2ca47b8b48c6c9281ab1, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
@@ -579357,7 +579359,7 @@ MonoBehaviour:
   debrisHitVolume: 0.9
   quickTimeStart: {fileID: 8300000, guid: 2ba2f9b676b68d64c8ac0375e20e72e4, type: 3}
   quickTimeStartVolume: 1
-  truckCrash: {fileID: 0}
+  truckCrash: {fileID: 8300000, guid: acb55598ae1331d44bba75bfb6b536ae, type: 3}
   truckCrashVolume: 1
   parachute: {fileID: 8300000, guid: 7c6a57def1a3a2a49874c0011768d48b, type: 3}
   parachuteVolume: 0.9
@@ -742212,7 +742214,8 @@ MonoBehaviour:
   smokeTime: 12
   landWord: PSSSH!
   landSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 36d1d1144c6e2ca47b8b48c6c9281ab1, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
