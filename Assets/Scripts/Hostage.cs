@@ -6,7 +6,8 @@ public enum HostageState
     Carried,
     Rescued,
     Dead,
-    WaitingForRope
+    WaitingForRope,
+    TakenAway
 }
 
 /// <summary>
@@ -30,6 +31,8 @@ public class Hostage : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public HostageState state = HostageState.Captive;
+    [Tooltip("Kamyona yüklendi (PrisonTruck). Bond onu kamyondan da alabilir.")]
+    public bool isOnTruck;
 
     private Vector3 homePosition;
     private Quaternion homeRotation;
@@ -44,6 +47,7 @@ public class Hostage : MonoBehaviour
     public void PickUp()
     {
         state = HostageState.Carried;
+        isOnTruck = false;
         if (body != null) body.enabled = false;
     }
 
@@ -74,6 +78,22 @@ public class Hostage : MonoBehaviour
         if (visual != null) visual.SetActive(false);
     }
 
+    /// <summary>He stands on the truck, still a captive. PrisonTruck calls it again while it drives.</summary>
+    public void PutOnTruck(Transform slot)
+    {
+        PutDown(slot.position, slot.eulerAngles.y);
+        isOnTruck = true;
+    }
+
+    /// <summary>The truck is gone, and he with it.</summary>
+    public void TakeAway()
+    {
+        state = HostageState.TakenAway;
+        isOnTruck = false;
+        if (body != null) body.enabled = false;
+        Vanish();
+    }
+
     /// <summary>Returns false when Bond has him or he is already out.</summary>
     public bool Kill()
     {
@@ -87,6 +107,7 @@ public class Hostage : MonoBehaviour
     public void ResetHostage()
     {
         state = HostageState.Captive;
+        isOnTruck = false;
         transform.SetPositionAndRotation(homePosition, homeRotation);
         if (body != null) body.enabled = true;
         if (visual != null) visual.SetActive(true);

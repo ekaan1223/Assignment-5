@@ -16,7 +16,8 @@ public enum MissionState
 /// No health left (DeathScreen) or all hostages dead: it fails and starts again at the castle entrance, not in the plane.
 /// Before Bond has reached the castle it starts again where he landed.
 /// Bond gathers hostages at the drop points and calls the rope for each of them (PlayerPickUp). The mission is complete when
-/// he has extracted at least one and then extracts himself; the last screen shows how many are out.
+/// he has extracted at least one and then extracts himself; the last screen shows how many are out. When the time is over and
+/// the truck has left (PrisonTruck) he can still extract himself, but the mission has failed.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class MissionManager : MonoBehaviour
@@ -36,6 +37,10 @@ public class MissionManager : MonoBehaviour
     public SubtitleScreen subtitles;
     [Tooltip("Bond ölünce açılan ekran. Boşsa eski yazılı ekran çıkar.")]
     public DeathScreen deathScreen;
+    [Tooltip("Görev başarısız olunca açılan ekran (kansız Death Screen, kendi sesleriyle). Boşsa sade ekran çıkar.")]
+    public DeathScreen failScreen;
+    [Tooltip("Görevin süresi ve kamyon. Boşsa süre sınırı yok.")]
+    public PrisonTruck truck;
     [Tooltip("Kaleye ulaştıktan sonra kaybedince buradan başlar (kalenin girişi).")]
     public Transform restartPoint;
     [Tooltip("Kaleye ulaşmadan kaybedince buradan başlar (iniş yeri).")]
@@ -54,6 +59,9 @@ public class MissionManager : MonoBehaviour
     public float objectiveTime = 10f;
     public string completeTitle = "MISSION COMPLETE";
     public string deadTitle = "BOND IS DOWN";
+    public string failedTitle = "MISSION FAILED";
+    [Tooltip("Kamyon gittikten sonraki hedef.")]
+    public string truckGoneText = "THE TRUCK IS GONE. GO TO AN EXIT AND EXTRACT YOURSELF.";
     public string hostagesDeadTitle = "ALL HOSTAGES ARE DEAD";
     public string restartHint = "ENTER to try again from the castle entrance";
     public string forestRestartHint = "ENTER to try again from the landing place";
@@ -94,6 +102,8 @@ public class MissionManager : MonoBehaviour
         if (skydive == null) Debug.LogWarning("MissionManager: Skydive boş, görev hemen başlar.", this);
         if (subtitles == null) Debug.LogWarning("MissionManager: Subtitles boş.", this);
         if (deathScreen == null) Debug.LogWarning("MissionManager: Death Screen boş, Bond ölünce sade ekran çıkar.", this);
+        if (failScreen == null) Debug.LogWarning("MissionManager: Fail Screen boş, görev başarısız olunca sade ekran çıkar.", this);
+        if (truck == null) Debug.LogWarning("MissionManager: Truck boş, görevin süre sınırı yok.", this);
         if (weapons == null) Debug.LogWarning("MissionManager: Weapons boş, yeniden başlayınca susturucu yenilenmez.", this);
         if (forestRestartPoint == null || castleLine == null)
         {
@@ -116,17 +126,18 @@ public class MissionManager : MonoBehaviour
         {
             objectiveLeft = Mathf.Max(0f, objectiveLeft - Time.deltaTime);
             if (!reachedCastle) reachedCastle = Vector3.Dot(player.transform.position - castleLine.position, castleLine.forward) > 0f;
+            pickUp.canLeaveAlone = IsTruckGone;
             if (health.isDead) End(MissionState.Failed, deadTitle);
-            else if (pickUp.wantsToLeave) End(MissionState.Complete, completeTitle);
-            else if (hostagesAlive == 0 && hostagesRescued == 0) End(MissionState.Failed, hostagesDeadTitle);
+            else if (pickUp.wantsToLeave) End(IsTruckGone ? MissionState.Failed : MissionState.Complete, IsTruckGone ? failedTitle : completeTitle);
+            else if (hostagesAlive == 0 && hostagesRescued == 0 && !IsTruckGone) End(MissionState.Failed, hostagesDeadTitle);
             return;
         }
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || AudioListener.pause) return;
-        if (HasDeathScreen)
+        if (LostScreen != null)
         {
-            if (deathScreen.Ask()) Restart();
+            if (LostScreen.Ask()) Restart();
             return;
         }
         if (keyboard[continueKey].wasPressedThisFrame)
@@ -136,10 +147,15 @@ public class MissionManager : MonoBehaviour
         }
     }
 
-    // Bond himself is dead. When only the hostages are lost the plain screen says so.
-    private bool HasDeathScreen
+    private bool IsTruckGone
     {
-        get { return deathScreen != null && state == MissionState.Failed && health.isDead; }
+        get { return truck != null && truck.state == TruckState.Gone; }
+    }
+
+    // Bond himself is dead, or only the mission is lost.
+    private DeathScreen LostScreen
+    {
+        get { return state != MissionState.Failed ? null : health.isDead ? deathScreen : failScreen; }
     }
 
     private void Count()
@@ -152,7 +168,7 @@ public class MissionManager : MonoBehaviour
         {
             if (hostage == null) continue;
             if (hostage.state == HostageState.Rescued) hostagesRescued++;
-            else if (hostage.state != HostageState.Dead) hostagesAlive++;
+            else if (hostage.state != HostageState.Dead && hostage.state != HostageState.TakenAway) hostagesAlive++;
         }
         foreach (IntelItem document in alarm.documents)
         {
@@ -168,12 +184,18 @@ public class MissionManager : MonoBehaviour
         health.Heal();
         objectiveLeft = objectiveTime;
         alarm.isRunning = true;
+        if (truck != null) truck.Begin();
     }
 
     private void End(MissionState result, string text)
     {
         state = result;
         title = text;
+        if (failScreen != null)
+        {
+            failScreen.title = text;
+            failScreen.note = hostagesText + ":  " + hostagesRescued + " / " + alarm.hostages.Count + "     " + intelText + ":  " + intelCollected + " / " + alarm.documents.Count;
+        }
         alarm.isRunning = false; // the soldiers stop
         if (alarm.sounds != null) alarm.sounds.SetAlarm(false);
         interaction.StopEverything();
@@ -219,6 +241,7 @@ public class MissionManager : MonoBehaviour
         player.controller.enabled = true;
         cameraRig.TurnTowards(start.eulerAngles.y, 10f, 360f);
         objectiveLeft = objectiveTime;
+        if (truck != null) truck.Begin();
         GoOn();
     }
 
@@ -226,7 +249,7 @@ public class MissionManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (state == MissionState.NotStarted || HasDeathScreen) return;
+        if (state == MissionState.NotStarted || LostScreen != null) return;
 
         if (textStyle == null)
         {
@@ -242,7 +265,7 @@ public class MissionManager : MonoBehaviour
             DrawText(corner, hostages, 18, Color.white, TextAnchor.UpperRight);
             corner.y += 26f;
             DrawText(corner, intel, 18, Color.white, TextAnchor.UpperRight);
-            if ((objectiveLeft > 0f || hostagesAlive == 0) && !alarm.isAlert) DrawText(new Rect(0f, 60f, Screen.width, textFontSize * 2f), hostagesAlive == 0 ? leaveText : objectiveText, textFontSize, completeColor, TextAnchor.UpperCenter);
+            if ((objectiveLeft > 0f || hostagesAlive == 0 || IsTruckGone) && !alarm.isAlert && alarm.isRunning) DrawText(new Rect(0f, 60f, Screen.width, textFontSize * 2f), IsTruckGone ? truckGoneText : hostagesAlive == 0 ? leaveText : objectiveText, textFontSize, completeColor, TextAnchor.UpperCenter);
             return;
         }
 

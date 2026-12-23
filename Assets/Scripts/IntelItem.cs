@@ -4,7 +4,8 @@ public enum IntelState
 {
     Waiting,
     Collected,
-    Burnt
+    Burnt,
+    TakenAway
 }
 
 /// <summary>A document. Bond takes it with E (PlayerPickUp); the AlarmSystem burns it during the countdown.</summary>
@@ -22,9 +23,19 @@ public class IntelItem : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public IntelState state = IntelState.Waiting;
+    [Tooltip("Kamyona yüklendi (PrisonTruck). Bond onu kamyondan da alabilir.")]
+    public bool isOnTruck;
 
     private bool wasPulled;
     private Vector3 startPosition;
+    private Vector3 homePosition;
+    private Quaternion homeRotation;
+
+    private void Awake()
+    {
+        homePosition = transform.position;
+        homeRotation = transform.rotation;
+    }
 
     private void Start()
     {
@@ -34,6 +45,7 @@ public class IntelItem : MonoBehaviour
     public void Collect()
     {
         state = IntelState.Collected;
+        isOnTruck = false;
         if (visual != null) visual.SetActive(false);
     }
 
@@ -45,6 +57,21 @@ public class IntelItem : MonoBehaviour
         if (visual != null) visual.SetActive(false);
         if (comicWords != null) comicWords.Show(burnWord, transform.position + Vector3.up * 0.5f);
         return true;
+    }
+
+    /// <summary>It lies on the truck, and Bond can still take it. PrisonTruck calls it again while it drives.</summary>
+    public void PutOnTruck(Transform slot)
+    {
+        transform.SetPositionAndRotation(slot.position, slot.rotation);
+        isOnTruck = true;
+    }
+
+    /// <summary>The truck is gone, and the document with it.</summary>
+    public void TakeAway()
+    {
+        state = IntelState.TakenAway;
+        isOnTruck = false;
+        if (visual != null) visual.SetActive(false);
     }
 
     /// <summary>The middle of what he sees.</summary>
@@ -70,6 +97,8 @@ public class IntelItem : MonoBehaviour
     public void ResetItem()
     {
         PutBack();
+        transform.SetPositionAndRotation(homePosition, homeRotation);
+        isOnTruck = false;
         state = IntelState.Waiting;
         if (visual != null) visual.SetActive(true);
     }

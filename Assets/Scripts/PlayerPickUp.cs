@@ -61,6 +61,8 @@ public class PlayerPickUp : MonoBehaviour
     public Transform nearDropPoint;
     [Tooltip("Bond EXTRACT dedi: MissionManager görevi bitirir.")]
     public bool wantsToLeave;
+    [Tooltip("Kamyon gitti: Bond kimseyi kurtarmadan da çıkabilir. MissionManager ayarlar.")]
+    public bool canLeaveAlone;
 
     private bool hadGrappleGun;
     private GUIStyle style;
@@ -128,7 +130,7 @@ public class PlayerPickUp : MonoBehaviour
     /// <summary>At a drop point, nobody on his shoulder, and somebody has been rescued.</summary>
     private bool CanLeave
     {
-        get { return nearDropPoint != null && carried == null && alarm.hostages.Exists(hostage => hostage != null && hostage.state == HostageState.Rescued); }
+        get { return nearDropPoint != null && carried == null && (canLeaveAlone || alarm.hostages.Exists(hostage => hostage != null && hostage.state == HostageState.Rescued)); }
     }
 
     // The hostages stand in a circle around the point: the first place without a hostage or a wall.
@@ -173,6 +175,7 @@ public class PlayerPickUp : MonoBehaviour
     public void ResetExtraction()
     {
         wantsToLeave = false;
+        canLeaveAlone = false;
         foreach (ExtractionRope rope in ropes)
         {
             if (rope != null) rope.Stop();

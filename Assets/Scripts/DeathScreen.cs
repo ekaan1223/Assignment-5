@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 /// Bond is dead: blood runs down the screen like in the old Bond films, M talks to him with subtitles, then Replay or Quit.
 /// Whoever sees that Bond is dead calls Ask every frame; it answers true once, when the player chose Replay, and the caller
 /// starts again at his own place (MissionManager: landing place or castle entrance, SkydiveIntro: the fall).
+/// The same screen with other texts, without blood and with its own voices is the Mission Failed screen.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class DeathScreen : MonoBehaviour
@@ -32,6 +33,10 @@ public class DeathScreen : MonoBehaviour
     public float textTime = 5f;
 
     [Header("Blood")]
+    [Tooltip("Kapalı: kan inmez, ekran kararır (Mission Failed ekranı).")]
+    public bool hasBlood = true;
+    [Tooltip("Kan yokken arkadaki karartma.")]
+    public Color darkColor = new Color(0f, 0f, 0f, 0.85f);
     [Tooltip("Kanın ekranın altına inme süresi (saniye).")]
     public float bloodTime = 2.6f;
     public Color bloodColor = new Color(0.62f, 0f, 0.02f, 0.8f);
@@ -52,6 +57,8 @@ public class DeathScreen : MonoBehaviour
     public Color selectedColor = new Color(1f, 0.85f, 0.1f, 1f);
 
     [Header("State (oyun sırasında izlemek için)")]
+    [Tooltip("Başlığın altındaki satır. Ekranı açan script yazar.")]
+    public string note = "";
     public bool isOpen;
     public float timer;
     [Tooltip("0 = Replay, 1 = Quit.")]
@@ -68,7 +75,7 @@ public class DeathScreen : MonoBehaviour
     {
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         if (cameraRig == null) Debug.LogWarning("DeathScreen: Camera Rig boş, ölüm ekranında fare kamerayı döndürür.", this);
-        if (bloodEdge == null) Debug.LogWarning("DeathScreen: Blood Edge boş, kan düz bir çizgi gibi iner.", this);
+        if (hasBlood && bloodEdge == null) Debug.LogWarning("DeathScreen: Blood Edge boş, kan düz bir çizgi gibi iner.", this);
         if (sounds == null) Debug.LogWarning("DeathScreen: Sounds boş, M'in sesi çalmaz.", this);
         else if (voices.clips.Count == 0) Debug.LogWarning("DeathScreen: Voices boş, sadece alt yazı çıkar.", this);
     }
@@ -181,12 +188,22 @@ public class DeathScreen : MonoBehaviour
 
         GUI.depth = -5; // in front of the game's texts and the black of the fall, behind the pause menu
         float share = timer / Mathf.Max(0.01f, bloodTime);
-        DrawBlood(share * 1.35f, backBloodColor, true);
-        DrawBlood(share, bloodColor, false);
+        if (hasBlood)
+        {
+            DrawBlood(share * 1.35f, backBloodColor, true);
+            DrawBlood(share, bloodColor, false);
+        }
+        else
+        {
+            GUI.color = new Color(darkColor.r, darkColor.g, darkColor.b, darkColor.a * Mathf.Clamp01(share * 2f));
+            GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = Color.white;
+        }
 
         if (timer >= menuDelay)
         {
             DrawText(new Rect(0f, Screen.height * 0.24f, Screen.width, titleFontSize * 2f), title, titleFontSize, Color.white);
+            if (note != "") DrawText(new Rect(0f, Screen.height * 0.24f + titleFontSize * 1.9f, Screen.width, 40f), note, 22, Color.white);
             DrawButton(0, replayText);
             DrawButton(1, quitText);
         }
