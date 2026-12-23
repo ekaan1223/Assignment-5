@@ -377440,7 +377440,13 @@ MonoBehaviour:
     lines:
     - "Bond, tek yapman gereken \u015Fey kaleye ula\u015F\u0131p istihbaratla birlikte
       tutsaklar\u0131 kurtarmak."
-    strip: []
+    strip:
+    - photo: {fileID: 2800000, guid: 042b45d84b590714fb354677316bfaf8, type: 3}
+      second: 0
+    - photo: {fileID: 2800000, guid: 65e060c416029014abd24bdad899c463, type: 3}
+      second: 0
+    - photo: {fileID: 2800000, guid: ab75af039a5d9af45a60c84c2cd2d56a, type: 3}
+      second: 0
     video: {fileID: 0}
     picture: {fileID: 0}
   secondsPerLetter: 0.07
@@ -502133,7 +502139,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
