@@ -394650,12 +394650,12 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 13
     useClip: 1
-    modelOffset: {x: 0, y: -0.1, z: 0}
+    modelOffset: {x: 0, y: -0, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 14
     useClip: 1
-    modelOffset: {x: 0, y: -0.1, z: 0}
+    modelOffset: {x: 0, y: -0, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 15
@@ -394746,12 +394746,12 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 13
     useClip: 1
-    modelOffset: {x: 0, y: -0.1, z: 0}
+    modelOffset: {x: 0, y: -0, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 14
     useClip: 1
-    modelOffset: {x: 0, y: -0.1, z: 0}
+    modelOffset: {x: 0, y: -0, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 15

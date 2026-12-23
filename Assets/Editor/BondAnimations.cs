@@ -37,8 +37,8 @@ public class BondAnimations : EditorWindow
                 case PlayerPose.Vault: return new[] { "pistoljump" };
                 case PlayerPose.Climb: return new[] { "pistoljump" };
                 case PlayerPose.Fall: return new[] { "pistoljump" };
-                case PlayerPose.Slide: return new[] { "falling" };
-                case PlayerPose.FreeFall: return new[] { "falling" };
+                case PlayerPose.Slide: return new[] { "flying", "falling" };
+                case PlayerPose.FreeFall: return new[] { "flying", "falling" };
                 case PlayerPose.Crouch: return new[] { "pistolkneelingidle" };
                 case PlayerPose.Hide: return new[] { "pistolkneelingidle" };
                 case PlayerPose.Kneel: return new[] { "pistolkneelingidle" };
@@ -62,8 +62,8 @@ public class BondAnimations : EditorWindow
             case PlayerPose.Fall: return new[] { "jumping", "sprint" };
             case PlayerPose.Vault: return new[] { "jumping", "sprint" };
             case PlayerPose.Climb: return new[] { "jumping", "sprint" };
-            case PlayerPose.Slide: return new[] { "falling", "hangingidle" };
-            case PlayerPose.FreeFall: return new[] { "falling", "hangingidle" };
+            case PlayerPose.Slide: return new[] { "flying", "falling", "hangingidle" };
+            case PlayerPose.FreeFall: return new[] { "flying", "falling", "hangingidle" };
             case PlayerPose.Crouch: return new[] { "crouchidle", "crouchingidle", "idle" };
             case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "walkcrouchingforward", "sprint" };
             case PlayerPose.Hide: return new[] { "crouchidle", "crouchingidle", "idle" };
