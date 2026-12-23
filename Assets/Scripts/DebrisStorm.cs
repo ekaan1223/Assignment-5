@@ -147,7 +147,12 @@ public class DebrisStorm : MonoBehaviour
     /// <summary>Also for the pieces that only fall along: SkydiveIntro calls it when the player bumps into one.</summary>
     public bool Hurt()
     {
-        if (!enabled || !health.TakeDamage(damage)) return false;
+        return Hurt(damage);
+    }
+
+    public bool Hurt(float amount)
+    {
+        if (!enabled || !health.TakeDamage(amount)) return false;
 
         if (sounds != null)
         {

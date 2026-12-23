@@ -50224,6 +50224,96 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+--- !u!1 &188237905
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 188237908}
+  - component: {fileID: 188237907}
+  - component: {fileID: 188237906}
+  m_Layer: 0
+  m_Name: CrashRock_01a
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!23 &188237906
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188237905}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 20dfe36e0d5be9d4586195d2e2fffeb0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &188237907
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188237905}
+  m_Mesh: {fileID: 4300000, guid: 7da3c84a6dea9ef4d819bee88c8df4d1, type: 2}
+--- !u!4 &188237908
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 188237905}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2082978256}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &189254733
 GameObject:
   m_ObjectHideFlags: 0
@@ -113309,6 +113399,9 @@ MonoBehaviour:
   followExactly: 0
   extraFieldOfView: 0
   spyFade: 0
+  shotAmount: 0
+  shotPosition: {x: 0, y: 0, z: 0}
+  shotRotation: {x: 0, y: 0, z: 0, w: 1}
 --- !u!114 &330585549
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -113681,7 +113774,7 @@ MonoBehaviour:
     color: {r: 0.15, g: 0.85, b: 1, a: 1}
     throughWalls: 0
     range: 40
-    autoFillNames: HoldingPoint, CargoPallet, WingPanel, Prop_Container
+    autoFillNames: HoldingPoint, CargoPallet, WingPanel, Prop_Container, HookRock
     renderers:
     - {fileID: 1989343800}
     - {fileID: 791555259}
@@ -113940,12 +114033,21 @@ MonoBehaviour:
     - {fileID: 1006278539}
     - {fileID: 645061324}
     - {fileID: 1631404826}
+    - {fileID: 913171580}
     - {fileID: 19181378}
     - {fileID: 199486488}
     - {fileID: 212403449}
     - {fileID: 345988262}
     - {fileID: 1378856588}
+  - name: Danger
+    color: {r: 1, g: 0.12, b: 0.1, a: 1}
+    throughWalls: 1
+    range: 0
+    autoFillNames: CrashRock
+    renderers:
+    - {fileID: 188237906}
   isOn: 0
+  forceOn: 0
   amount: 0
 --- !u!43 &331650891
 Mesh:
@@ -142456,6 +142558,83 @@ Mesh:
       - serializedVersion: 1
         m_IndexStart: 0
         m_IndexCount: 0
+--- !u!1 &486896136
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 486896137}
+  - component: {fileID: 486896138}
+  m_Layer: 0
+  m_Name: RockEscape
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &486896137
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 486896136}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1347178130}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &486896138
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 486896136}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 75b6c7a9d4fbbf64e9b3141707893e37, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RockEscape
+  crashRock: {fileID: 188237908}
+  hookRock: {fileID: 913171582}
+  player: {fileID: 1612260957}
+  cameraRig: {fileID: 330585548}
+  viewCamera: {fileID: 330585545}
+  spyVision: {fileID: 330585550}
+  startRange: 48
+  slowTime: 0.12
+  rockLookTime: 1.4
+  bondLookTime: 1.1
+  cameraMoveTime: 0.5
+  pressTime: 2
+  rockStartDistance: 70
+  rockHitDistance: 2.5
+  rockAngle: {x: -60, y: 20}
+  hookDistance: 22
+  hookAngle: {x: 35, y: 10}
+  damage: 40
+  spin: 220
+  flyPastTime: 2
+  rockCamera: {x: 4, y: 3, z: 8}
+  bondCamera: {x: 2.2, y: 0.5, z: 2.8}
+  text: HOOK THE ROCK!
+  textFontSize: 34
+  keySize: 84
+  ringSize: 280
+  ringColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  lateColor: {r: 1, g: 0.2, b: 0.1, a: 1}
+  step: 0
+  wasUsed: 0
+  hookYaw: 0
+  hitDirection: {x: 0, y: 0, z: 0}
+  timeShare: 0
 --- !u!1 &488457457
 GameObject:
   m_ObjectHideFlags: 0
@@ -243709,6 +243888,96 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &913171579
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 913171582}
+  - component: {fileID: 913171581}
+  - component: {fileID: 913171580}
+  m_Layer: 0
+  m_Name: HookRock_01a
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!23 &913171580
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 913171579}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 20dfe36e0d5be9d4586195d2e2fffeb0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &913171581
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 913171579}
+  m_Mesh: {fileID: 4300000, guid: bf47228a7dac2914ab79abab93938654, type: 2}
+--- !u!4 &913171582
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 913171579}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2082978256}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &913715073
 GameObject:
@@ -377486,6 +377755,7 @@ MonoBehaviour:
   sounds: {fileID: 1432325266}
   briefingScreen: {fileID: 1116957845}
   debrisStorm: {fileID: 1344024229}
+  rockEscape: {fileID: 486896138}
   health: {fileID: 1612260966}
   planeCrash: {fileID: 41496247}
   landingPoint: {fileID: 135549276}
@@ -379116,8 +379386,6 @@ MonoBehaviour:
   steerSpeed: 26
   steerAcceleration: 50
   steerStop: 35
-  steerRadius: 715
-  steerExtra: 30
   letGoTime: 1
   rubbleHitRadius: 0.9
   rubbleSafeTime: 2
@@ -379193,6 +379461,7 @@ Transform:
   - {fileID: 578257941}
   - {fileID: 41496246}
   - {fileID: 1344024228}
+  - {fileID: 486896137}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1351072668
@@ -641484,6 +641753,8 @@ Transform:
   - {fileID: 101977066}
   - {fileID: 1765642137}
   - {fileID: 1495907056}
+  - {fileID: 188237908}
+  - {fileID: 913171582}
   m_Father: {fileID: 1347178130}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &2085018346

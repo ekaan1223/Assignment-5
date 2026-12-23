@@ -101,6 +101,10 @@ public class ThirdPersonCamera : MonoBehaviour
     public float extraFieldOfView;
     [Tooltip("Casus görüşünde karakterin ne kadar saydamlaştığı (0 = hiç). SpyVision ayarlar.")]
     public float spyFade;
+    [Tooltip("Sahne çekimi: 0 = normal kamera, 1 = kamera Shot Position'da. RockEscape ayarlar.")]
+    public float shotAmount;
+    public Vector3 shotPosition;
+    public Quaternion shotRotation = Quaternion.identity;
 
     private float yaw;
     private float pitch = 12f;
@@ -225,6 +229,11 @@ public class ThirdPersonCamera : MonoBehaviour
             Vector3 noise = new Vector3(Noise(t, 1f), Noise(t, 2f), Noise(t, 3f));
             position += rotation * noise * (shakeDistance * shakeAmount);
             rotation *= Quaternion.Euler(noise.y * shakeAngle * shakeAmount, noise.x * shakeAngle * shakeAmount, noise.z * shakeAngle * shakeAmount);
+        }
+        if (shotAmount > 0f)
+        {
+            position = Vector3.Lerp(position, shotPosition, shotAmount);
+            rotation = Quaternion.Slerp(rotation, shotRotation, shotAmount);
         }
         transform.SetPositionAndRotation(position, rotation);
         SetCharacterHidden(currentDistance < hideCharacterDistance);

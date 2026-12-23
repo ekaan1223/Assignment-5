@@ -14,7 +14,8 @@ public enum SkydiveState
     Parachute,
     Restarting,
     Landed,
-    LandingBriefing
+    LandingBriefing,
+    RockComing
 }
 
 /// <summary>
@@ -22,6 +23,7 @@ public enum SkydiveState
 /// just before he reaches it the plane blows up and he slides out together with the gear. Then he falls with the rubble:
 /// Shift falls faster (to catch up with things below), releasing it slows down. First the grappling gun (E),
 /// then grapple from piece to piece to the yellow box (parachute, E), then glide down to the landing point.
+/// Just before the parachute a rock comes at him and he has to hook another one in time (RockEscape).
 /// Burning debris shoots at him on the way (DebrisStorm). Too low without a parachute, or no health left: the fall starts again. Every reference is assigned in the Inspector.
 /// </summary>
 public class SkydiveIntro : MonoBehaviour
@@ -49,6 +51,8 @@ public class SkydiveIntro : MonoBehaviour
     public BriefingScreen briefingScreen;
     [Tooltip("Düşerken üstüne gelen yanan enkaz. Boşsa enkaz gelmez.")]
     public DebrisStorm debrisStorm;
+    [Tooltip("Paraşütten hemen önce üstüne gelen kaya. Boşsa kaya sahnesi oynamaz.")]
+    public RockEscape rockEscape;
     [Tooltip("Player'daki Player Health. Can biterse düşüş baştan başlar.")]
     public PlayerHealth health;
 
@@ -124,10 +128,6 @@ public class SkydiveIntro : MonoBehaviour
     public float steerAcceleration = 50f;
     [Tooltip("WASD bırakılınca ne kadar çabuk durduğu. Büyük = hemen durur.")]
     public float steerStop = 35f;
-    [Tooltip("WASD ile düşüşün ortasından en fazla kaç metre uzağa kayılabilir. Sarı kutu bunun biraz dışında: son parça kancayla gidilir.")]
-    public float steerRadius = 30f;
-    [Tooltip("Uzaktaki bir parçayı bırakınca oradan en fazla kaç metre daha dışarı kayılabilir.")]
-    public float steerExtra = 15f;
     [Tooltip("Parçayı bırakınca düşme hızının yumuşakça değiştiği süre (saniye). Büyük = daha yumuşak bırakma.")]
     public float letGoTime = 1f;
     [Tooltip("Etrafta düşen sıradan parçalar Bond'un ortasına bu kadar yaklaşınca çarpar (metre). Hasarı: Debris Storm > Damage. Tuttuğu ve yeni bıraktığı parça çarpmaz.")]
@@ -269,7 +269,6 @@ public class SkydiveIntro : MonoBehaviour
     private Vector3 gunStart;
     private Vector3 parachuteStart;
     private float hitShake;
-    private float currentRadius;
     private float letGoTimer;
     private bool steerReleased;
 
@@ -297,6 +296,7 @@ public class SkydiveIntro : MonoBehaviour
         if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
         if (debrisStorm == null) Debug.LogWarning("SkydiveIntro: Debris Storm boş, düşerken enkaz gelmez.", this);
         if (endlessShapes.Count != endlessPieces.Count) Debug.LogWarning("SkydiveIntro: Endless Shapes ile Endless Pieces aynı uzunlukta olmalı, eksik parçalar çarpmaz.", this);
+        if (rockEscape == null) Debug.LogWarning("SkydiveIntro: Rock Escape boş, paraşütten önce kaya gelmez.", this);
         if (health == null) Debug.LogWarning("SkydiveIntro: Health boş, can bitince düşüş baştan başlamaz.", this);
         if (planeCrash == null)
         {
@@ -392,6 +392,11 @@ public class SkydiveIntro : MonoBehaviour
         }
 
         MoveRubble();
+        if (state == SkydiveState.RockComing)
+        {
+            UpdateRock();
+            return;
+        }
         UpdateFall(fast);
 
         if (state == SkydiveState.OpeningParachute)
@@ -401,6 +406,10 @@ public class SkydiveIntro : MonoBehaviour
         else if (state == SkydiveState.Restarting)
         {
             if (fade >= 1f) RestartFall();
+        }
+        else if (RockShouldCome())
+        {
+            StartRock();
         }
         else
         {
@@ -457,6 +466,63 @@ public class SkydiveIntro : MonoBehaviour
     private bool InteractPressed()
     {
         return Keyboard.current != null && Keyboard.current[interaction.interactKey].wasPressedThisFrame;
+    }
+
+    // ---------- The rock just before the parachute ----------
+
+    private bool RockShouldCome()
+    {
+        if (rockEscape == null || !rockEscape.enabled || rockEscape.wasUsed) return false;
+        if (!interaction.hasGrappleGun || gearTime < gearSpreadTime) return false;
+        return Vector3.Distance(middle, parachuteBox.position) <= rockEscape.startRange;
+    }
+
+    private void StartRock()
+    {
+        if (heldPiece != null) LetGo();
+        nextPiece = null;
+        target = null;
+        pressedInFreeze = false;
+        interaction.reloadLeft = 0f; // the gun is always ready for this shot
+        if (debrisStorm != null) debrisStorm.EndStorm(); // nothing else hits him now
+        state = SkydiveState.RockComing;
+        cameraTurnLeft = 0f;
+        knockLeft = 0f;
+        rockEscape.Begin(middle, parachuteBox.position);
+    }
+
+    // He falls next to the rubble and cannot steer; the only way out is the hook.
+    private void UpdateRock()
+    {
+        float dt = Time.deltaTime;
+        fallSpeed = rubbleSpeed;
+        steerVelocity = Vector3.zero;
+        isDiving = false;
+        middle += Vector3.down * (rubbleSpeed * dt);
+        bodyYaw = rockEscape.hookYaw;
+        TurnBody(dt);
+        hitShake = 0f;
+        cameraRig.shakeAmount = slowShake;
+        cameraRig.extraFieldOfView = 0f;
+        if (sounds != null) sounds.isPulling = false;
+        SetWind(0.6f);
+        UpdateRope();
+        MoveEffects(middle);
+
+        RockResult result = rockEscape.Move(middle, InteractPressed());
+        if (result == RockResult.Waiting) return;
+
+        state = SkydiveState.Falling;
+        rubbleSafeLeft = rubbleSafeTime;
+        if (result == RockResult.Hooked)
+        {
+            Grapple(rockEscape.hookRock, false);
+            return;
+        }
+        letGoTimer = 0f;
+        if (health != null) health.safeTimeLeft = 0f; // an older hit does not save him from the rock
+        if (debrisStorm != null) debrisStorm.Hurt(rockEscape.damage);
+        ShowHit(rockEscape.hitDirection);
     }
 
     // The screen goes black, then RestartFall.
@@ -645,7 +711,6 @@ public class SkydiveIntro : MonoBehaviour
             bodyYaw = body.eulerAngles.y;
         }
         rubbleSpeed = slowFallSpeed;
-        currentRadius = steerRadius;
         letGoTimer = letGoTime;
 
         // The rubble always falls on the castle side, and the camera turns that way.
@@ -670,6 +735,7 @@ public class SkydiveIntro : MonoBehaviour
         if (clouds != null) clouds.Play();
         if (health != null) health.Heal();
         if (debrisStorm != null) debrisStorm.StartStorm();
+        if (rockEscape != null && rockEscape.enabled) rockEscape.ResetRocks();
         if (interaction.gasTank != null) interaction.gasTank.Fill();
         rubbleSafeLeft = rubbleSafeTime;
         safePieces.Clear();
@@ -790,13 +856,6 @@ public class SkydiveIntro : MonoBehaviour
             steerVelocity = Vector3.MoveTowards(steerVelocity, steer * steerSpeed, change * dt);
             bodyYaw = Mathf.LerpAngle(bodyYaw, cameraYaw, 1f - Mathf.Exp(-bodyTurnSpeed * dt));
 
-            Vector3 fromCenter = middle - rubbleRoot.position;
-            fromCenter.y = 0f;
-            // At the edge only the outward part of the steering stops. Nothing ever pushes the player back.
-            Vector3 outward = fromCenter.normalized;
-            float outwardSpeed = Vector3.Dot(steerVelocity, outward);
-            if (fromCenter.magnitude > currentRadius && outwardSpeed > 0f) steerVelocity -= outward * outwardSpeed;
-
             middle += (steerVelocity + Vector3.down * fallSpeed) * dt;
         }
 
@@ -852,7 +911,7 @@ public class SkydiveIntro : MonoBehaviour
         // E was pressed while he still hung on the last piece: the gun is loaded again, so now it shoots.
         if (nextPiece != null && interaction.reloadLeft <= 0f)
         {
-            Grapple(nextPiece);
+            Grapple(nextPiece, true);
             return;
         }
 
@@ -915,15 +974,15 @@ public class SkydiveIntro : MonoBehaviour
         }
         else if (interaction.reloadLeft <= 0f)
         {
-            Grapple(piece);
+            Grapple(piece, true);
         }
     }
 
-    private void Grapple(Transform piece)
+    private void Grapple(Transform piece, bool useGas)
     {
         nextPiece = null;
         hookTimer = 0f;
-        interaction.UseGas();
+        if (useGas) interaction.UseGas();
         heldPiece = piece;
         holdSide = (middle - piece.position).normalized;
         steerReleased = false;
@@ -940,11 +999,6 @@ public class SkydiveIntro : MonoBehaviour
         heldPiece = null;
         state = SkydiveState.Falling;
         letGoTimer = 0f;
-
-        // A piece far from the middle: he may stay out there and steer around it.
-        Vector3 fromCenter = middle - rubbleRoot.position;
-        fromCenter.y = 0f;
-        currentRadius = Mathf.Max(steerRadius, fromCenter.magnitude + steerExtra);
     }
 
     // Once more after the animation of this frame, so the rope starts exactly at the end of the gun.
@@ -1194,6 +1248,8 @@ public class SkydiveIntro : MonoBehaviour
             else if (state == SkydiveState.Holding) text = holdHint;
             interaction.DrawCrosshair(target != null, text);
         }
+
+        if (state == SkydiveState.RockComing) rockEscape.Draw(interaction.interactKey.ToString());
 
         if (flash > 0f)
         {

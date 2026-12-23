@@ -237,6 +237,7 @@ public class PlayerAnimation : MonoBehaviour
                 case SkydiveState.Falling: return skydive.isDiving ? PlayerPose.Dive : PlayerPose.FreeFall;
                 case SkydiveState.Pulling: return PlayerPose.AirHold;
                 case SkydiveState.Holding: return PlayerPose.AirHold;
+                case SkydiveState.RockComing: return PlayerPose.FreeFall;
                 case SkydiveState.OpeningParachute: return PlayerPose.FreeFall;
                 case SkydiveState.Parachute: return PlayerPose.Parachute;
                 case SkydiveState.Restarting: return PlayerPose.FreeFall;

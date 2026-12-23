@@ -61,6 +61,8 @@ public class SpyVision : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool isOn;
+    [Tooltip("Tuşa basılmasa da açık. RockEscape ayarlar.")]
+    public bool forceOn;
     public float amount;
 
     private const int MaxGroups = 14;
@@ -103,7 +105,7 @@ public class SpyVision : MonoBehaviour
             else if (keyboard[spyKey].wasPressedThisFrame) isOn = !isOn;
         }
 
-        float wanted = isOn ? 1f : 0f;
+        float wanted = isOn || forceOn ? 1f : 0f;
         if (amount != wanted) SetAmount(Mathf.MoveTowards(amount, wanted, speed * Time.unscaledDeltaTime));
     }
 
