@@ -114,8 +114,12 @@ public class RockEscape : MonoBehaviour
     public float ropeGrip = 12f;
     [Tooltip("Çekilmenin başında kameranın parçayı takip ettiği süre (saniye). Sonra fare serbest.")]
     public float towLookTime = 2.5f;
-    [Tooltip("Paraşütün yanında ipe en fazla bu kadar asılı kalınır (saniye). Sonra ne olacağı: Skydive Intro > HeldTooLong.")]
-    public float holdTime = 8f;
+    [Tooltip("Paraşütün yanından geçerkenki hızı (metre/saniye). Küçük = bırakmak ve paraşütü almak için daha çok zaman.")]
+    public float passSpeed = 8f;
+    [Tooltip("Paraşütü geçince yere doğru hızlanması. Önce yavaş, sonra gittikçe hızlı. Küçük = paraşüt daha uzun süre yakında kalır.")]
+    public float plungeAcceleration = 12f;
+    [Tooltip("Yere çakılırkenki en yüksek hızı (metre/saniye).")]
+    public float plungeSpeed = 250f;
 
     [Header("Camera")]
     [Tooltip("Kayayı gösterirken kameranın yeri (metre): x = yan, y = yukarı, z = kayanın arkasına.")]
@@ -153,7 +157,7 @@ public class RockEscape : MonoBehaviour
     public float towTime;
     public float towSpeedNow;
     public Vector3 towDirection;
-    [Tooltip("Parça paraşütün yanına vardı.")]
+    [Tooltip("Parça paraşütü geçti, yere çakılıyor.")]
     public bool towArrived;
 
     private float time;
@@ -172,6 +176,7 @@ public class RockEscape : MonoBehaviour
     private float wallDistance;
     private Vector3 towEndDirection;
     private float towDone;
+    private float plungeTime;
     private Texture2D ringTexture;
     private Texture2D discTexture;
     private GUIStyle textStyle;
@@ -408,6 +413,7 @@ public class RockEscape : MonoBehaviour
     {
         towTime = 0f;
         towDone = 0f;
+        plungeTime = 0f;
         towArrived = false;
         towSpeedNow = towStartSpeed;
         towDirection = ahead;
@@ -417,7 +423,7 @@ public class RockEscape : MonoBehaviour
 
     /// <summary>
     /// Moves the piece, and Bond on the rope behind it. Returns the new middle of Bond.
-    /// First straight past him and through the wall, then in a bend to the parachute, where it waits.
+    /// First straight past him and through the wall, then in a bend to the parachute, slowly past it, and on down to the ground.
     /// </summary>
     public Vector3 MoveTow(Vector3 middle, Vector3 parachute, bool ropeHolds)
     {
@@ -425,17 +431,20 @@ public class RockEscape : MonoBehaviour
         towTime += dt;
         if (towEndDirection == Vector3.zero) towEndDirection = (parachute - towPiece.position).normalized;
 
-        // It stops one rope length behind the parachute, so Bond hangs right next to it.
+        // It goes one rope length behind the parachute, so Bond comes right next to it.
         Vector3 end = parachute + towEndDirection * ropeLength + Vector3.up * 2.5f;
         Vector3 way = end - towPiece.position;
         if (towArrived)
         {
-            towPiece.position = end;
-            towSpeedNow = 0f;
+            plungeTime += dt;
+            towSpeedNow = Mathf.MoveTowards(towSpeedNow, plungeSpeed, plungeAcceleration * plungeTime * dt);
+            towDirection = Vector3.RotateTowards(towDirection, Vector3.down, 0.8f * dt, 0f);
+            towPiece.position += towDirection * (towSpeedNow * dt);
+            towPiece.rotation = Quaternion.Slerp(towPiece.rotation, Quaternion.LookRotation(towDirection, ahead), 1f - Mathf.Exp(-3f * dt));
         }
         else
         {
-            towSpeedNow = Mathf.Min(Mathf.MoveTowards(towSpeedNow, towSpeed, towAcceleration * dt), Mathf.Sqrt(2f * towBrake * way.magnitude) + 2f);
+            towSpeedNow = Mathf.Min(Mathf.MoveTowards(towSpeedNow, towSpeed, towAcceleration * dt), Mathf.Sqrt(2f * towBrake * way.magnitude) + passSpeed);
             float past = towDone - wallDistance;
             if (past > 0f) towDirection = Vector3.RotateTowards(towDirection, way.normalized, (1f + past * 0.02f) * dt, 0f);
             if (past > -3f && wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(towPiece.position, ahead * 15f);
@@ -450,13 +459,13 @@ public class RockEscape : MonoBehaviour
         // The rope only pulls when it is tight.
         Vector3 fromPiece = middle - towPiece.position;
         if (!ropeHolds || fromPiece.magnitude <= ropeLength) return middle;
-        return Vector3.Lerp(middle, towPiece.position + fromPiece.normalized * ropeLength, 1f - Mathf.Exp(-ropeGrip * dt));
+        float grip = Mathf.Max(ropeGrip, towSpeedNow * 0.2f); // so he does not stay far behind when it is very fast
+        return Vector3.Lerp(middle, towPiece.position + fromPiece.normalized * ropeLength, 1f - Mathf.Exp(-grip * dt));
     }
 
-    /// <summary>He let go of the rope. On the way the piece flies on without him; at the parachute it stays there.</summary>
+    /// <summary>He let go of the rope: the piece flies on without him.</summary>
     public void EndTow(Vector3 middle)
     {
-        if (towArrived) return;
         if (wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(middle, ahead * 15f); // the way is free for him
         LetFly(towPiece, towDirection * towSpeedNow);
     }

@@ -217,6 +217,12 @@ public class SkydiveIntro : MonoBehaviour
     public string holdHint = "Look at the next piece    WASD / Space to let go";
     [Tooltip("Kamyon Bond'u çekerken yazar.")]
     public string towHint = "Space to let go";
+    [Tooltip("Kamyon paraşütü geçip yere çakılırken yazar.")]
+    public string plungeHint = "LET GO!  SPACE";
+    [Tooltip("Kamyonu bırakmayıp yere çakılınca çıkan yazı.")]
+    public string crashWord = "CRASH!";
+    [Tooltip("Yere çakılınca oyunun donup karardığı süre (saniye). Sonra düşüş baştan başlar.")]
+    public float crashTime = 1.2f;
     public string tooLowWord = "TOO LOW!";
     public string hitWord = "OUCH!";
     public string deadWord = "K.O.!";
@@ -251,7 +257,6 @@ public class SkydiveIntro : MonoBehaviour
     private Transform touchedPiece;
     private float freezeLeft;
     private bool pressedInFreeze;
-    private float towHoldLeft;
     private Vector3 knockDirection;
     private float knockLeft;
     private Transform flyingPiece;
@@ -535,7 +540,6 @@ public class SkydiveIntro : MonoBehaviour
         {
             Grapple(rockEscape.towPiece, false);
             state = SkydiveState.Towed;
-            towHoldLeft = rockEscape.holdTime;
             return;
         }
         letGoTimer = 0f;
@@ -544,7 +548,8 @@ public class SkydiveIntro : MonoBehaviour
         ShowHit(rockEscape.hitDirection);
     }
 
-    // On the rope behind the piece. Space lets go at any moment; at the parachute he can also take it.
+    // On the rope behind the piece. Space lets go at any moment; next to the parachute he can also take it.
+    // The piece does not stop there: who never lets go hits the ground with it.
     private void UpdateTow()
     {
         float dt = Time.deltaTime;
@@ -568,15 +573,37 @@ public class SkydiveIntro : MonoBehaviour
         SetWind(Mathf.Lerp(0.6f, 1f, speed));
         UpdateRope();
         MoveEffects(middle);
-        if (!rockEscape.towArrived)
+        if (player.JumpPressed())
         {
-            if (player.JumpPressed()) LetGoOfTow();
+            LetGoOfTow();
             return;
         }
+        if (!rockEscape.towArrived) return;
 
         UpdateActions();
-        towHoldLeft -= dt;
-        if (state == SkydiveState.Towed && towHoldLeft <= 0f) HeldTooLong();
+        if (state != SkydiveState.Towed)
+        {
+            // He took the parachute or shot at something else.
+            rockEscape.EndTow(middle);
+            if (state == SkydiveState.OpeningParachute) heldPiece = null;
+        }
+        else if (TowHitsGround())
+        {
+            CrashWithTow();
+        }
+    }
+
+    private bool TowHitsGround()
+    {
+        if (height < 3f) return true;
+
+        // Whatever comes first below the piece, but not the piece, the rubble or Bond himself.
+        float distance = 4f + (rockEscape.towSpeedNow + rubbleSpeed) * Time.deltaTime;
+        foreach (RaycastHit hit in Physics.RaycastAll(rockEscape.towPiece.position, Vector3.down, distance, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+        {
+            if (!hit.transform.IsChildOf(rubbleRoot) && !hit.transform.IsChildOf(body)) return true;
+        }
+        return false;
     }
 
     // He keeps the speed of the piece for a moment, then he falls and steers like always.
@@ -586,13 +613,27 @@ public class SkydiveIntro : MonoBehaviour
         rockEscape.EndTow(middle);
         LetGo();
         steerVelocity = new Vector3(speed.x, 0f, speed.z);
+        fallSpeed = Mathf.Clamp(rubbleSpeed - speed.y, rubbleSpeed, fastFallSpeed);
         rubbleSafeLeft = rubbleSafeTime;
     }
 
-    // The place for the crash scene: he never let go. Until that scene is made, his grip just slips next to the parachute.
-    private void HeldTooLong()
+    // The place for the crash scene: he never let go. Until that scene is made: a blast, a black screen, and the fall starts again.
+    private void CrashWithTow()
     {
-        LetGo();
+        if (health != null)
+        {
+            health.safeTimeLeft = 0f;
+            health.TakeDamage(health.maxHealth); // RestartFall heals him
+        }
+        if (sounds != null)
+        {
+            sounds.PlayExplosion(1f);
+            sounds.PlayHurt(true);
+        }
+        flash = 1f;
+        FailFall(crashWord);
+        UpdateRope();
+        freezeLeft = crashTime; // the picture stands still while it turns black
     }
 
     // The screen goes black, then RestartFall.
@@ -988,7 +1029,7 @@ public class SkydiveIntro : MonoBehaviour
         // WASD lets go only after the keys were released once, so keys held during the pull do not drop the player.
         bool steering = player.GetMoveInput().sqrMagnitude > 0.25f;
         if (!steering) steerReleased = true;
-        bool letGo = player.JumpPressed() || (steering && steerReleased && (state == SkydiveState.Holding || state == SkydiveState.Towed));
+        bool letGo = player.JumpPressed() || (steering && steerReleased && state == SkydiveState.Holding);
         if (heldPiece != null && letGo) LetGo();
     }
 
@@ -1315,8 +1356,8 @@ public class SkydiveIntro : MonoBehaviour
             string text = "";
             if (target != null && CanPickUp(target)) text = target == grappleGunBox ? gunPrompt : parachutePrompt;
             else if (target != null) text = grabPrompt;
-            else if (state == SkydiveState.Holding || (state == SkydiveState.Towed && rockEscape.towArrived)) text = holdHint;
-            else if (state == SkydiveState.Towed) text = towHint;
+            else if (state == SkydiveState.Holding) text = holdHint;
+            if (state == SkydiveState.Towed && text == "") text = rockEscape.towArrived ? plungeHint : towHint;
             interaction.DrawCrosshair(target != null, text);
         }
 
