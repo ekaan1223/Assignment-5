@@ -215,6 +215,8 @@ public class SkydiveIntro : MonoBehaviour
     public string parachutePrompt = "E to open the parachute";
     public string grabPrompt = "E to grapple";
     public string holdHint = "Look at the next piece    WASD / Space to let go";
+    [Tooltip("Kamyon Bond'u çekerken yazar.")]
+    public string towHint = "Space to let go";
     public string tooLowWord = "TOO LOW!";
     public string hitWord = "OUCH!";
     public string deadWord = "K.O.!";
@@ -498,6 +500,7 @@ public class SkydiveIntro : MonoBehaviour
         cameraTurnLeft = 0f;
         knockLeft = 0f;
         rockEscape.Begin(middle, parachuteBox.position);
+        if (sounds != null) sounds.PlayQuickTimeStart();
     }
 
     // He falls next to the rubble and cannot steer; the only way out is the hook.
@@ -541,7 +544,7 @@ public class SkydiveIntro : MonoBehaviour
         ShowHit(rockEscape.hitDirection);
     }
 
-    // On the rope behind the piece. He can let go or take the parachute as soon as it has stopped there.
+    // On the rope behind the piece. Space lets go at any moment; at the parachute he can also take it.
     private void UpdateTow()
     {
         float dt = Time.deltaTime;
@@ -565,11 +568,25 @@ public class SkydiveIntro : MonoBehaviour
         SetWind(Mathf.Lerp(0.6f, 1f, speed));
         UpdateRope();
         MoveEffects(middle);
-        if (!rockEscape.towArrived) return;
+        if (!rockEscape.towArrived)
+        {
+            if (player.JumpPressed()) LetGoOfTow();
+            return;
+        }
 
         UpdateActions();
         towHoldLeft -= dt;
         if (state == SkydiveState.Towed && towHoldLeft <= 0f) HeldTooLong();
+    }
+
+    // He keeps the speed of the piece for a moment, then he falls and steers like always.
+    private void LetGoOfTow()
+    {
+        Vector3 speed = rockEscape.towDirection * rockEscape.towSpeedNow;
+        rockEscape.EndTow(middle);
+        LetGo();
+        steerVelocity = new Vector3(speed.x, 0f, speed.z);
+        rubbleSafeLeft = rubbleSafeTime;
     }
 
     // The place for the crash scene: he never let go. Until that scene is made, his grip just slips next to the parachute.
@@ -1299,6 +1316,7 @@ public class SkydiveIntro : MonoBehaviour
             if (target != null && CanPickUp(target)) text = target == grappleGunBox ? gunPrompt : parachutePrompt;
             else if (target != null) text = grabPrompt;
             else if (state == SkydiveState.Holding || (state == SkydiveState.Towed && rockEscape.towArrived)) text = holdHint;
+            else if (state == SkydiveState.Towed) text = towHint;
             interaction.DrawCrosshair(target != null, text);
         }
 

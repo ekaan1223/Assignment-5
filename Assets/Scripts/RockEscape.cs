@@ -152,6 +152,7 @@ public class RockEscape : MonoBehaviour
     [Tooltip("Çekilmenin süresi ve şu anki hızı.")]
     public float towTime;
     public float towSpeedNow;
+    public Vector3 towDirection;
     [Tooltip("Parça paraşütün yanına vardı.")]
     public bool towArrived;
 
@@ -169,7 +170,6 @@ public class RockEscape : MonoBehaviour
     private Vector3[] wallVelocity;
     private float wallLeft;
     private float wallDistance;
-    private Vector3 towDirection;
     private Vector3 towEndDirection;
     private float towDone;
     private Texture2D ringTexture;
@@ -451,6 +451,14 @@ public class RockEscape : MonoBehaviour
         Vector3 fromPiece = middle - towPiece.position;
         if (!ropeHolds || fromPiece.magnitude <= ropeLength) return middle;
         return Vector3.Lerp(middle, towPiece.position + fromPiece.normalized * ropeLength, 1f - Mathf.Exp(-ropeGrip * dt));
+    }
+
+    /// <summary>He let go of the rope. On the way the piece flies on without him; at the parachute it stays there.</summary>
+    public void EndTow(Vector3 middle)
+    {
+        if (towArrived) return;
+        if (wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(middle, ahead * 15f); // the way is free for him
+        LetFly(towPiece, towDirection * towSpeedNow);
     }
 
     // ---------- What flies away ----------

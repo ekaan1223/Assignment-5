@@ -60,6 +60,9 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Yanan enkazın Bond'a çarpması.")]
     public AudioClip debrisHit;
     [Range(0f, 1f)] public float debrisHitVolume = 0.9f;
+    [Tooltip("Quick time event başlarken çalar: sağdan kaya, soldan kaya ve kamyon. Yavaş çekimde kalınlaşmaz.")]
+    public AudioClip quickTimeStart;
+    [Range(0f, 1f)] public float quickTimeStartVolume = 1f;
     [Tooltip("Paraşütün açılması. Toplama sesiyle birlikte çalar.")]
     public AudioClip parachute;
     [Range(0f, 1f)] public float parachuteVolume = 0.9f;
@@ -214,6 +217,7 @@ public class GameAudio : MonoBehaviour
         if (pickUp == null) empty += " Pick Up,";
         if (parachutePickUp == null) empty += " Parachute Pick Up,";
         if (debrisHit == null) empty += " Debris Hit,";
+        if (quickTimeStart == null) empty += " Quick Time Start,";
         if (parachute == null) empty += " Parachute,";
         if (hurt.clips.Count == 0) empty += " Hurt,";
         if (stoneSteps.clips.Count == 0) empty += " Stone Steps,";
@@ -417,6 +421,18 @@ public class GameAudio : MonoBehaviour
     public void PlayGrappleFire() { PlayOnce(grappleFire, grappleFireVolume); }
     public void PlayGrappleHit() { PlayOnce(grappleHit, grappleHitVolume); }
     public void PlayGrappleReload() { PlayOnce(grappleReload, grappleReloadVolume); }
+    // Not from the effect source: slow motion starts at the same moment and would make it deeper.
+    public void PlayQuickTimeStart()
+    {
+        if (quickTimeStart == null || setSources.Count == 0) return;
+        nextSetSource = (nextSetSource + 1) % setSources.Count;
+        AudioSource source = setSources[nextSetSource];
+        if (source == null) return;
+        source.pitch = 1f;
+        source.clip = quickTimeStart;
+        source.volume = quickTimeStartVolume * masterVolume;
+        source.Play();
+    }
     public void PlayParachutePickUp() { PlayOnce(parachutePickUp, parachutePickUpVolume); }
     public void PlayDebrisHit() { PlayOnce(debrisHit, debrisHitVolume); }
     /// <summary>Bond's voice when a hit hurts; the last hit has its own.</summary>
