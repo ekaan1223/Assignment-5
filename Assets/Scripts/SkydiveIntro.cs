@@ -79,17 +79,8 @@ public class SkydiveIntro : MonoBehaviour
     public ParticleSystem clouds;
     [Tooltip("Oyuncunun yanından geçen rüzgar çizgileri.")]
     public ParticleSystem windLines;
-    [Tooltip("Oyuncuyu gökyüzünde arayan projektörler.")]
+    [Tooltip("Gökyüzünü tarayan projektörler. Sadece atmosfer, oyuncuyu yakalamazlar.")]
     public List<SearchlightSeeker> searchlights = new List<SearchlightSeeker>();
-    [Tooltip("Projektör oyuncuyu yakalayınca onu aydınlatan ışık.")]
-    public Light caughtLight;
-    public float caughtIntensity = 40f;
-    [Tooltip("Bir projektör oyuncuyu bu kadar süre aydınlatırsa yakalamış olur; o andan sonra hepsi inene kadar üstünde kalır (saniye).")]
-    public float catchTime = 0.5f;
-    [Tooltip("Atladıktan sonra projektörlerin yakalayamadığı süre (saniye).")]
-    public float safeTime = 3f;
-    [Tooltip("Bundan yukarıda projektörler oyuncuya yetişmez (iniş noktasından metre).")]
-    public float searchlightReach = 1300f;
     [Tooltip("Yukarıdayken sis yoğunluğu. Küçük = yer daha uzaktan görünür. İnince normal sis geri gelir.")]
     public float skyFogDensity = 0.0022f;
     [Tooltip("Bu yükseklikten sonra sis tamamen seyrek (metre).")]
@@ -199,7 +190,6 @@ public class SkydiveIntro : MonoBehaviour
     public string parachutePrompt = "E to open the parachute";
     public string grabPrompt = "E to grapple";
     public string holdHint = "Look at the next piece    WASD / Space to let go";
-    public string caughtWord = "SPOTTED!";
     public string tooLowWord = "TOO LOW!";
     public string hitWord = "OUCH!";
     public string deadWord = "K.O.!";
@@ -220,8 +210,6 @@ public class SkydiveIntro : MonoBehaviour
     [Tooltip("İniş noktasından yükseklik (metre).")]
     public float height;
     public Transform target;
-    [Tooltip("Açıksa projektörler oyuncuyu yakaladı; inene kadar bırakmazlar.")]
-    public bool isCaught;
 
     private Transform body;
     private Vector3 planePosition;
@@ -245,8 +233,6 @@ public class SkydiveIntro : MonoBehaviour
     private Vector3 parachuteHome;
     private Vector3 gunStart;
     private Vector3 parachuteStart;
-    private float litTime;
-    private float safeTimeLeft;
     private float hitShake;
     private float currentRadius;
     private float letGoTimer;
@@ -573,7 +559,6 @@ public class SkydiveIntro : MonoBehaviour
             bodyYaw = body.eulerAngles.y;
         }
         rubbleSpeed = slowFallSpeed;
-        safeTimeLeft = safeTime;
         currentRadius = steerRadius;
         letGoTimer = letGoTime;
 
@@ -877,7 +862,6 @@ public class SkydiveIntro : MonoBehaviour
         SetBody(Quaternion.Slerp(body.rotation, swing, 1f - Mathf.Exp(-bodyTurnSpeed * dt)));
 
         cameraRig.shakeAmount = fast ? slowShake : slowShake * 0.4f;
-        UpdateCaught();
 
         // The ground (terrain or anything on it) right below the feet.
         float feet = middle.y - bodyMiddle;
@@ -904,7 +888,6 @@ public class SkydiveIntro : MonoBehaviour
         if (parachuteCanopy != null) parachuteCanopy.SetActive(false);
         if (clouds != null) clouds.Stop();
         if (windLines != null) windLines.Stop();
-        if (caughtLight != null) caughtLight.enabled = false;
         SetSearchlights(false);
         SetWind(0f);
         if (sounds != null)
@@ -946,7 +929,6 @@ public class SkydiveIntro : MonoBehaviour
     private void RestartFall()
     {
         target = null;
-        if (caughtLight != null) caughtLight.enabled = false;
         if (clouds != null) clouds.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         UpdateRope();
         body.SetPositionAndRotation(planePosition, planeRotation);
@@ -982,8 +964,6 @@ public class SkydiveIntro : MonoBehaviour
 
     private void SetSearchlights(bool sky)
     {
-        isCaught = false;
-        litTime = 0f;
         foreach (SearchlightSeeker searchlight in searchlights)
         {
             if (searchlight != null) searchlight.SetSearchSky(sky);
@@ -999,36 +979,6 @@ public class SkydiveIntro : MonoBehaviour
             if (height < cloudStopHeight && clouds.isEmitting) clouds.Stop();
         }
         if (windLines != null) windLines.transform.position = position;
-        UpdateCaught();
-    }
-
-    private void UpdateCaught()
-    {
-        float caught = 0f;
-        foreach (SearchlightSeeker searchlight in searchlights)
-        {
-            if (searchlight != null && height < searchlightReach) caught = Mathf.Max(caught, searchlight.onTarget);
-        }
-
-        // One light held on him long enough: all of them stay on him until he lands.
-        safeTimeLeft -= Time.deltaTime;
-        bool onPlane = state == SkydiveState.PlaneOpening || state == SkydiveState.OnPlane || state == SkydiveState.Sliding;
-        bool safe = onPlane || safeTimeLeft > 0f;
-        litTime = caught > 0.5f && !safe ? litTime + Time.deltaTime : 0f;
-        if (!isCaught && litTime >= catchTime)
-        {
-            isCaught = true;
-            foreach (SearchlightSeeker searchlight in searchlights)
-            {
-                if (searchlight != null) searchlight.locked = true;
-            }
-            Say(caughtWord);
-        }
-
-        if (caughtLight == null) return;
-        caughtLight.enabled = caught > 0.01f;
-        caughtLight.intensity = caughtIntensity * caught;
-        caughtLight.transform.position = body.position + Vector3.down * 3f;
     }
 
     private void SetWind(float amount)
