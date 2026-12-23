@@ -34,7 +34,7 @@ public class BondAnimations : EditorWindow
                 case PlayerPose.AimWalk: return new[] { "pistolwalk" };
                 case PlayerPose.AimRun: return new[] { "pistolrun" };
                 case PlayerPose.Jump: return new[] { "pistoljump" };
-                case PlayerPose.Vault: return new[] { "pistoljump" };
+                case PlayerPose.Vault: return new[] { "vaultoverbox", "pistoljump" };
                 case PlayerPose.Climb: return new[] { "pistoljump" };
                 case PlayerPose.Fall: return new[] { "pistoljump" };
                 case PlayerPose.Crouch: return new[] { "pistolkneelingidle" };
@@ -53,7 +53,7 @@ public class BondAnimations : EditorWindow
             case PlayerPose.Dash: return new[] { "sprint", "running" };
             case PlayerPose.Jump: return new[] { "jumping", "sprint" };
             case PlayerPose.Fall: return new[] { "jumping", "sprint" };
-            case PlayerPose.Vault: return new[] { "jumping", "sprint" };
+            case PlayerPose.Vault: return new[] { "vaultoverbox", "jumping", "sprint" };
             case PlayerPose.Climb: return new[] { "jumping", "sprint" };
             case PlayerPose.CrouchWalk: return new[] { "crouchedwalking", "walkcrouchingforward", "swaggerwalk" };
             case PlayerPose.Slide: return new[] { "flying" };
@@ -413,6 +413,12 @@ public class BondAnimations : EditorWindow
             controller.AddParameter(speed);
         }
 
+        // How far the vault clip is (0-1) comes from PlayerInteraction, so the clip and the way over the box fit together.
+        if (!System.Array.Exists(controller.parameters, parameter => parameter.name == "VaultTime"))
+        {
+            controller.AddParameter("VaultTime", AnimatorControllerParameterType.Float);
+        }
+
         // One state per pose. "Any State" goes to the state whose number is in Pose.
         AnimatorStateMachine machine = controller.layers[0].stateMachine;
         foreach (bool armed in new[] { false, true })
@@ -427,6 +433,11 @@ public class BondAnimations : EditorWindow
                 {
                     state.speedParameter = "MoveSpeed";
                     state.speedParameterActive = true;
+                }
+                if (pose == PlayerPose.Vault)
+                {
+                    state.timeParameter = "VaultTime";
+                    state.timeParameterActive = true;
                 }
                 AnimatorStateTransition transition = machine.AddAnyStateTransition(state);
                 transition.AddCondition(AnimatorConditionMode.Equals, number + (armed ? gunPoseNumber : 0), "Pose");
@@ -522,7 +533,8 @@ public class BondAnimations : EditorWindow
                 clip.keepOriginalPositionXZ = false;
 
                 // The height of a jump comes from the Character Controller, so the clip's own height is not added to it.
-                clip.lockRootHeightY = !PlaysOnce(pose) && !FallsInPlace(pose);
+                // The vault keeps it: only the difference to the height of the box is added.
+                clip.lockRootHeightY = pose == PlayerPose.Vault || (!PlaysOnce(pose) && !FallsInPlace(pose));
                 clip.keepOriginalPositionY = true;
                 clip.heightFromFeet = false;
 

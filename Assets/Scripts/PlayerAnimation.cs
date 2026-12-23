@@ -75,6 +75,8 @@ public class PlayerAnimation : MonoBehaviour
     [Header("Animator parameters")]
     public string poseParameter = "Pose";
     public string speedParameter = "MoveSpeed";
+    [Tooltip("Vault klibinin neresinde olduğu (0-1). Klip böylece gövdenin yoluyla hep aynı anda gider.")]
+    public string vaultParameter = "VaultTime";
     [Tooltip("Silahlı pozların Pose sayısı bu kadar büyüktür. Animator Controller ile aynı olmalı.")]
     public int gunPoseNumber = 100;
 
@@ -184,6 +186,7 @@ public class PlayerAnimation : MonoBehaviour
 
         animator.SetInteger(poseParameter, (int)pose + (isArmed ? gunPoseNumber : 0));
         animator.SetFloat(speedParameter, row.clipSpeed > 0f ? moveSpeed / row.clipSpeed : 1f);
+        if (pose == PlayerPose.Vault) animator.SetFloat(vaultParameter, interaction.vaultClipTime);
 
         // The old code makes the whole player shorter to crouch. The model keeps its full height: the clip is shown as it is.
         float blend = 1f - Mathf.Exp(-modelBlendSpeed * Time.deltaTime);
@@ -243,7 +246,7 @@ public class PlayerAnimation : MonoBehaviour
 
         switch (interaction.state)
         {
-            case InteractionState.Dashing: return interaction.vaulting ? PlayerPose.Vault : PlayerPose.Dash;
+            case InteractionState.Dashing: return ReadDash();
             case InteractionState.Hidden: return PlayerPose.Hide;
             case InteractionState.Grappling: return PlayerPose.GrapplePull;
             case InteractionState.Hanging: return PlayerPose.Hang;
@@ -257,6 +260,20 @@ public class PlayerAnimation : MonoBehaviour
             return PlayerPose.Stand;
         }
         return ReadWalking();
+    }
+
+    // To a box to hide behind. If he vaults: run to it, over it, then hide.
+    private PlayerPose ReadDash()
+    {
+        switch (interaction.vaultStep)
+        {
+            case VaultStep.Run:
+                moveSpeed = interaction.vaultRunSpeed;
+                return PlayerPose.Run;
+            case VaultStep.Over: return PlayerPose.Vault;
+            case VaultStep.Turn: return PlayerPose.Hide;
+        }
+        return PlayerPose.Dash;
     }
 
     private PlayerPose ReadWalking()

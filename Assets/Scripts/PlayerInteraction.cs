@@ -13,10 +13,20 @@ public enum InteractionState
     OnBranch
 }
 
+/// <summary>The parts of a vault: run up to the box, over it with the clip, turn around in the hiding place.</summary>
+public enum VaultStep
+{
+    None,
+    Run,
+    Over,
+    Turn
+}
+
 /// <summary>
 /// Persona-style cover moves on the purple spots.
 /// A small circle in the middle of the screen sends a ray; when it touches a spot, "E to hide" / "E to grab" shows.
 /// E on a ground box: quick dash, crouch, low peek camera that looks forward.
+/// If the box is between him and the hiding place he runs up to it and vaults over it.
 /// E on a high ledge: grappling hook rope, pull up, hang with the normal free camera. Space climbs, C drops.
 /// E on a tree (trunk or branch, big or medium): the same rope, and the player stays where the hook hit the wood.
 /// If the wood has a top right there he stands on it, otherwise he hangs at that point. Any tree under Forest with a collider works.
@@ -92,13 +102,33 @@ public class PlayerInteraction : MonoBehaviour
     [Tooltip("Eğilme hızı. Büyük = hızlı.")]
     public float leanSpeed = 6f;
 
-    [Header("Vault (kutunun önündeyken üstünden atlama)")]
-    [Tooltip("Kutunun üstünden atlama süresi (saniye).")]
-    public float vaultTime = 0.45f;
-    [Tooltip("Atlarken kutunun üstünden ne kadar yukarıdan geçiyor (metre).")]
-    public float vaultClearance = 0.1f;
-    [Tooltip("Atlarken yana yatma açısı. 90 = kutunun üstünden yan yatıp kayıyor gibi.")]
-    public float vaultRoll = 90f;
+    [Header("Vault (kutu, karakter ile arka noktanın arasındaysa üstünden atlar)")]
+    [Tooltip("Kutuya koşma hızı (metre/saniye).")]
+    public float vaultRunSpeed = 6f;
+    [Tooltip("Kutunun ön yüzüne bu kadar kalınca vault başlar (metre). Daha yakınsa önce kısa bir geri adım atar.")]
+    public float vaultStartDistance = 0.45f;
+    [Tooltip("Kutuya bundan yakınsa önce geri adım atar. Geri adımın süresi (saniye).")]
+    public float vaultStepBackTime = 0.15f;
+    [Tooltip("Vault klibinin süresi (saniye). Klip bu süreye sığar. Yüksek kutuda çıkış ve iniş kendiliğinden uzar.")]
+    public float vaultDuration = 0.9f;
+    [Tooltip("Klipte ellerin kutunun üst kenarına değdiği an. 0 = klibin başı, 1 = sonu.")]
+    public float vaultHandsTime = 0.12f;
+    [Tooltip("Klipte ayakların kutunun üstünden inmeye başladığı an. 0 = klibin başı, 1 = sonu.")]
+    public float vaultDropTime = 0.72f;
+    [Tooltip("Eller kenara değdiğinde gövdenin kutunun ön yüzüne uzaklığı (metre).")]
+    public float vaultHandsDistance = 0.3f;
+    [Tooltip("Klipteki kutunun yüksekliği (metre). Sahnedeki kutu bundan yüksekse gövde aradaki fark kadar yükselir.")]
+    public float vaultClipHeight = 0.72f;
+    [Tooltip("Yüksek kutuya çıkarken en yüksek yükselme hızı (metre/saniye).")]
+    public float vaultRiseSpeed = 5f;
+    [Tooltip("Kutunun üstünde gövdenin sığması gereken boşluk (metre). Tavan daha alçaksa vault yapmaz.")]
+    public float vaultHeadroom = 0.9f;
+    [Tooltip("Yer varsa arka noktadan bu kadar ileri iner, elleri kutuya girmez. Dönerken arka noktaya yanaşır (metre).")]
+    public float vaultLandDistance = 0.5f;
+    [Tooltip("İndikten sonra kutuya doğru dönüp saklanma süresi (saniye).")]
+    public float vaultTurnTime = 0.3f;
+    [Tooltip("Bundan yüksek kutuda vault yapmaz, hızlıca arkasına geçer (metre).")]
+    public float vaultMaxHeight = 3f;
 
     [Header("Grappling hook")]
     [Tooltip("Kapalıyken kanca atılamaz. Düşerken alınan silah (SkydiveIntro) bunu açar.")]
@@ -179,8 +209,10 @@ public class PlayerInteraction : MonoBehaviour
     public Collider currentSpot;
     [Tooltip("-1 = tam sola, 1 = tam sağa eğik.")]
     public float lean;
-    [Tooltip("Açık: kutunun üstünden atlıyor.")]
-    public bool vaulting;
+    [Tooltip("Run: kutuya koşuyor. Over: üstünden atlıyor. Turn: arkada kutuya dönüyor.")]
+    public VaultStep vaultStep = VaultStep.None;
+    [Tooltip("Vault klibinin neresinde. 0 = başı, 1 = sonu.")]
+    public float vaultClipTime;
     [Tooltip("Açık: ağaçta asılı. Kapalı: dalın üstünde duruyor.")]
     public bool hangsOnTree;
     [Tooltip("Açık: kanca ağacın alçak bir yerinde, ayakları yere değiyor. Asılma yerine duruş pozu oynar.")]
@@ -209,7 +241,15 @@ public class PlayerInteraction : MonoBehaviour
     private float coverTop;
     private bool moveReleased;
     private Quaternion hideRotation;
-    private Vector3 vaultAxis;
+
+    private Vector3 vaultStart;
+    private Vector3 vaultEnd;
+    private Vector3 vaultDirection;
+    private float vaultFront; // metres from vaultStart to the front of the box
+    private float vaultLift;
+    private bool jumpsOverBox;
+    private Collider[] nearby = new Collider[32];
+    private List<Collider> cover = new List<Collider>();
 
     private RaycastHit[] treeHits = new RaycastHit[64];
     private Vector3 hookPoint;
@@ -323,6 +363,10 @@ public class PlayerInteraction : MonoBehaviour
         else if (state == InteractionState.Grappling)
         {
             UpdateGrapple();
+        }
+        else if (vaultStep != VaultStep.None)
+        {
+            UpdateVault();
         }
         else
         {
@@ -613,13 +657,14 @@ public class PlayerInteraction : MonoBehaviour
         if (rope != null) rope.enabled = false;
         currentSpot = spot;
         nextSpot = null;
-
-        vaulting = false;
+        vaultStep = VaultStep.None;
+        jumpsOverBox = false;
 
         if (IsHidingSpot(spot))
         {
             Vector3 end = edge + outward * (controller.radius + hideGap);
             Vector3 lookDirection = -outward;
+            bool boxInBetween = false;
 
             HidePoint point = GetHidePoint(spot);
             if (point != null)
@@ -637,27 +682,27 @@ public class PlayerInteraction : MonoBehaviour
                 // Player is on the other side of the box (the box is between him and the back point): jump over it.
                 Vector3 boxToPlayer = from - box.center;
                 boxToPlayer.y = 0f;
-                vaulting = Vector3.Dot(boxToPlayer, -lookDirection) < 0f;
+                boxInBetween = Vector3.Dot(boxToPlayer, -lookDirection) < 0f;
             }
 
             end.y = FindGround(end, box, spot);
             coverTop = box.max.y;
 
-            float time = dashTime;
-            float arc = dashArcHeight;
-            if (vaulting)
+            Vector3 crouched = new Vector3(normalScale.x, normalScale.y * crouchScale, normalScale.z);
+            Quaternion facing = Quaternion.LookRotation(lookDirection);
+            state = InteractionState.Dashing;
+            if (boxInBetween && FindVault(from, end, box, lookDirection))
             {
-                time = vaultTime;
-                arc = Mathf.Max(dashArcHeight, box.max.y + vaultClearance - (from.y + end.y) * 0.5f);
-                vaultAxis = end - from;
-                vaultAxis.y = 0f;
-                vaultAxis.Normalize();
+                StartVault(end, facing, crouched);
+                return;
             }
 
-            Vector3 crouched = new Vector3(normalScale.x, normalScale.y * crouchScale, normalScale.z);
-            StartMove(end, Quaternion.LookRotation(lookDirection), crouched, time, arc, InteractionState.Hidden);
-            state = InteractionState.Dashing;
-            Say(vaulting ? vaultWord : hideWord, from + Vector3.up * 1.5f);
+            // No room for a vault: the quick dash, and if a box is in the way it goes over it.
+            jumpsOverBox = boxInBetween && CoverInWay(from, end, box);
+            float time = jumpsOverBox ? vaultDuration * 0.5f : dashTime;
+            float arc = jumpsOverBox ? Mathf.Max(dashArcHeight, box.max.y + 0.1f - (from.y + end.y) * 0.5f) : dashArcHeight;
+            StartMove(end, facing, crouched, time, arc, InteractionState.Hidden);
+            Say(jumpsOverBox ? vaultWord : hideWord, from + Vector3.up * 1.5f);
         }
         else if (IsTree(spot))
         {
@@ -705,12 +750,15 @@ public class PlayerInteraction : MonoBehaviour
     private Bounds GetCoverBounds(Collider spot, HidePoint point)
     {
         Bounds bounds = spot.bounds;
+        cover.Clear();
         foreach (GameObject boxObject in point.boxes)
         {
             // Only boxes that are also in the Hiding Spots list count, so their colliders are known.
             foreach (Collider other in hidingSpots)
             {
-                if (other != null && other.gameObject == boxObject) bounds.Encapsulate(other.bounds);
+                if (other == null || other.gameObject != boxObject) continue;
+                bounds.Encapsulate(other.bounds);
+                cover.Add(other);
             }
         }
 
@@ -767,7 +815,7 @@ public class PlayerInteraction : MonoBehaviour
         end.y = ledgeTop + 0.05f;
 
         ReleaseHook();
-        vaulting = false;
+        jumpsOverBox = false;
         StartMove(end, transform.rotation, normalScale, climbTime, 0.3f, InteractionState.Free);
         state = InteractionState.Climbing;
         Say(climbWord, transform.position + Vector3.up * 1.8f);
@@ -818,22 +866,13 @@ public class PlayerInteraction : MonoBehaviour
         float t = Mathf.Clamp01(moveTimer / moveDuration);
 
         // Dash and climb start fast and slow down; the rope pull speeds up.
-        // A vault moves at an even speed so the top of the jump is right over the box.
+        // Over a box it moves at an even speed, so the top of the jump is right over the box.
         float eased = state == InteractionState.Grappling ? t * t : 1f - (1f - t) * (1f - t);
-        if (vaulting) eased = t;
+        if (jumpsOverBox) eased = t;
 
         Vector3 position = Vector3.Lerp(moveStart, moveEnd, eased) + Vector3.up * Mathf.Sin(t * Mathf.PI) * moveArc;
-        Quaternion rotation = Quaternion.Slerp(turnStart, turnEnd, Mathf.Clamp01(vaulting ? t : t * 3f));
+        Quaternion rotation = Quaternion.Slerp(turnStart, turnEnd, Mathf.Clamp01(t * 3f));
         transform.localScale = Vector3.Lerp(scaleStart, scaleEnd, t);
-
-        if (vaulting)
-        {
-            // Lie on the side over the box, like sliding across it. The body's middle stays on the jump path.
-            Quaternion roll = Quaternion.AngleAxis(Mathf.Sin(t * Mathf.PI) * vaultRoll, vaultAxis);
-            float middle = controller.center.y * transform.localScale.y;
-            position += Vector3.up * middle - roll * Vector3.up * middle;
-            rotation = roll * rotation;
-        }
 
         transform.position = position;
         transform.rotation = rotation;
@@ -844,7 +883,7 @@ public class PlayerInteraction : MonoBehaviour
     private void Arrive()
     {
         state = stateAfterMove;
-        vaulting = false;
+        vaultStep = VaultStep.None;
 
         if (state == InteractionState.Hidden)
         {
@@ -870,6 +909,266 @@ public class PlayerInteraction : MonoBehaviour
         {
             FreePlayer();
         }
+    }
+
+    // ---------- Vault ----------
+
+    /// <summary>
+    /// Looks for a way over the box to "end". First straight from where he is; if that line passes next to the box,
+    /// or something is in the way, straight through the middle of the box. False: there is no room for a vault.
+    /// </summary>
+    private bool FindVault(Vector3 from, Vector3 end, Bounds box, Vector3 lookDirection)
+    {
+        if (box.max.y - from.y > vaultMaxHeight || !HasFreeLanding(end, box)) return false;
+
+        Vector3 straight = end - from;
+        straight.y = 0f;
+        if (straight.sqrMagnitude < 0.0001f) return false;
+        if (CheckVault(from, end, box, straight.normalized)) return true;
+
+        return CoverInWay(from, end, box) && CheckVault(from, end, box, -lookDirection);
+    }
+
+    private bool CheckVault(Vector3 from, Vector3 end, Bounds box, Vector3 direction)
+    {
+        float front;
+        if (!MeasureFront(end, box, direction, out front)) return false;
+
+        // Where he takes off. If he stands closer to the box he makes a small step back, or takes off there if he has no room.
+        if (CheckWay(from, end, box, direction, front, vaultStartDistance)) return true;
+
+        Vector3 toPlayer = from - end;
+        toPlayer.y = 0f;
+        float before = Vector3.Dot(toPlayer, -direction) - front;
+        bool isInLine = (toPlayer + direction * (before + front)).magnitude < 0.05f;
+        return isInLine && before > 0f && before < vaultStartDistance && CheckWay(from, end, box, direction, front, before);
+    }
+
+    private bool CheckWay(Vector3 from, Vector3 end, Bounds box, Vector3 direction, float front, float before)
+    {
+        Vector3 start = end - direction * (front + before);
+        RaycastHit ground;
+        if (!FindFloor(start, box, out ground)) return false;
+        start.y = ground.point.y;
+
+        // The run to the box, and the way over it, have to be free.
+        float radius = controller.radius * 0.8f;
+        Vector3 low = Vector3.up * (controller.stepOffset + radius);
+        Vector3 high = Vector3.up * (controller.height - radius);
+        if (IsBlocked(from + low, from + high, radius, start - from, false)) return false;
+
+        Vector3 above = new Vector3(0f, box.max.y + radius + 0.05f, 0f);
+        Vector3 flatStart = new Vector3(start.x, 0f, start.z);
+        Vector3 flatEnd = new Vector3(end.x, 0f, end.z);
+        Vector3 top = Vector3.up * Mathf.Max(0f, vaultHeadroom - 2f * radius);
+        if (IsBlocked(flatStart + above, flatStart + above + top, radius, flatEnd - flatStart, true)) return false;
+
+        vaultStart = start;
+        vaultDirection = direction;
+        vaultFront = before;
+        vaultLift = box.max.y - start.y - vaultClipHeight;
+        vaultEnd = FindLanding(end, box, direction);
+        return true;
+    }
+
+    // A little further than the hiding place, or half of that, or exactly there: the first one with room.
+    private Vector3 FindLanding(Vector3 end, Bounds box, Vector3 direction)
+    {
+        float radius = controller.radius * 0.8f;
+        Vector3 low = Vector3.up * (controller.stepOffset + radius);
+        Vector3 high = Vector3.up * (controller.height - radius);
+        for (float part = 1f; part > 0.1f; part -= 0.25f)
+        {
+            Vector3 place = end + direction * vaultLandDistance * part;
+            RaycastHit ground;
+            if (!HasFreeLanding(place, box) || !FindFloor(place, box, out ground)) continue;
+            if (Mathf.Abs(ground.point.y - end.y) > controller.stepOffset) continue;
+            if (IsBlocked(end + low, end + high, radius, place - end, true)) continue;
+
+            place.y = ground.point.y;
+            return place;
+        }
+
+        return end;
+    }
+
+    // How far the front of the cover is from "end", measured on the real boxes along the way he goes.
+    private bool MeasureFront(Vector3 end, Bounds box, Vector3 direction, out float front)
+    {
+        front = 0f;
+        bool middleHit = false;
+        float reach = box.size.magnitude + 3f;
+        Vector3 side = Vector3.Cross(Vector3.up, direction) * controller.radius * 0.8f;
+        for (int i = -1; i <= 1; i++)
+        {
+            foreach (Collider part in cover)
+            {
+                Vector3 origin = end - direction * reach + side * i;
+                origin.y = part.bounds.center.y;
+                RaycastHit hit;
+                if (!part.Raycast(new Ray(origin, direction), out hit, reach)) continue;
+                front = Mathf.Max(front, reach - hit.distance);
+                if (i == 0) middleHit = true;
+            }
+        }
+
+        return middleHit;
+    }
+
+    private bool CoverInWay(Vector3 from, Vector3 end, Bounds box)
+    {
+        Vector3 way = end - from;
+        way.y = 0f;
+        Vector3 side = Vector3.Cross(Vector3.up, way.normalized) * controller.radius * 0.8f;
+        for (int i = -1; i <= 1; i++)
+        {
+            foreach (Collider part in cover)
+            {
+                Vector3 origin = from + side * i;
+                origin.y = part.bounds.center.y;
+                RaycastHit hit;
+                if (part.Raycast(new Ray(origin, way), out hit, way.magnitude)) return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool HasFreeLanding(Vector3 end, Bounds box)
+    {
+        RaycastHit ground;
+        if (!FindFloor(end, box, out ground)) return false;
+
+        float radius = controller.radius * 0.8f;
+        Vector3 low = end + Vector3.up * (controller.stepOffset + radius);
+        Vector3 high = end + Vector3.up * Mathf.Max(controller.stepOffset + radius, controller.height * crouchScale - radius);
+        int count = Physics.OverlapCapsuleNonAlloc(low, high, radius, nearby, aimLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (!nearby[i].transform.IsChildOf(transform) && !cover.Contains(nearby[i])) return false;
+        }
+
+        return true;
+    }
+
+    // The floor next to the box. Nothing there (a hole) or another box standing there gives false.
+    private bool FindFloor(Vector3 point, Bounds box, out RaycastHit ground)
+    {
+        Vector3 start = new Vector3(point.x, box.max.y + 0.5f, point.z);
+        if (!Physics.Raycast(start, Vector3.down, out ground, box.size.y + 3f, aimLayers, QueryTriggerInteraction.Ignore)) return false;
+        if (ground.transform.IsChildOf(transform))
+        {
+            // He stands there himself: what is under his feet counts.
+            start.y = transform.position.y + 0.05f;
+            if (!Physics.Raycast(start, Vector3.down, out ground, box.size.y + 3f, aimLayers, QueryTriggerInteraction.Ignore)) return false;
+        }
+
+        // Something stands there, or the ground is much lower than the box.
+        if (Mathf.Abs(ground.point.y - box.min.y) > controller.stepOffset) return false;
+        return !hidingSpots.Contains(ground.collider);
+    }
+
+    private bool IsBlocked(Vector3 bottom, Vector3 top, float radius, Vector3 way, bool ignoreCover)
+    {
+        int count = Physics.CapsuleCastNonAlloc(bottom, top, radius, way.normalized, treeHits, way.magnitude, aimLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (treeHits[i].transform.IsChildOf(transform)) continue;
+            if (ignoreCover && cover.Contains(treeHits[i].collider)) continue;
+            return true;
+        }
+
+        return false;
+    }
+
+    private void StartVault(Vector3 end, Quaternion facing, Vector3 endScale)
+    {
+        // moveStart, turnStart and scaleStart: where he is now. moveEnd, turnEnd and scaleEnd: hidden behind the box.
+        Vector3 way = vaultStart - transform.position;
+        float time = way.magnitude / Mathf.Max(0.01f, vaultRunSpeed);
+        if (Vector3.Dot(way, vaultDirection) < 0f) time = Mathf.Max(time, vaultStepBackTime);
+        StartMove(end, facing, endScale, time, 0f, InteractionState.Hidden);
+        vaultClipTime = 0f;
+        vaultStep = VaultStep.Run;
+    }
+
+    private void UpdateVault()
+    {
+        moveTimer += Time.deltaTime;
+        Quaternion forward = Quaternion.LookRotation(vaultDirection);
+
+        if (vaultStep == VaultStep.Run)
+        {
+            float t = Mathf.Clamp01(moveTimer / moveDuration);
+            transform.position = Vector3.Lerp(moveStart, vaultStart, t);
+            Vector3 way = vaultStart - moveStart;
+            way.y = 0f;
+            Quaternion wanted = way.magnitude > 0.1f && Vector3.Dot(way, vaultDirection) > 0f && t < 1f ? Quaternion.LookRotation(way) : forward;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, wanted, player.turnSpeed * Time.deltaTime);
+            transform.localScale = Vector3.Lerp(scaleStart, normalScale, t);
+            if (t < 1f) return;
+
+            moveTimer -= moveDuration;
+            vaultStep = VaultStep.Over;
+            Say(vaultWord, transform.position + Vector3.up * 1.5f);
+        }
+
+        if (vaultStep == VaultStep.Over)
+        {
+            // Three parts: up to the edge, over the box, down behind it. A high box needs more time to go up and to fall.
+            float lift = Mathf.Abs(vaultLift);
+            float upTime = Mathf.Max(vaultDuration * vaultHandsTime, lift / Mathf.Max(0.01f, vaultRiseSpeed), 0.01f);
+            float overTime = Mathf.Max(vaultDuration * (vaultDropTime - vaultHandsTime), 0.01f);
+            float fallTime = Mathf.Sqrt(2f * lift / Mathf.Max(0.01f, -player.gravity));
+            float downTime = Mathf.Max(vaultDuration * (1f - vaultDropTime), fallTime, 0.01f);
+
+            float height;
+            if (moveTimer < upTime)
+            {
+                float u = moveTimer / upTime;
+                vaultClipTime = vaultHandsTime * u;
+                height = 1f - (1f - u) * (1f - u);
+            }
+            else if (moveTimer < upTime + overTime)
+            {
+                vaultClipTime = Mathf.Lerp(vaultHandsTime, vaultDropTime, (moveTimer - upTime) / overTime);
+                height = 1f;
+            }
+            else
+            {
+                float u = Mathf.Clamp01((moveTimer - upTime - overTime) / downTime);
+                vaultClipTime = Mathf.Lerp(vaultDropTime, 1f, u);
+                height = 1f - u * u;
+            }
+
+            // Along the ground the body follows the clip: the hands reach the edge at Vault Hands Time.
+            float length = new Vector2(vaultEnd.x - vaultStart.x, vaultEnd.z - vaultStart.z).magnitude;
+            float hands = Mathf.Max(0f, vaultFront - vaultHandsDistance);
+            float gone = vaultClipTime < vaultHandsTime
+                ? hands * vaultClipTime / vaultHandsTime
+                : Mathf.Lerp(hands, length, Mathf.InverseLerp(vaultHandsTime, 1f, vaultClipTime));
+            if (vaultClipTime > vaultDropTime)
+            {
+                // First away from the box, then down: otherwise the hands behind him fall through it.
+                float dropped = Mathf.InverseLerp(vaultDropTime, 1f, vaultClipTime);
+                float edge = Mathf.Lerp(hands, length, Mathf.InverseLerp(vaultHandsTime, 1f, vaultDropTime));
+                gone = Mathf.Lerp(edge, length, 1f - (1f - dropped) * (1f - dropped));
+            }
+            Vector3 position = Vector3.Lerp(vaultStart, vaultEnd, gone / Mathf.Max(0.01f, length));
+            transform.position = position + Vector3.up * vaultLift * height;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, forward, player.turnSpeed * Time.deltaTime);
+            if (vaultClipTime < 1f) return;
+
+            moveTimer -= upTime + overTime + downTime;
+            turnStart = transform.rotation;
+            vaultStep = VaultStep.Turn;
+        }
+
+        float turned = Mathf.Clamp01(moveTimer / Mathf.Max(0.01f, vaultTurnTime));
+        transform.position = Vector3.Lerp(vaultEnd, moveEnd, turned);
+        transform.rotation = Quaternion.Slerp(turnStart, turnEnd, turned);
+        transform.localScale = Vector3.Lerp(normalScale, scaleEnd, turned);
+        if (turned >= 1f) Arrive();
     }
 
     // ---------- Rope ----------
