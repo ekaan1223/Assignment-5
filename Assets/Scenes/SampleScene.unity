@@ -8563,6 +8563,7 @@ MonoBehaviour:
   - {fileID: 1612260972}
   - {fileID: 1612260974}
   - {fileID: 1612260973}
+  - {fileID: 1612260975}
   pauseKey: 60
   title: PAUSED
   resumeText: RESUME
@@ -27476,7 +27477,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 83855444}
-  body: {fileID: 0}
+  body: {fileID: 83855446}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -29279,6 +29280,11 @@ PrefabInstance:
 --- !u!4 &90336378 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 90336377}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &90336379 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 90336377}
   m_PrefabAsset: {fileID: 0}
 --- !u!43 &91304173
@@ -38408,6 +38414,11 @@ PrefabInstance:
 --- !u!4 &118531775 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 118531774}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &118531776 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 118531774}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &118947240
@@ -73517,7 +73528,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 210186533}
-  body: {fileID: 0}
+  body: {fileID: 210186535}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -116963,6 +116974,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7422795580434580536, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
   m_PrefabInstance: {fileID: 236478342}
   m_PrefabAsset: {fileID: 0}
+--- !u!64 &236478344 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2338152750439492393, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
+  m_PrefabInstance: {fileID: 236478342}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &237278292
 GameObject:
   m_ObjectHideFlags: 0
@@ -117579,7 +117595,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 237278292}
-  body: {fileID: 0}
+  body: {fileID: 237278294}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -117914,6 +117930,11 @@ PrefabInstance:
 --- !u!4 &240005300 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5633553899015233713, guid: 74d313beff6708f4ba8b21b24a61ae6d, type: 3}
+  m_PrefabInstance: {fileID: 240005299}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &240005301 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 1999290689040397940, guid: 74d313beff6708f4ba8b21b24a61ae6d, type: 3}
   m_PrefabInstance: {fileID: 240005299}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &240795337
@@ -123098,6 +123119,11 @@ PrefabInstance:
 --- !u!4 &274111563 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 274111562}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &274111564 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 274111562}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &275539257
@@ -133438,6 +133464,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2437835587716036281, guid: c9df70b3ff444174190b4bef87f66a85, type: 3}
   m_PrefabInstance: {fileID: 309456296}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &309456298 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 8036203054921129731, guid: c9df70b3ff444174190b4bef87f66a85, type: 3}
+  m_PrefabInstance: {fileID: 309456296}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &310949109
 Mesh:
   m_ObjectHideFlags: 0
@@ -136204,7 +136235,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 324835759}
-  body: {fileID: 0}
+  body: {fileID: 324835761}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -140112,7 +140143,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 345058573}
-  body: {fileID: 0}
+  body: {fileID: 345058575}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -144586,6 +144617,11 @@ PrefabInstance:
 --- !u!4 &368298030 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 368298029}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &368298031 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 368298029}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &369042232
@@ -184544,6 +184580,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 501571673}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &501571675 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 501571673}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &504740559
 GameObject:
   m_ObjectHideFlags: 0
@@ -201105,6 +201146,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 559260356}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &559260358 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 559260356}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &559504787
 GameObject:
   m_ObjectHideFlags: 0
@@ -206062,7 +206108,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 581551139}
-  body: {fileID: 0}
+  body: {fileID: 581551141}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -236338,6 +236384,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 664784706}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &664784708 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 664784706}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &664815571
 GameObject:
   m_ObjectHideFlags: 0
@@ -252099,7 +252150,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 717706330}
-  body: {fileID: 0}
+  body: {fileID: 717706332}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -265780,6 +265831,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 721399124}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &721399126 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 721399124}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &723254351
 GameObject:
   m_ObjectHideFlags: 0
@@ -268921,7 +268977,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 738066728}
-  body: {fileID: 0}
+  body: {fileID: 738066730}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -269079,6 +269135,11 @@ PrefabInstance:
 --- !u!4 &740743485 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 740743484}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &740743486 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 740743484}
   m_PrefabAsset: {fileID: 0}
 --- !u!43 &741525525
@@ -270233,7 +270294,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 743725863}
-  body: {fileID: 0}
+  body: {fileID: 743725865}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -270909,6 +270970,11 @@ PrefabInstance:
 --- !u!4 &749953987 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 749953986}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &749953988 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 749953986}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &749981853
@@ -278368,7 +278434,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 768058684}
-  body: {fileID: 0}
+  body: {fileID: 768058686}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -282364,6 +282430,11 @@ PrefabInstance:
 --- !u!4 &790765445 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7100345659669186438, guid: 48d6b4131c0990446a7ef24b1560c495, type: 3}
+  m_PrefabInstance: {fileID: 790765444}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &790765446 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 5265187560037985650, guid: 48d6b4131c0990446a7ef24b1560c495, type: 3}
   m_PrefabInstance: {fileID: 790765444}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &791076299
@@ -290091,6 +290162,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 831024302}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &831024304 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 831024302}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &831468126
 GameObject:
   m_ObjectHideFlags: 0
@@ -293187,7 +293263,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 846538883}
-  body: {fileID: 0}
+  body: {fileID: 846538885}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -294163,7 +294239,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 848577668}
-  body: {fileID: 0}
+  body: {fileID: 848577670}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -301616,6 +301692,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7422795580434580536, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
   m_PrefabInstance: {fileID: 890796892}
   m_PrefabAsset: {fileID: 0}
+--- !u!64 &890796894 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2338152750439492393, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
+  m_PrefabInstance: {fileID: 890796892}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &891573007
 GameObject:
   m_ObjectHideFlags: 0
@@ -308862,7 +308943,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 911827788}
-  body: {fileID: 0}
+  body: {fileID: 911827790}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -316787,6 +316868,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7422795580434580536, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
   m_PrefabInstance: {fileID: 926816473}
   m_PrefabAsset: {fileID: 0}
+--- !u!64 &926816475 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2338152750439492393, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
+  m_PrefabInstance: {fileID: 926816473}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &927627135
 GameObject:
   m_ObjectHideFlags: 0
@@ -319801,6 +319887,11 @@ PrefabInstance:
 --- !u!4 &944123862 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7422795580434580536, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
+  m_PrefabInstance: {fileID: 944123861}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &944123863 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2338152750439492393, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
   m_PrefabInstance: {fileID: 944123861}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &944632540
@@ -333633,7 +333724,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 988275620}
-  body: {fileID: 0}
+  body: {fileID: 988275622}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -334763,7 +334854,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 993031886}
-  body: {fileID: 0}
+  body: {fileID: 993031888}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -342531,6 +342622,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 1036495440}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &1036495442 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 1036495440}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1036585215
 Mesh:
   m_ObjectHideFlags: 0
@@ -347578,7 +347674,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1050839388}
-  body: {fileID: 0}
+  body: {fileID: 1050839390}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -352999,7 +353095,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1078054283}
-  body: {fileID: 0}
+  body: {fileID: 1078054285}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -353975,7 +354071,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1078932828}
-  body: {fileID: 0}
+  body: {fileID: 1078932830}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -355106,7 +355202,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1082181681}
-  body: {fileID: 0}
+  body: {fileID: 1082181683}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -361436,7 +361532,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1100596633}
-  body: {fileID: 0}
+  body: {fileID: 1100596635}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -365868,7 +365964,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1117528927}
-  body: {fileID: 0}
+  body: {fileID: 1117528929}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -373371,6 +373467,11 @@ PrefabInstance:
 --- !u!4 &1144886320 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 1144886319}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1144886321 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 1144886319}
   m_PrefabAsset: {fileID: 0}
 --- !u!43 &1144916691
@@ -404866,6 +404967,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 1230879198}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &1230879200 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 1230879198}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1231833442
 Mesh:
   m_ObjectHideFlags: 0
@@ -406887,6 +406993,11 @@ PrefabInstance:
 --- !u!4 &1248546142 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 1248546141}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &1248546143 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 1248546141}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1248598783
@@ -539221,7 +539332,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1423420842}
-  body: {fileID: 0}
+  body: {fileID: 1423420844}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -601153,6 +601264,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7422795580434580536, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
   m_PrefabInstance: {fileID: 1511552936}
   m_PrefabAsset: {fileID: 0}
+--- !u!64 &1511552938 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2338152750439492393, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
+  m_PrefabInstance: {fileID: 1511552936}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1513106751
 Mesh:
   m_ObjectHideFlags: 0
@@ -626467,6 +626583,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 1579980774}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &1579980776 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 1579980774}
+  m_PrefabAsset: {fileID: 0}
 --- !u!43 &1580795000
 Mesh:
   m_ObjectHideFlags: 0
@@ -636309,7 +636430,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1598902477}
-  body: {fileID: 0}
+  body: {fileID: 1598902479}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -638978,6 +639099,7 @@ GameObject:
   - component: {fileID: 1612260972}
   - component: {fileID: 1612260974}
   - component: {fileID: 1612260973}
+  - component: {fileID: 1612260975}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -639312,7 +639434,114 @@ MonoBehaviour:
   - {fileID: 1313469012}
   - {fileID: 1669781589}
   - {fileID: 814169805}
-  platforms: []
+  platforms:
+  - {fileID: 1511552938}
+  - {fileID: 890796894}
+  - {fileID: 1906161719}
+  - {fileID: 926816475}
+  - {fileID: 1923565048}
+  - {fileID: 944123863}
+  - {fileID: 236478344}
+  - {fileID: 240005301}
+  - {fileID: 1790723017}
+  - {fileID: 309456298}
+  - {fileID: 790765446}
+  - {fileID: 721399126}
+  - {fileID: 664784708}
+  - {fileID: 118531776}
+  - {fileID: 501571675}
+  - {fileID: 740743486}
+  - {fileID: 1579980776}
+  - {fileID: 274111564}
+  - {fileID: 749953988}
+  - {fileID: 831024304}
+  - {fileID: 1036495442}
+  - {fileID: 368298031}
+  - {fileID: 90336379}
+  - {fileID: 559260358}
+  - {fileID: 1144886321}
+  - {fileID: 1248546143}
+  - {fileID: 1230879200}
+  - {fileID: 2144553953}
+  - {fileID: 402559553}
+  - {fileID: 811959354}
+  - {fileID: 25471885}
+  - {fileID: 118247713}
+  - {fileID: 1154128504}
+  - {fileID: 761846929}
+  - {fileID: 1641286259}
+  - {fileID: 619911790}
+  - {fileID: 1001811055}
+  - {fileID: 985219371}
+  - {fileID: 476651079}
+  - {fileID: 121232391}
+  - {fileID: 68611613}
+  - {fileID: 1790296645}
+  - {fileID: 652726776}
+  - {fileID: 1146816164}
+  - {fileID: 187510918}
+  - {fileID: 281736665}
+  - {fileID: 1525280025}
+  - {fileID: 549080335}
+  - {fileID: 1901221913}
+  - {fileID: 1660259894}
+  - {fileID: 533140816}
+  - {fileID: 1752559879}
+  - {fileID: 1012105245}
+  - {fileID: 296104134}
+  - {fileID: 975240608}
+  - {fileID: 1228409077}
+  - {fileID: 140500721}
+  - {fileID: 858829520}
+  - {fileID: 399691416}
+  - {fileID: 408711451}
+  - {fileID: 49489061}
+  - {fileID: 935881171}
+  - {fileID: 472119457}
+  - {fileID: 1295563266}
+  - {fileID: 1823237547}
+  - {fileID: 790370143}
+  - {fileID: 1674614664}
+  - {fileID: 109409351}
+  - {fileID: 76917466}
+  - {fileID: 1019424629}
+  - {fileID: 1374469510}
+  - {fileID: 1079171439}
+  - {fileID: 905425004}
+  - {fileID: 411922547}
+  - {fileID: 478335556}
+  - {fileID: 1631780258}
+  - {fileID: 1427515932}
+  - {fileID: 1422975673}
+  - {fileID: 1279282269}
+  - {fileID: 170663627}
+  - {fileID: 1519121177}
+  - {fileID: 1163913831}
+  - {fileID: 164653387}
+  - {fileID: 143846630}
+  - {fileID: 1460050033}
+  - {fileID: 1211050250}
+  - {fileID: 729776447}
+  - {fileID: 752996359}
+  - {fileID: 36731669}
+  - {fileID: 1917395697}
+  - {fileID: 2058886550}
+  - {fileID: 1048252227}
+  - {fileID: 1779971640}
+  - {fileID: 1416325588}
+  - {fileID: 15239731}
+  - {fileID: 2133763147}
+  - {fileID: 394937675}
+  - {fileID: 577669883}
+  - {fileID: 1168015803}
+  - {fileID: 334411096}
+  - {fileID: 2026349567}
+  - {fileID: 1789331992}
+  - {fileID: 483408614}
+  - {fileID: 981950958}
+  - {fileID: 1092245290}
+  - {fileID: 797819146}
+  - {fileID: 577164973}
   interactKey: 19
   climbKey: 1
   dropKey: 17
@@ -641517,6 +641746,40 @@ MonoBehaviour:
   emptyColor: {r: 1, g: 0.25, b: 0.2, a: 1}
   isOpen: 0
   highlighted: 0
+--- !u!114 &1612260975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1612260956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7fc0be78a9835660f7c561939da67652, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::IntelHook
+  player: {fileID: 1612260957}
+  interaction: {fileID: 1612260962}
+  viewCamera: {fileID: 330585545}
+  alarm: {fileID: 2129078232}
+  pickUp: {fileID: 1612260971}
+  gasTank: {fileID: 1612260969}
+  sounds: {fileID: 1432325266}
+  comicWords: {fileID: 1612260963}
+  hookKey: 19
+  gasShare: 0.25
+  range: 20
+  aimAngle: 5
+  shootSpeed: 60
+  pullSpeed: 22
+  blockLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  prompt: E to hook the document
+  hookWord: SKINT!
+  target: {fileID: 0}
+  pulled: {fileID: 0}
+  isComingBack: 0
 --- !u!1 &1612325109
 GameObject:
   m_ObjectHideFlags: 0
@@ -646976,7 +647239,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1636007973}
-  body: {fileID: 0}
+  body: {fileID: 1636007975}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -652746,7 +653009,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1663405477}
-  body: {fileID: 0}
+  body: {fileID: 1663405479}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -695489,6 +695752,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 3950287838651979635, guid: bef88ceb74cc2004c8193cd7319845b5, type: 3}
   m_PrefabInstance: {fileID: 1790723015}
   m_PrefabAsset: {fileID: 0}
+--- !u!65 &1790723017 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 4279280367972443454, guid: bef88ceb74cc2004c8193cd7319845b5, type: 3}
+  m_PrefabInstance: {fileID: 1790723015}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1791133807
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -706043,7 +706311,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1810146860}
-  body: {fileID: 0}
+  body: {fileID: 1810146862}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -725456,7 +725724,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 1897223568}
-  body: {fileID: 0}
+  body: {fileID: 1897223570}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -728819,6 +729087,11 @@ PrefabInstance:
 --- !u!4 &1906161718 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7422795580434580536, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
+  m_PrefabInstance: {fileID: 1906161717}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1906161719 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2338152750439492393, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
   m_PrefabInstance: {fileID: 1906161717}
   m_PrefabAsset: {fileID: 0}
 --- !u!43 &1906547469
@@ -732622,6 +732895,11 @@ PrefabInstance:
 --- !u!4 &1923565047 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7422795580434580536, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
+  m_PrefabInstance: {fileID: 1923565046}
+  m_PrefabAsset: {fileID: 0}
+--- !u!64 &1923565048 stripped
+MeshCollider:
+  m_CorrespondingSourceObject: {fileID: 2338152750439492393, guid: 0912cc8aef42f9f49a4a2a38de94fa1d, type: 3}
   m_PrefabInstance: {fileID: 1923565046}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &1924005751
@@ -817659,7 +817937,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 2049869069}
-  body: {fileID: 0}
+  body: {fileID: 2049869071}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -832366,7 +832644,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 2118381665}
-  body: {fileID: 0}
+  body: {fileID: 2118381667}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -833164,7 +833442,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IntelItem
   visual: {fileID: 2120092662}
-  body: {fileID: 0}
+  body: {fileID: 2120092664}
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
@@ -836623,6 +836901,11 @@ PrefabInstance:
 --- !u!4 &2144553952 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3544249645985492016, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
+  m_PrefabInstance: {fileID: 2144553951}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &2144553953 stripped
+BoxCollider:
+  m_CorrespondingSourceObject: {fileID: 1181381519726367455, guid: 4304b2cbc7dafce4283c0e05736268b0, type: 3}
   m_PrefabInstance: {fileID: 2144553951}
   m_PrefabAsset: {fileID: 0}
 --- !u!43 &2144681680

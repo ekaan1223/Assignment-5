@@ -479,7 +479,7 @@ public class PlayerInteraction : MonoBehaviour
 
         float lookUp = Mathf.Asin(Mathf.Clamp(viewCamera.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
         if (lookUp < -cameraRig.minPitch - 2f) return null;
-        for (float height = 0.55f; height <= platformLookUp; height += 0.05f)
+        for (float height = 0.52f; height <= platformLookUp; height += 0.02f)
         {
             Collider found = FindPlatformAhead(viewCamera.ViewportPointToRay(new Vector3(0.5f, height, 0f)));
             if (found != null) return found;

@@ -402,6 +402,7 @@ public static class SetupMission
                 IntelItem item = Component<IntelItem>(shape.gameObject);
                 item.visual = shape.gameObject;
                 item.comicWords = comicWords;
+                item.body = shape;
                 alarm.documents.Add(item);
                 Save(item);
             }
