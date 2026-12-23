@@ -457,12 +457,17 @@ public static class SetupMission
 
     static void BakeNavMesh(Transform missionRoot)
     {
+        // An existing volume stays as it is in the scene.
+        bool isNew = missionRoot.Find("NavMeshSurface") == null;
         Transform root = FindOrMake("NavMeshSurface", missionRoot);
-        root.position = V(-26f, 5f, -965f);
         NavMeshSurface surface = Component<NavMeshSurface>(root.gameObject);
+        if (isNew)
+        {
+            root.position = V(-25f, 5f, -949f);
+            surface.center = Vector3.zero;
+            surface.size = V(94f, 24f, 162f);
+        }
         surface.collectObjects = CollectObjects.Volume;
-        surface.center = Vector3.zero;
-        surface.size = V(70f, 24f, 130f);
         surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
         surface.BuildNavMesh();
         surface.navMeshData.name = Path.GetFileNameWithoutExtension(navMeshPath);
