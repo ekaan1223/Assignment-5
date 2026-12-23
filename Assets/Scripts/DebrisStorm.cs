@@ -48,6 +48,8 @@ public class DebrisStorm : MonoBehaviour
     public float hitRadius = 1.7f;
     [Tooltip("Bir çarpmanın hasarı. Toplam can Player Health'te.")]
     public float damage = 20f;
+    [Tooltip("Çarpan parçanın geri fırlama hızı (metre/saniye).")]
+    public float bounceSpeed = 35f;
 
     [Header("Warning")]
     [Tooltip("Üstüne gelen parçanın işareti çarpmadan bu kadar önce çıkar (saniye).")]
@@ -58,9 +60,12 @@ public class DebrisStorm : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public float stormTime;
+    [Tooltip("Son çarpan parçanın Bond'u ittiği yön.")]
+    public Vector3 hitDirection;
 
     private Vector3[] velocities;
     private float[] ages;
+    private bool[] bounced; // it has already hit him and flies away
     private float nextTime;
     private int next;
     private Vector3 target;
@@ -77,6 +82,7 @@ public class DebrisStorm : MonoBehaviour
         }
         velocities = new Vector3[pieces.Count];
         ages = new float[pieces.Count];
+        bounced = new bool[pieces.Count];
         EndStorm();
     }
 
@@ -106,6 +112,7 @@ public class DebrisStorm : MonoBehaviour
             next = (next + 1) % pieces.Count;
         }
 
+        float lifeTime = startDistance * 2f / Mathf.Max(0.01f, slowSpeed);
         bool hit = false;
         for (int i = 0; i < pieces.Count; i++)
         {
@@ -114,14 +121,22 @@ public class DebrisStorm : MonoBehaviour
             ages[i] += Time.deltaTime;
             pieces[i].position += velocities[i] * Time.deltaTime;
             Vector3 axis = new Vector3(Mathf.Sin(i * 1.7f), Mathf.Cos(i * 2.3f), Mathf.Sin(i * 3.1f + 1f));
-            pieces[i].Rotate(axis, spin * Time.deltaTime, Space.World);
+            pieces[i].Rotate(axis, (bounced[i] ? spin * 4f : spin) * Time.deltaTime, Space.World);
 
-            if (Vector3.Distance(pieces[i].position, target) < hitRadius)
+            if (!bounced[i] && Vector3.Distance(pieces[i].position, target) < hitRadius)
             {
-                pieces[i].gameObject.SetActive(false);
-                if (Hurt()) hit = true;
+                // It pushes him along its way and flies back itself.
+                Vector3 push = (velocities[i] - targetVelocity).normalized;
+                velocities[i] = targetVelocity - push * bounceSpeed;
+                bounced[i] = true;
+                ages[i] = Mathf.Max(ages[i], lifeTime - 1.5f);
+                if (Hurt())
+                {
+                    hit = true;
+                    hitDirection = push;
+                }
             }
-            else if (ages[i] > startDistance * 2f / slowSpeed)
+            else if (ages[i] > lifeTime)
             {
                 pieces[i].gameObject.SetActive(false);
             }
@@ -134,7 +149,11 @@ public class DebrisStorm : MonoBehaviour
     {
         if (!enabled || !health.TakeDamage(damage)) return false;
 
-        if (sounds != null) sounds.PlayDebrisHit();
+        if (sounds != null)
+        {
+            sounds.PlayDebrisHit();
+            sounds.PlayHurt(health.isDead);
+        }
         return true;
     }
 
@@ -151,6 +170,7 @@ public class DebrisStorm : MonoBehaviour
         Vector3 follow = Random.value < leadShare ? targetVelocity : new Vector3(0f, targetVelocity.y, 0f);
         velocities[i] = follow - side * Random.Range(slowSpeed, fastSpeed);
         ages[i] = 0f;
+        bounced[i] = false;
         trails[i].Clear();
         pieces[i].gameObject.SetActive(true);
         trails[i].Clear();
@@ -171,7 +191,7 @@ public class DebrisStorm : MonoBehaviour
 
         for (int i = 0; i < pieces.Count; i++)
         {
-            if (!pieces[i].gameObject.activeSelf) continue;
+            if (!pieces[i].gameObject.activeSelf || bounced[i]) continue;
 
             // When and how close it will pass if nothing changes.
             Vector3 way = target - pieces[i].position;

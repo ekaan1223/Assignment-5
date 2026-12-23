@@ -33,6 +33,7 @@ public class ComicWords : MonoBehaviour
     {
         public string text;
         public Vector3 position;
+        public Transform follow;
         public float age;
         public float tilt;
     }
@@ -54,6 +55,15 @@ public class ComicWords : MonoBehaviour
         word.position = position;
         word.tilt = Random.Range(-maxTilt, maxTilt);
         words.Add(word);
+    }
+
+    /// <summary>The word stays with this object, so it can be read even when he falls fast.</summary>
+    public void Show(string text, Transform follow, Vector3 offset)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+
+        Show(text, offset);
+        words[words.Count - 1].follow = follow;
     }
 
     private void Update()
@@ -81,7 +91,8 @@ public class ComicWords : MonoBehaviour
 
         foreach (Word word in words)
         {
-            Vector3 screen = cam.WorldToScreenPoint(word.position);
+            Vector3 place = word.follow != null ? word.follow.position + word.position : word.position;
+            Vector3 screen = cam.WorldToScreenPoint(place);
             if (screen.z < 0f) continue;
 
             float t = word.age / lifeTime;

@@ -134,6 +134,23 @@ public class SkydiveIntro : MonoBehaviour
     public float rubbleHitRadius = 0.9f;
     [Tooltip("Düşüş başlayınca parçaların çarpmadığı süre (saniye).")]
     public float rubbleSafeTime = 2f;
+
+    [Header("Hit (çarpma hissi, 0 = kapalı)")]
+    [Tooltip("Çarpınca her şeyin donduğu süre (saniye).")]
+    public float hitFreezeTime = 0.06f;
+    [Tooltip("Çarpınca kamera sarsıntısı.")]
+    public float hitShakeStrength = 3f;
+    [Tooltip("Çarpma sarsıntısının geçme süresi (saniye).")]
+    public float hitShakeTime = 0.4f;
+    [Tooltip("Bond'un geriye fırlama hızı (metre/saniye).")]
+    public float knockSpeed = 18f;
+    [Tooltip("Geriye fırlamanın süresi (saniye). Bitince kontrol tamamen geri gelir. 18 hız ile 0.35 saniye = yaklaşık 3 metre.")]
+    public float knockTime = 0.35f;
+    [Tooltip("Etrafta düşen parçanın çarpınca ileri fırlama hızı (metre/saniye).")]
+    public float pieceKnockSpeed = 35f;
+    [Tooltip("Fırlayan parçanın yavaşlayıp durma süresi (saniye).")]
+    public float pieceKnockTime = 2f;
+
     [Tooltip("Paraşütsüz bu kadar alçalınca (iniş noktasından metre) uçağa geri dönülür.")]
     public float tooLowHeight = 130f;
 
@@ -227,7 +244,14 @@ public class SkydiveIntro : MonoBehaviour
     private Transform heldPiece;
     private Transform nextPiece;
     private List<Transform> safePieces = new List<Transform>();
-    private bool touchesRubble;
+    private Transform touchedPiece;
+    private float freezeLeft;
+    private bool pressedInFreeze;
+    private Vector3 knockDirection;
+    private float knockLeft;
+    private Transform flyingPiece;
+    private Vector3 flyingDirection;
+    private float flyingLeft;
     private float rubbleSafeLeft;
     private float hookTimer;
     private Vector3 holdSide;
@@ -352,6 +376,14 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
+        // The short stop of a hit. Only this script moves things in the air, so the game time (pause, slow motion) is not touched.
+        if (freezeLeft > 0f && state != SkydiveState.Parachute)
+        {
+            freezeLeft -= Time.unscaledDeltaTime;
+            if (InteractPressed()) pressedInFreeze = true; // the key is not lost
+            return;
+        }
+
         bool fast = player.sprintAction.action.IsPressed();
         if (state == SkydiveState.Parachute)
         {
@@ -375,17 +407,56 @@ public class SkydiveIntro : MonoBehaviour
             UpdateActions();
             if (state == SkydiveState.OpeningParachute) return;
 
-            if (debrisStorm != null && debrisStorm.Move(middle, steerVelocity + Vector3.down * fallSpeed)) ShowHit();
-            if (touchesRubble && debrisStorm != null && debrisStorm.Hurt()) ShowHit();
+            if (debrisStorm != null && debrisStorm.Move(middle, steerVelocity + Vector3.down * fallSpeed)) ShowHit(debrisStorm.hitDirection);
+            if (touchedPiece != null && debrisStorm != null && debrisStorm.Hurt()) BumpInto(touchedPiece);
             if (health != null && health.isDead) FailFall(deadWord);
             else if (height < tooLowHeight) FailFall(tooLowWord);
         }
     }
 
-    private void ShowHit()
+    // He is pushed back, stops for a moment and loses his speed. "push" is the direction away from what hit him.
+    private void ShowHit(Vector3 push)
     {
         hitShake = 1f;
-        Say(hitWord);
+        freezeLeft = hitFreezeTime;
+        knockDirection = push;
+        knockLeft = knockTime;
+        steerVelocity = Vector3.zero;
+        fallSpeed = Mathf.Min(fallSpeed, slowFallSpeed);
+        if (health == null || !health.isDead) Say(hitWord); // the last hit says K.O. instead
+    }
+
+    // Bond goes back, and the piece flies on in the direction he was moving.
+    private void BumpInto(Transform piece)
+    {
+        Vector3 away = (middle - piece.position).normalized;
+        Vector3 moving = steerVelocity + Vector3.down * (fallSpeed - rubbleSpeed);
+        Vector3 push = away - Vector3.ClampMagnitude(moving, 1f);
+        push = push.sqrMagnitude > 0.01f ? push.normalized : away;
+        flyingPiece = piece;
+        flyingDirection = -push;
+        flyingLeft = pieceKnockTime;
+        ShowHit(push);
+    }
+
+    private void MoveFlyingPiece()
+    {
+        if (flyingPiece == null) return;
+
+        flyingLeft -= Time.deltaTime;
+        if (flyingLeft <= 0f || flyingPiece == heldPiece)
+        {
+            flyingPiece = null;
+            return;
+        }
+        float strength = flyingLeft / Mathf.Max(0.01f, pieceKnockTime);
+        flyingPiece.position += flyingDirection * (pieceKnockSpeed * strength * Time.deltaTime);
+        flyingPiece.Rotate(Vector3.Cross(flyingDirection, Vector3.up) + Vector3.one * 0.2f, 700f * strength * Time.deltaTime, Space.World);
+    }
+
+    private bool InteractPressed()
+    {
+        return Keyboard.current != null && Keyboard.current[interaction.interactKey].wasPressedThisFrame;
     }
 
     // The screen goes black, then RestartFall.
@@ -602,6 +673,9 @@ public class SkydiveIntro : MonoBehaviour
         if (interaction.gasTank != null) interaction.gasTank.Fill();
         rubbleSafeLeft = rubbleSafeTime;
         safePieces.Clear();
+        freezeLeft = 0f;
+        knockLeft = 0f;
+        flyingPiece = null;
         TurnCamera(cameraPitch);
     }
 
@@ -619,7 +693,8 @@ public class SkydiveIntro : MonoBehaviour
             grappleGunBox.localPosition = Vector3.Lerp(gunStart, gunHome, spread);
             parachuteBox.localPosition = Vector3.Lerp(parachuteStart, parachuteHome, spread);
         }
-        touchesRubble = false;
+        MoveFlyingPiece();
+        touchedPiece = null;
         rubbleSafeLeft -= Time.deltaTime;
         for (int i = 0; i < endlessPieces.Count; i++)
         {
@@ -666,7 +741,7 @@ public class SkydiveIntro : MonoBehaviour
         if (distance > rubbleHitRadius || piece == heldPiece || piece == nextPiece) return;
 
         safePieces.Add(piece);
-        if (rubbleSafeLeft <= 0f) touchesRubble = true;
+        if (rubbleSafeLeft <= 0f) touchedPiece = piece;
     }
 
     private void UpdateFall(bool fast)
@@ -677,13 +752,22 @@ public class SkydiveIntro : MonoBehaviour
         isDiving = fast && !holding;
         Vector3 steer = Vector3.zero;
 
+        // Pushed back by a hit: fast at first, then slower until it is over.
+        bool knocked = knockLeft > 0f;
+        if (knocked)
+        {
+            middle += knockDirection * (knockSpeed * knockLeft / knockTime * dt);
+            knockLeft -= dt;
+        }
+
         if (holding)
         {
             // First the hook flies to the piece.
             bool flying = hookTimer < interaction.ropeShootTime;
             hookTimer += dt;
             if (flying && hookTimer >= interaction.ropeShootTime && sounds != null) sounds.PlayGrappleHit();
-            float pull = hookTimer >= interaction.ropeShootTime ? pullSpeed : 0f;
+            // A hit does not break the rope: he swings away, then it pulls him back.
+            float pull = hookTimer >= interaction.ropeShootTime && !knocked ? pullSpeed : 0f;
 
             // Fall with the piece; the rope pulls the player to his place next to it.
             fallSpeed = rubbleSpeed;
@@ -721,8 +805,8 @@ public class SkydiveIntro : MonoBehaviour
 
         // Shake and wide view grow with the falling speed.
         float speed = Mathf.InverseLerp(slowFallSpeed, fastFallSpeed, fallSpeed);
-        hitShake = Mathf.MoveTowards(hitShake, 0f, dt / 0.6f);
-        cameraRig.shakeAmount = Mathf.Lerp(slowShake, fastShake, speed) + hitShake * 1.5f;
+        hitShake = Mathf.MoveTowards(hitShake, 0f, dt / Mathf.Max(0.01f, hitShakeTime));
+        cameraRig.shakeAmount = Mathf.Lerp(slowShake, fastShake, speed) + hitShake * hitShakeStrength;
         SetWind(Mathf.Lerp(0.6f, 1f, speed));
         cameraRig.extraFieldOfView = fastFieldOfView * speed;
         UpdateCameraTurn();
@@ -748,7 +832,8 @@ public class SkydiveIntro : MonoBehaviour
     private void UpdateActions()
     {
         target = FindTarget();
-        bool pressed = Keyboard.current != null && Keyboard.current[interaction.interactKey].wasPressedThisFrame;
+        bool pressed = InteractPressed() || pressedInFreeze;
+        pressedInFreeze = false;
 
         if (pressed && target != null)
         {
@@ -1072,7 +1157,7 @@ public class SkydiveIntro : MonoBehaviour
 
     private void Say(string word)
     {
-        if (comicWords != null) comicWords.Show(word, body.position + Vector3.up * 1.5f);
+        if (comicWords != null) comicWords.Show(word, body, Vector3.up * 1.5f);
     }
 
     // ---------- Texts on the screen ----------

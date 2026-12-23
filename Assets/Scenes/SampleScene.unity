@@ -282486,11 +282486,13 @@ MonoBehaviour:
   spin: 200
   hitRadius: 1.7
   damage: 20
+  bounceSpeed: 35
   warningTime: 1.6
   warningText: '!'
   warningFontSize: 44
   warningColor: {r: 1, g: 0.25, b: 0.05, a: 1}
   stormTime: 0
+  hitDirection: {x: 0, y: 0, z: 0}
 --- !u!1 &1344487841
 GameObject:
   m_ObjectHideFlags: 0
@@ -285189,6 +285191,13 @@ MonoBehaviour:
   letGoTime: 1
   rubbleHitRadius: 0.9
   rubbleSafeTime: 2
+  hitFreezeTime: 0.06
+  hitShakeStrength: 3
+  hitShakeTime: 0.4
+  knockSpeed: 18
+  knockTime: 0.35
+  pieceKnockSpeed: 35
+  pieceKnockTime: 2
   tooLowHeight: 130
   pickUpRange: 8
   grappleRange: 42
@@ -334999,6 +335008,13 @@ MonoBehaviour:
   debrisHitVolume: 0.9
   parachute: {fileID: 0}
   parachuteVolume: 0.9
+  hurt:
+  - {fileID: 8300000, guid: b28e1003feb3d414f8d6d2d4cb530742, type: 3}
+  - {fileID: 8300000, guid: 853da7ff7aeffe741b310db9ca969a76, type: 3}
+  - {fileID: 8300000, guid: cbb22e9e658252d49a6ed8ed67f9a283, type: 3}
+  hurtVolume: 1
+  death: {fileID: 8300000, guid: 92d616a20c2ba824c83d659ee6b7c1a6, type: 3}
+  deathVolume: 1
   landing: {fileID: 0}
   landingVolume: 0.9
   landingBriefing: {fileID: 8300000, guid: 908a26377051a6e4baebd3d5ff52ef48, type: 3}
@@ -394710,8 +394726,8 @@ MonoBehaviour:
   barColor: {r: 0.9, g: 0.1, b: 0.1, a: 1}
   backColor: {r: 0.15, g: 0.15, b: 0.18, a: 1}
   frameColor: {r: 0, g: 0, b: 0, a: 1}
-  hitColor: {r: 0.9, g: 0, b: 0, a: 0.6}
-  hitTime: 0.7
+  hitColor: {r: 0.9, g: 0, b: 0, a: 0.85}
+  hitTime: 0.5
   health: 100
   isDead: 0
   hitAmount: 0

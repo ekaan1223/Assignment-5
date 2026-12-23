@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public enum MusicSection
@@ -62,6 +63,14 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Paraşütün açılması. Toplama sesiyle birlikte çalar.")]
     public AudioClip parachute;
     [Range(0f, 1f)] public float parachuteVolume = 0.9f;
+
+    [Header("BOND")]
+    [Tooltip("Bond'un canı acıyınca çıkardığı sesler. Her seferinde rastgele biri çalar, aynısı arka arkaya gelmez. Enkazın çarpma sesi ayrı: Debris Hit.")]
+    public List<AudioClip> hurt = new List<AudioClip>();
+    [Range(0f, 1f)] public float hurtVolume = 1f;
+    [Tooltip("Canı bitince (K.O.) çıkardığı ses. Boşsa Hurt seslerinden biri çalar.")]
+    public AudioClip death;
+    [Range(0f, 1f)] public float deathVolume = 1f;
 
     [Header("LANDING")]
     [Tooltip("Paraşütle yere inmek. Bu çalarken müzik susar, bitince yavaşça geri gelir.")]
@@ -133,6 +142,7 @@ public class GameAudio : MonoBehaviour
     public float landingTimeLeft;
 
     private bool parachuteMusicStarted;
+    private int lastHurt = -1;
     private float parachuteFadeSpeed;
 
     private void Start()
@@ -160,6 +170,8 @@ public class GameAudio : MonoBehaviour
         if (parachutePickUp == null) empty += " Parachute Pick Up,";
         if (debrisHit == null) empty += " Debris Hit,";
         if (parachute == null) empty += " Parachute,";
+        if (hurt.Count == 0) empty += " Hurt,";
+        if (death == null) empty += " Death,";
         if (landing == null) empty += " Landing,";
         if (landingBriefing == null) empty += " Landing Briefing,";
         if (ambience == null) empty += " Ambience,";
@@ -294,6 +306,22 @@ public class GameAudio : MonoBehaviour
     public void PlayGrappleReload() { PlayOnce(grappleReload, grappleReloadVolume); }
     public void PlayParachutePickUp() { PlayOnce(parachutePickUp, parachutePickUpVolume); }
     public void PlayDebrisHit() { PlayOnce(debrisHit, debrisHitVolume); }
+    /// <summary>Bond's voice when a hit hurts; the last hit has its own.</summary>
+    public void PlayHurt(bool isDead)
+    {
+        if (isDead && death != null)
+        {
+            PlayOnce(death, deathVolume);
+            return;
+        }
+        if (hurt.Count == 0) return;
+
+        int pick = Random.Range(0, hurt.Count);
+        if (pick == lastHurt) pick = (pick + 1) % hurt.Count;
+        lastHurt = pick;
+        PlayOnce(hurt[pick], hurtVolume);
+    }
+
     public void PlayParachute() { PlayOnce(parachute, parachuteVolume); }
     public void PlayLanding()
     {
