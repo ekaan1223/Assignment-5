@@ -67,6 +67,7 @@ public class BondAnimations : EditorWindow
             case PlayerPose.AirHold: return new[] { "swinging" };
             case PlayerPose.Hang: return new[] { "hangingidle" };
             case PlayerPose.Parachute: return new[] { "hangingidle" };
+            case PlayerPose.Takedown: return new[] { "doublelegtakedownattacker" };
         }
         return new[] { "idle", "breathingidle", "standingidle" };
     }
@@ -86,7 +87,7 @@ public class BondAnimations : EditorWindow
     // One movement (a jump, a swing on the rope): played once, and the clip's own height is thrown away.
     static bool PlaysOnce(PlayerPose pose)
     {
-        return pose == PlayerPose.Jump || pose == PlayerPose.Vault || pose == PlayerPose.Climb || pose == PlayerPose.GrapplePull || pose == PlayerPose.AirHold || ChangesHeight(pose);
+        return pose == PlayerPose.Jump || pose == PlayerPose.Vault || pose == PlayerPose.Climb || pose == PlayerPose.GrapplePull || pose == PlayerPose.AirHold || pose == PlayerPose.Takedown || ChangesHeight(pose);
     }
 
     // Going down and standing up again: played once, but the height of the clip stays.
@@ -555,7 +556,7 @@ public class BondAnimations : EditorWindow
 
                 // The height of a jump comes from the Character Controller, so the clip's own height is not added to it.
                 // The vault keeps it: only the difference to the height of the box is added.
-                clip.lockRootHeightY = pose == PlayerPose.Vault || ChangesHeight(pose) || (!PlaysOnce(pose) && !FallsInPlace(pose));
+                clip.lockRootHeightY = pose == PlayerPose.Vault || pose == PlayerPose.Takedown || ChangesHeight(pose) || (!PlaysOnce(pose) && !FallsInPlace(pose));
                 clip.keepOriginalPositionY = true;
                 clip.heightFromFeet = false;
 

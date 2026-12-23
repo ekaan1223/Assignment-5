@@ -1,0 +1,330 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+/// <summary>Everything Bond can choose in the menu (WeaponWheel shows them in this order).</summary>
+public enum WeaponItem
+{
+    SleepDart,
+    Bullet,
+    SilencedBullet,
+    SmokeBomb,
+    Stone
+}
+
+/// <summary>
+/// Bond's gun and gadgets. The left mouse button uses the chosen item: sleep darts and silenced bullets are quiet, normal bullets are loud,
+/// the silencer breaks after some shots, the smoke bomb hides him, the stone lures soldiers.
+/// The soldiers hear the noise through the AlarmSystem; how far each noise is heard is set there.
+/// Put it on the Player. Every reference is assigned in the Inspector.
+/// </summary>
+public class BondWeapons : MonoBehaviour
+{
+    [Header("References (Inspector'dan ata)")]
+    public PlayerController player;
+    [Tooltip("Has Grapple Gun kapalıyken (silahı almadan önce, rehine taşırken) ateş edilemez.")]
+    public PlayerInteraction interaction;
+    [Tooltip("Main Camera.")]
+    public Camera viewCamera;
+    public AlarmSystem alarm;
+    public WeaponWheel wheel;
+    public BondTakedown takedown;
+    [Tooltip("Merminin çıktığı nokta: eldeki silahın ucundaki Muzzle objesi.")]
+    public Transform muzzle;
+    [Tooltip("Mermi izi: Line Renderer'lı bir obje. Boşsa iz görünmez.")]
+    public LineRenderer bulletTrail;
+    [Tooltip("Boşsa ses çalmaz.")]
+    public GameAudio sounds;
+    [Tooltip("Silahın Audio Source'u. Boşsa silah sessiz.")]
+    public AudioSource gunVoice;
+    [Tooltip("Çizgi roman yazıları. Boşsa yazı çıkmaz.")]
+    public ComicWords comicWords;
+    [Tooltip("Sahnedeki taşlar. Sırayla atılır, bitince ilk atılan geri kullanılır.")]
+    public List<ThrownItem> stones = new List<ThrownItem>();
+    [Tooltip("Sahnedeki sis bombaları. Aynı anda en fazla bu kadar sis olabilir.")]
+    public List<ThrownItem> smokeBombs = new List<ThrownItem>();
+
+    [Header("Gun")]
+    [Tooltip("Mermi en fazla kaç metre gider.")]
+    public float shootRange = 60f;
+    [Tooltip("İki normal mermi arası (saniye).")]
+    public float bulletInterval = 0.5f;
+    [Tooltip("İki uyutucu mermi arası (saniye).")]
+    public float dartInterval = 1.2f;
+    [Tooltip("Susturucu toplam kaç atıştan sonra kırılır.")]
+    public int silencerShots = 8;
+    [Tooltip("Merminin çarpabildiği katmanlar.")]
+    public LayerMask hitLayers = ~0;
+    [Tooltip("Mermi izinin görünme süresi (saniye).")]
+    public float trailTime = 0.06f;
+    [Tooltip("Ateşten sonra nişan pozunun sürdüğü süre (saniye).")]
+    public float aimPoseTime = 0.6f;
+
+    [Header("Throwing")]
+    [Tooltip("Taş ve sis bombası en fazla kaç metreye atılır.")]
+    public float throwRange = 20f;
+    [Tooltip("Atılan şeyin yatay hızı (metre/saniye).")]
+    public float throwSpeed = 14f;
+    [Tooltip("İki atış arası (saniye).")]
+    public float throwInterval = 0.8f;
+    [Tooltip("Elin ayaklardan yüksekliği (metre).")]
+    public float handHeight = 1.3f;
+
+    [Header("Comic words (boş = kapalı)")]
+    public string bulletWord = "BANG!";
+    public string silencedWord = "PFFT!";
+    public string dartWord = "FWIP!";
+    public string silencerBreaksWord = "CRACK!";
+
+    [Header("Sounds (boş bırakılabilir, klip sürükle)")]
+    public SoundSet bulletSounds = new SoundSet();
+    public SoundSet silencedSounds = new SoundSet();
+    public SoundSet dartSounds = new SoundSet();
+    public SoundSet silencerBreakSounds = new SoundSet();
+    public SoundSet throwSounds = new SoundSet();
+
+    [Header("State (oyun sırasında izlemek için)")]
+    public WeaponItem selected = WeaponItem.SleepDart;
+    [Tooltip("Susturucunun kalan atışı. 0 = kırıldı.")]
+    public int silencerLeft;
+    [Tooltip("Açık: az önce ateş etti, nişan pozu oynar.")]
+    public bool isShooting;
+
+    private float waitLeft;
+    private float aimPoseLeft;
+    private float trailLeft;
+    private int nextStone;
+    private RaycastHit[] hits = new RaycastHit[64];
+
+    private void Awake()
+    {
+        silencerLeft = silencerShots;
+    }
+
+    private void Start()
+    {
+        if (bulletTrail != null) bulletTrail.enabled = false;
+        if (player == null || interaction == null || viewCamera == null || alarm == null || wheel == null || takedown == null || muzzle == null)
+        {
+            Debug.LogWarning("BondWeapons: Player, Interaction, View Camera, Alarm, Wheel, Takedown ve Muzzle Inspector'dan atanmalı. Bond ateş edemez.", this);
+            enabled = false;
+            return;
+        }
+        if (stones.Count == 0 || stones.Contains(null)) Debug.LogWarning("BondWeapons: Stones listesi boş ya da içinde boş satır var.", this);
+        if (smokeBombs.Count == 0 || smokeBombs.Contains(null)) Debug.LogWarning("BondWeapons: Smoke Bombs listesi boş ya da içinde boş satır var.", this);
+        if (bulletTrail == null) Debug.LogWarning("BondWeapons: Bullet Trail boş, mermi izi görünmez.", this);
+        if (sounds == null || gunVoice == null) Debug.LogWarning("BondWeapons: Sounds ya da Gun Voice boş, silah sessiz.", this);
+
+        string empty = "";
+        if (bulletSounds.clips.Count == 0) empty += " Bullet Sounds,";
+        if (silencedSounds.clips.Count == 0) empty += " Silenced Sounds,";
+        if (dartSounds.clips.Count == 0) empty += " Dart Sounds,";
+        if (silencerBreakSounds.clips.Count == 0) empty += " Silencer Break Sounds,";
+        if (throwSounds.clips.Count == 0) empty += " Throw Sounds,";
+        if (empty != "") Debug.LogWarning("BondWeapons: şu ses listeleri boş, bunlar çalmaz:" + empty.TrimEnd(','), this);
+    }
+
+    // The click on RESUME in the pause menu must not fire the gun.
+    private void OnEnable()
+    {
+        waitLeft = Mathf.Max(waitLeft, 0.1f);
+    }
+
+    private void OnDisable()
+    {
+        isShooting = false;
+        if (bulletTrail != null) bulletTrail.enabled = false;
+    }
+
+    /// <summary>The mission runs, he has the gun in his hand, and he is not in the middle of a jump, a pull or a takedown.</summary>
+    public bool CanUse()
+    {
+        if (!isActiveAndEnabled || !alarm.isRunning || !interaction.hasGrappleGun || takedown.isActive) return false;
+        if (interaction.state == InteractionState.Free) return player.canMove;
+        return interaction.state == InteractionState.Hidden || interaction.state == InteractionState.Hanging || interaction.state == InteractionState.OnBranch;
+    }
+
+    public bool IsAvailable(WeaponItem item)
+    {
+        return item != WeaponItem.SilencedBullet || silencerLeft > 0;
+    }
+
+    /// <summary>As at the beginning: a whole silencer and nothing lying around. MissionManager calls it when the mission starts again.</summary>
+    public void ResetWeapons()
+    {
+        silencerLeft = silencerShots;
+        waitLeft = 0f;
+        foreach (ThrownItem stone in stones) if (stone != null) stone.Clear();
+        foreach (ThrownItem bomb in smokeBombs) if (bomb != null) bomb.Clear();
+    }
+
+    private void Update()
+    {
+        waitLeft = Mathf.Max(0f, waitLeft - Time.deltaTime);
+        aimPoseLeft = Mathf.Max(0f, aimPoseLeft - Time.deltaTime);
+        isShooting = aimPoseLeft > 0f;
+        trailLeft -= Time.deltaTime;
+        if (bulletTrail != null && trailLeft <= 0f) bulletTrail.enabled = false;
+
+        Mouse mouse = Mouse.current;
+        if (mouse == null || !mouse.leftButton.wasPressedThisFrame || waitLeft > 0f || wheel.isOpen || !CanUse()) return;
+
+        if (selected == WeaponItem.Stone || selected == WeaponItem.SmokeBomb) Throw();
+        else Shoot();
+    }
+
+    // ---------- Gun ----------
+
+    private void Shoot()
+    {
+        TurnToAim();
+        aimPoseLeft = aimPoseTime;
+        isShooting = true;
+        waitLeft = selected == WeaponItem.SleepDart ? dartInterval : bulletInterval;
+
+        RaycastHit hit;
+        Vector3 end;
+        bool touched = Aim(shootRange, out hit, out end);
+
+        if (bulletTrail != null)
+        {
+            bulletTrail.useWorldSpace = true;
+            bulletTrail.positionCount = 2;
+            bulletTrail.SetPosition(0, muzzle.position);
+            bulletTrail.SetPosition(1, end);
+            bulletTrail.enabled = true;
+            trailLeft = trailTime;
+        }
+
+        EnemyGuard guard = touched ? FindGuard(hit.transform) : null;
+        Vector3 bond = player.transform.position;
+        if (selected == WeaponItem.SleepDart)
+        {
+            Play(dartSounds);
+            Say(dartWord, muzzle.position);
+            if (guard != null) guard.HitBySleepBullet();
+            alarm.MakeNoise(bond, NoiseType.SleepShot);
+            return;
+        }
+
+        if (guard != null) guard.HitByBullet();
+        if (selected == WeaponItem.Bullet)
+        {
+            Play(bulletSounds);
+            Say(bulletWord, muzzle.position);
+            alarm.MakeNoise(bond, NoiseType.Shot);
+            return;
+        }
+
+        Play(silencedSounds);
+        Say(silencedWord, muzzle.position);
+        alarm.MakeNoise(bond, NoiseType.SilencedShot);
+        silencerLeft--;
+        if (silencerLeft > 0) return;
+
+        // The last shot was still quiet. From now on the gun is loud.
+        Play(silencerBreakSounds);
+        Say(silencerBreaksWord, bond + Vector3.up * 1.8f);
+        selected = WeaponItem.Bullet;
+    }
+
+    private EnemyGuard FindGuard(Transform part)
+    {
+        foreach (EnemyGuard guard in alarm.guards)
+        {
+            if (guard != null && !guard.IsDown && part.IsChildOf(guard.transform)) return guard;
+        }
+        return null;
+    }
+
+    // What is in the middle of the screen. Things between the camera and Bond do not count.
+    private bool Aim(float range, out RaycastHit hit, out Vector3 end)
+    {
+        Ray ray = viewCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Vector3 chest = player.transform.position + Vector3.up * handHeight * player.transform.localScale.y;
+        Vector3 start = ray.origin + ray.direction * Mathf.Max(0f, Vector3.Dot(chest - ray.origin, ray.direction));
+        bool touched = FindFirst(start, ray.direction, range, out hit);
+        end = touched ? hit.point : start + ray.direction * range;
+
+        // On foot the bullet leaves from his chest, so a wall right in front of him stops it.
+        // Behind a box, on a ledge or in a tree he leans out: there the camera decides.
+        if (interaction.state != InteractionState.Free) return touched;
+        Vector3 way = end - chest;
+        RaycastHit nearer;
+        if (!FindFirst(chest, way.normalized, way.magnitude + 0.05f, out nearer)) return touched;
+        hit = nearer;
+        end = nearer.point;
+        return true;
+    }
+
+    private bool FindFirst(Vector3 start, Vector3 direction, float range, out RaycastHit first)
+    {
+        first = default(RaycastHit);
+        bool found = false;
+        int count = Physics.RaycastNonAlloc(start, direction, hits, range, hitLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            if (hits[i].transform.IsChildOf(player.transform)) continue;
+            if (found && hits[i].distance >= first.distance) continue;
+            first = hits[i];
+            found = true;
+        }
+        return found;
+    }
+
+    // On foot he turns to where the camera looks. Everywhere else his place decides where he faces.
+    private void TurnToAim()
+    {
+        if (interaction.state != InteractionState.Free) return;
+        player.transform.rotation = Quaternion.Euler(0f, viewCamera.transform.eulerAngles.y, 0f);
+    }
+
+    // ---------- Gadgets ----------
+
+    private void Throw()
+    {
+        ThrownItem item = selected == WeaponItem.Stone ? NextStone() : FreeSmokeBomb();
+        if (item == null) return;
+
+        TurnToAim();
+        waitLeft = throwInterval;
+        RaycastHit hit;
+        Vector3 goal;
+        Aim(throwRange, out hit, out goal);
+
+        // The speed that brings it exactly to the middle of the screen, in an arc.
+        Vector3 hand = player.transform.position + Vector3.up * handHeight * player.transform.localScale.y;
+        Vector3 way = goal - hand;
+        float time = Mathf.Max(0.25f, way.magnitude / Mathf.Max(0.1f, throwSpeed));
+        item.Throw(hand, way / time - Physics.gravity * time * 0.5f);
+        Play(throwSounds);
+    }
+
+    private ThrownItem NextStone()
+    {
+        if (stones.Count == 0) return null;
+        nextStone = (nextStone + 1) % stones.Count;
+        return stones[nextStone];
+    }
+
+    private ThrownItem FreeSmokeBomb()
+    {
+        foreach (ThrownItem bomb in smokeBombs)
+        {
+            if (bomb != null && !bomb.isInUse) return bomb;
+        }
+        return null;
+    }
+
+    // ---------- Helpers ----------
+
+    private void Play(SoundSet set)
+    {
+        if (sounds != null && gunVoice != null) sounds.PlaySetAt(gunVoice, set, 1f);
+    }
+
+    private void Say(string word, Vector3 position)
+    {
+        if (comicWords != null) comicWords.Show(word, position);
+    }
+}

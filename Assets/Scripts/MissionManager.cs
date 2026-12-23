@@ -24,6 +24,8 @@ public class MissionManager : MonoBehaviour
     public PlayerInteraction interaction;
     public PlayerHealth health;
     public PlayerPickUp pickUp;
+    [Tooltip("Player'daki Bond Weapons. Boşsa yeniden başlayınca susturucu yenilenmez.")]
+    public BondWeapons weapons;
     public AlarmSystem alarm;
     [Tooltip("Main Camera'daki Third Person Camera.")]
     public ThirdPersonCamera cameraRig;
@@ -83,6 +85,7 @@ public class MissionManager : MonoBehaviour
         }
         if (skydive == null) Debug.LogWarning("MissionManager: Skydive boş, görev hemen başlar.", this);
         if (subtitles == null) Debug.LogWarning("MissionManager: Subtitles boş.", this);
+        if (weapons == null) Debug.LogWarning("MissionManager: Weapons boş, yeniden başlayınca susturucu yenilenmez.", this);
     }
 
     private void Update()
@@ -184,6 +187,7 @@ public class MissionManager : MonoBehaviour
             if (gate != null) gate.Close(); // a key that Bond already has stays with him
         }
         alarm.ResetAlarm();
+        if (weapons != null) weapons.ResetWeapons();
         health.Heal();
         rescuedAtEndScreen = 0;
 

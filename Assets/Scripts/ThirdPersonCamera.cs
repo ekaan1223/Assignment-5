@@ -101,6 +101,8 @@ public class ThirdPersonCamera : MonoBehaviour
     public float extraFieldOfView;
     [Tooltip("Casus görüşünde karakterin ne kadar saydamlaştığı (0 = hiç). SpyVision ayarlar.")]
     public float spyFade;
+    [Tooltip("Açık: fare kamerayı döndürmez. Silah menüsü (WeaponWheel) açıkken ayarlar.")]
+    public bool isLookLocked;
     [Tooltip("Sahne çekimi: 0 = normal kamera, 1 = kamera Shot Position'da. RockEscape ayarlar.")]
     public float shotAmount;
     public Vector3 shotPosition;
@@ -179,7 +181,7 @@ public class ThirdPersonCamera : MonoBehaviour
         if (viewCamera != null) viewCamera.fieldOfView = Mathf.Lerp(normalFieldOfView + extraFieldOfView, zoomFieldOfView, zoomAmount);
 
         float sensitivity = lookSensitivity * Mathf.Lerp(1f, zoomSensitivityMultiplier, zoomAmount);
-        Vector2 look = lookAction.action.ReadValue<Vector2>() * sensitivity;
+        Vector2 look = isLookLocked ? Vector2.zero : lookAction.action.ReadValue<Vector2>() * sensitivity;
         yaw += look.x;
         pitch -= look.y;
 

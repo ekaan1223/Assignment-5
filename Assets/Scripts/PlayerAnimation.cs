@@ -26,6 +26,7 @@ public enum PlayerPose
     AimStand = 20,
     AimWalk = 21,
     AimRun = 22,
+    Takedown = 23,
     CrouchDown = 24,
     StandUp = 25
 }
@@ -65,6 +66,10 @@ public class PlayerAnimation : MonoBehaviour
     public ThirdPersonCamera cameraRig;
     [Tooltip("Sahnedeki SkydiveIntro objesi. Boşsa düşüş ve paraşüt pozları oynamaz.")]
     public SkydiveIntro skydive;
+    [Tooltip("Player'daki Bond Weapons. Ateş edince nişan pozu oynar. Boşsa sadece sağ tıkta oynar.")]
+    public BondWeapons weapons;
+    [Tooltip("Player'daki Bond Takedown. Boşsa takedown klibi oynamaz.")]
+    public BondTakedown takedown;
     [Tooltip("Animator'ın oynattığı bütün kemikler. Klipsiz bir poza geçince eski hallerine dönerler.")]
     public List<Transform> bones = new List<Transform>();
 
@@ -156,6 +161,7 @@ public class PlayerAnimation : MonoBehaviour
         {
             if (FindRow(change, false) == null || FindRow(change, true) == null) Debug.LogWarning("PlayerAnimation: Poses ya da Gun Poses listesinde " + change + " satırı yok, eğilip kalkma klibi oynamaz.", this);
         }
+        if (weapons == null || takedown == null) Debug.LogWarning("PlayerAnimation: Weapons ya da Takedown boş, ateş ve takedown animasyonu eksik kalır.", this);
         if (gunPoses.Count == 0) Debug.LogWarning("PlayerAnimation: Gun Poses boş, silah eldeyken animasyon oynamaz.", this);
 
         standHeight = transform.localScale.y;
@@ -264,6 +270,8 @@ public class PlayerAnimation : MonoBehaviour
             }
         }
 
+        if (takedown != null && takedown.isActive) return PlayerPose.Takedown;
+
         switch (interaction.state)
         {
             case InteractionState.Dashing: return ReadDash();
@@ -333,6 +341,7 @@ public class PlayerAnimation : MonoBehaviour
     // Right mouse button, and only when he has something to aim with.
     private bool IsAiming()
     {
-        return cameraRig != null && cameraRig.isZooming && interaction.hasGrappleGun;
+        if (!interaction.hasGrappleGun) return false;
+        return (cameraRig != null && cameraRig.isZooming) || (weapons != null && weapons.isShooting);
     }
 }
