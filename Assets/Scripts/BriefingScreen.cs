@@ -21,8 +21,8 @@ public class Briefing
 /// <summary>
 /// M talks to Bond over the radio, like in Star Fox: a square picture on the left, the text next to it.
 /// SkydiveIntro plays one briefing in the plane and one after the landing. A briefing with no voice, text or picture is skipped.
-/// The next video waits in the background, already opened and paused on its first picture.
-/// Voice and text start together with the moving video.
+/// The video runs from the start of the game, unseen and silent, and jumps to its beginning when the briefing opens.
+/// The briefing never waits for it: until the jump is done, the picture that was there stays.
 /// </summary>
 public class BriefingScreen : MonoBehaviour
 {
@@ -37,8 +37,6 @@ public class BriefingScreen : MonoBehaviour
     public float secondsPerLetter = 0.07f;
     [Tooltip("Ses veya yazı bitince ekranın ne kadar daha durduğu (saniye).")]
     public float endPause = 0.8f;
-    [Tooltip("Video hazır değilse ses ve yazı onu en fazla bu kadar bekler (saniye).")]
-    public float longestVideoWait = 2f;
     [Tooltip("Brief'i geçme tuşu.")]
     public Key skipKey = Key.Enter;
 
@@ -56,19 +54,12 @@ public class BriefingScreen : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool isPlaying;
-    [Tooltip("Açık: sıradaki video arkada yüklendi, ilk karesinde bekliyor.")]
-    public bool isVideoReady;
-    [Tooltip("Açık: videonun oynamaya başlaması bekleniyor, ses ve yazı onunla başlayacak.")]
-    public bool isWaiting;
-    [Tooltip("Son brief'te ses ve yazının videoyu kaç saniye beklediği.")]
-    public float lastVideoWait;
+    [Tooltip("Açık: video arkada dönüyor ve görüntüsü var.")]
+    public bool isVideoRunning;
     public float timer;
     public float length;
 
     private Briefing current;
-    private AudioClip currentVoice;
-    private long readyFrame;
-    private bool isLoading;
 
     private void Awake()
     {
@@ -79,48 +70,28 @@ public class BriefingScreen : MonoBehaviour
             return;
         }
         if (sounds == null) Debug.LogWarning("BriefingScreen: Sounds boş, brief sessiz oynar.", this);
-        videoPlayer.sendFrameReadyEvents = true;
-        videoPlayer.frameReady += OnVideoFrame;
+        videoPlayer.isLooping = true;
+        videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime; // slow motion and pause do not touch it
         videoPlayer.errorReceived += OnVideoError;
         if (isPlaying) return;
         panel.SetActive(false);
-        LoadVideo(planeBriefing.video != null ? planeBriefing.video : landingBriefing.video);
+        LoopVideo(planeBriefing.video != null ? planeBriefing.video : landingBriefing.video);
     }
 
     private void OnDestroy()
     {
         if (videoPlayer == null) return;
-        videoPlayer.frameReady -= OnVideoFrame;
         videoPlayer.errorReceived -= OnVideoError;
     }
 
-    /// <summary>Opens a video in the background. It plays unseen up to its first picture and is paused there.</summary>
-    public void LoadVideo(VideoClip video)
+    // Runs on and on in the background until its briefing.
+    private void LoopVideo(VideoClip video)
     {
-        if (video == null || isPlaying) return;
-        if (videoPlayer.clip == video && (isVideoReady || isLoading)) return;
+        if (video == null || videoPlayer.clip == video) return;
 
-        isLoading = true;
-        isVideoReady = false;
+        isVideoRunning = false;
         videoPlayer.clip = video;
         videoPlayer.Play();
-    }
-
-    // Unity calls this when a new picture of the video is really there.
-    private void OnVideoFrame(VideoPlayer source, long frame)
-    {
-        if (isPlaying && current.video != null)
-        {
-            // The waiting picture does not count: the screen opens when the video moves.
-            if (isWaiting && !(isVideoReady && frame == readyFrame)) ShowScreen();
-            return;
-        }
-        if (isVideoReady) return;
-
-        isLoading = false;
-        isVideoReady = true;
-        readyFrame = frame;
-        videoPlayer.Pause();
     }
 
     private void OnVideoError(VideoPlayer source, string message)
@@ -140,7 +111,6 @@ public class BriefingScreen : MonoBehaviour
         }
 
         current = briefing;
-        currentVoice = voice;
         timer = 0f;
         length = voice != null ? voice.length : Mathf.Max(3f, letters * secondsPerLetter);
         isPlaying = true;
@@ -150,30 +120,16 @@ public class BriefingScreen : MonoBehaviour
 
         picture.texture = briefing.picture;
         picture.uvRect = SquarePart(briefing.picture);
-        isWaiting = briefing.video != null;
-        if (!isWaiting)
+        LoopVideo(briefing.video);
+        if (briefing.video != null)
         {
-            ShowScreen(); // the next video goes on loading meanwhile
-            return true;
+            if (isVideoRunning) videoPlayer.frame = 0;
+            else Debug.LogWarning("BriefingScreen: video henüz açılmadı, brief onu beklemeden başladı.", this);
         }
-        if (videoPlayer.clip != briefing.video)
-        {
-            isVideoReady = false;
-            videoPlayer.clip = briefing.video;
-        }
-        videoPlayer.Play();
-        return true;
-    }
-
-    // The picture, the voice and the text all start here.
-    private void ShowScreen()
-    {
-        isWaiting = false;
-        lastVideoWait = timer;
-        timer = 0f;
         panel.SetActive(true);
-        if (sounds != null) sounds.PlayVoice(currentVoice);
+        if (sounds != null) sounds.PlayVoice(voice);
         ShowPicture();
+        return true;
     }
 
     public void Stop()
@@ -181,31 +137,25 @@ public class BriefingScreen : MonoBehaviour
         if (!isPlaying) return;
 
         isPlaying = false;
-        isWaiting = false;
         panel.SetActive(false);
-        if (current.video != null)
+        if (current == planeBriefing) LoopVideo(landingBriefing.video); // the next one
+        else if (current.video != null)
         {
+            // it was the last one
             videoPlayer.Stop();
-            isLoading = false;
-            isVideoReady = false;
+            videoPlayer.clip = null;
+            isVideoRunning = false;
         }
-        LoadVideo(current == planeBriefing ? landingBriefing.video : current.video); // the next one
         if (sounds != null) sounds.StopVoice();
     }
 
     private void Update()
     {
+        if (!isVideoRunning && videoPlayer.texture != null && videoPlayer.frame > 0) isVideoRunning = true;
         if (!isPlaying || AudioListener.pause) return; // the pause menu also stops the voice
 
         // Real time, because the voice does not slow down in slow motion.
         timer += Time.unscaledDeltaTime;
-        if (isWaiting)
-        {
-            if (timer < longestVideoWait) return;
-            Debug.LogWarning("BriefingScreen: video " + longestVideoWait + " saniyede başlamadı, brief onsuz başladı.", this);
-            ShowScreen();
-            return;
-        }
         bool skip = Keyboard.current != null && Keyboard.current[skipKey].wasPressedThisFrame;
         if (skip || timer > length + endPause)
         {
@@ -218,7 +168,7 @@ public class BriefingScreen : MonoBehaviour
 
     private void ShowPicture()
     {
-        if (current.video != null && videoPlayer.texture != null && videoPlayer.frame >= 0)
+        if (current.video != null && isVideoRunning && videoPlayer.texture != null)
         {
             picture.texture = videoPlayer.texture;
             picture.uvRect = SquarePart(videoPlayer.texture);

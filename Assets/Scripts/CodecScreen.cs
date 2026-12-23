@@ -9,6 +9,7 @@ public enum CodecState { Closed, Calling, Talking, HangingUp }
 /// M: Bond calls M, like the codec calls in Metal Gear Solid. M's video on the left, Bond's portrait on the right,
 /// the frequency and the wave of the voice in the middle, the text below. The game stands still meanwhile.
 /// M answers with one of the recordings in GameAudio > M CODEC: random, and none comes again before all the others have played.
+/// The video runs from the start of the game, unseen and silent, and jumps to its beginning when M answers.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class CodecScreen : MonoBehaviour
@@ -68,6 +69,8 @@ public class CodecScreen : MonoBehaviour
     public CodecState state = CodecState.Closed;
     public float timer;
     public float length;
+    [Tooltip("Açık: video arkada dönüyor ve görüntüsü var.")]
+    public bool isVideoRunning;
 
     private const int WaveBars = 11;
     private const int WaveSteps = 8;
@@ -91,6 +94,11 @@ public class CodecScreen : MonoBehaviour
         }
         if (sounds.radioTalks.clips.Count == 0) Debug.LogWarning("CodecScreen: GameAudio > M CODEC > Radio Talks boş, M cevap vermez.", this);
         if (bondPicture == null) Debug.LogWarning("CodecScreen: Bond Picture boş, Bond'un yerinde harf görünür.", this);
+        if (video == null) return;
+        videoPlayer.clip = video;
+        videoPlayer.isLooping = true;
+        videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime; // the game stands still during the call
+        videoPlayer.Play();
     }
 
     private void OnDisable()
@@ -100,6 +108,8 @@ public class CodecScreen : MonoBehaviour
 
     private void Update()
     {
+        if (!isVideoRunning && videoPlayer.texture != null && videoPlayer.frame > 0) isVideoRunning = true;
+
         // One frame later, so the Esc that hangs up does not open the pause menu as well.
         if (state == CodecState.HangingUp)
         {
@@ -145,10 +155,6 @@ public class CodecScreen : MonoBehaviour
         length = callTime;
         if (sounds.codecCall != null) length = Mathf.Max(length, sounds.codecCall.length);
         sounds.PlayVoice(sounds.codecCall);
-
-        // The video opens while it rings, so it is ready when M answers.
-        videoPlayer.clip = video;
-        if (video != null) videoPlayer.Prepare();
     }
 
     private void Answer()
@@ -167,7 +173,7 @@ public class CodecScreen : MonoBehaviour
         text = number < talkTexts.Count ? talkTexts[number] : "";
         length = voice.length;
         sounds.PlayVoice(voice);
-        if (video != null) videoPlayer.Play();
+        if (isVideoRunning) videoPlayer.frame = 0;
     }
 
     private void Close()
@@ -175,7 +181,6 @@ public class CodecScreen : MonoBehaviour
         state = CodecState.Closed;
         voice = null;
         if (sounds != null) sounds.StopVoice();
-        if (videoPlayer != null) videoPlayer.Stop();
         Time.timeScale = 1f;
         foreach (MonoBehaviour script in turnedOff)
         {
@@ -227,7 +232,7 @@ public class CodecScreen : MonoBehaviour
         float waveWidth = 480f * size;
         float gap = 40f * size;
         float top = 190f * size;
-        Texture moving = state == CodecState.Talking && voice != null && video != null && videoPlayer.texture != null && videoPlayer.frame >= 0 ? videoPlayer.texture : speakerPicture;
+        Texture moving = state == CodecState.Talking && voice != null && isVideoRunning ? videoPlayer.texture : speakerPicture;
         DrawPortrait(new Rect(middle - waveWidth * 0.5f - gap - side, top, side, side), moving, speakerName, size);
         DrawPortrait(new Rect(middle + waveWidth * 0.5f + gap, top, side, side), bondPicture, bondName, size);
         DrawMiddle(new Rect(middle - waveWidth * 0.5f, top, waveWidth, side), size);
