@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// E behind a soldier: Bond plays the attacker clip and the soldier (EnemyGuard) the victim clip at the same time.
-/// When Bond's clip ends the soldier sleeps. Bond moves along the ground exactly as in the clip (Move Forward / Move Right);
+/// After Bond's first punch (Stop Time) the soldier sleeps and Bond stands up. Bond moves along the ground exactly as in the clip (Move Forward / Move Right);
 /// POW > Setup Weapons reads these curves from the clip. Every reference is assigned in the Inspector.
 /// </summary>
 [DefaultExecutionOrder(-30)] // after PlayerPickUp has decided about E, before PlayerInteraction reads it
@@ -24,7 +24,9 @@ public class BondTakedown : MonoBehaviour
     public string takedownWord = "THUD!";
 
     [Header("Clip (POW > Setup Weapons doldurur)")]
-    [Tooltip("Attacker klibinin süresi (saniye). Bitince asker uyku klibine geçer.")]
+    [Tooltip("Takedown klibin bu saniyesinde kesilir: ilk yumruk 3. saniyede iniyor. Asker o an uyku klibine geçer. 0 = klip sonuna kadar oynar.")]
+    public float stopTime = 3.05f;
+    [Tooltip("Attacker klibinin tam süresi (saniye).")]
     public float clipLength = 2f;
     [Tooltip("Klipte Bond'un öne gittiği yol (metre), zamana göre (saniye).")]
     public AnimationCurve moveForward = AnimationCurve.Constant(0f, 1f, 0f);
@@ -103,11 +105,12 @@ public class BondTakedown : MonoBehaviour
             return;
         }
 
+        float length = stopTime > 0f ? Mathf.Min(stopTime, clipLength) : clipLength;
         float before = timer;
-        timer = Mathf.Min(timer + Time.deltaTime, clipLength);
+        timer = Mathf.Min(timer + Time.deltaTime, length);
         Vector3 step = new Vector3(moveRight.Evaluate(timer) - moveRight.Evaluate(before), 0f, moveForward.Evaluate(timer) - moveForward.Evaluate(before));
         Move(player.transform.rotation * step);
-        if (timer >= clipLength) End(true);
+        if (timer >= length) End(true);
     }
 
     // The clip does not know the walls: he stops in front of them.

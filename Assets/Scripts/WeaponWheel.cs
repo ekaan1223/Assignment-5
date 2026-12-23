@@ -46,6 +46,13 @@ public class WeaponWheel : MonoBehaviour
     public Color brokenColor = new Color(0.3f, 0.3f, 0.3f, 0.5f);
     public string brokenText = "BROKEN";
     public string cornerHint = "Hold F to choose    Left click to use";
+    [Tooltip("Şarjör dolu değilken köşedeki yazıya eklenir.")]
+    public string reloadHint = "R to reload";
+    public string reloadingText = "RELOADING...";
+    [Tooltip("Susturucunun kalan atışı. {0} = sayı.")]
+    public string silencerText = "{0} quiet shots left";
+    [Tooltip("Şarjör boşken köşedeki yazının rengi.")]
+    public Color emptyColor = new Color(1f, 0.25f, 0.2f, 1f);
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool isOpen;
@@ -182,18 +189,33 @@ public class WeaponWheel : MonoBehaviour
         string title = "";
         foreach (WheelEntry entry in entries)
         {
-            if (entry.item == weapons.selected) title = Title(entry).Replace("\n", "  ");
+            if (entry.item == weapons.selected) title = entry.title;
         }
-        Rect rect = new Rect(Screen.width - 630f * size, Screen.height - 100f * size, 600f * size, 40f * size);
-        DrawText(rect, title, 26f * size, selectedColor, TextAnchor.MiddleRight, true);
+        string hint = cornerHint;
+        Color color = selectedColor;
+        if (weapons.HasMagazine(weapons.selected))
+        {
+            int left = weapons.AmmoLeft(weapons.selected);
+            title += "  " + (weapons.isReloading ? reloadingText : Ammo(weapons.selected));
+            if (left == 0 && !weapons.isReloading) color = emptyColor;
+            if (left < weapons.MagazineSize(weapons.selected)) hint = reloadHint + "    " + hint;
+            if (weapons.selected == WeaponItem.SilencedBullet) hint = string.Format(silencerText, weapons.silencerLeft) + "    " + hint;
+        }
+        Rect rect = new Rect(Screen.width - 930f * size, Screen.height - 100f * size, 900f * size, 40f * size);
+        DrawText(rect, title, 26f * size, color, TextAnchor.MiddleRight, true);
         rect.y += 38f * size;
-        DrawText(rect, cornerHint, 16f * size, Color.white, TextAnchor.MiddleRight, true);
+        DrawText(rect, hint, 16f * size, Color.white, TextAnchor.MiddleRight, true);
     }
 
     private string Title(WheelEntry entry)
     {
-        if (entry.item != WeaponItem.SilencedBullet) return entry.title;
-        return entry.title + "\n" + (weapons.silencerLeft > 0 ? weapons.silencerLeft + " / " + weapons.silencerShots : brokenText);
+        if (!weapons.IsAvailable(entry.item)) return entry.title + "\n" + brokenText;
+        return weapons.HasMagazine(entry.item) ? entry.title + "\n" + Ammo(entry.item) : entry.title;
+    }
+
+    private string Ammo(WeaponItem item)
+    {
+        return weapons.AmmoLeft(item) + "/" + weapons.MagazineSize(item);
     }
 
     private Rect Shrink(Rect rect, float part)

@@ -271,7 +271,11 @@ public class PlayerAnimation : MonoBehaviour
             }
         }
 
-        if (takedown != null && takedown.isActive) return PlayerPose.Takedown;
+        if (takedown != null && takedown.isActive)
+        {
+            crouchAmount = 1f; // he kneels when it ends, so he gets up with the Stand Up clip
+            return PlayerPose.Takedown;
+        }
 
         switch (interaction.state)
         {

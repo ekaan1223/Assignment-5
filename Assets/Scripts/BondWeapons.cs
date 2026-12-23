@@ -14,7 +14,7 @@ public enum WeaponItem
 
 /// <summary>
 /// Bond's gun and gadgets. The left mouse button uses the chosen item: sleep darts and silenced bullets are quiet, normal bullets are loud,
-/// the silencer breaks after some shots, the smoke bomb hides him, the stone lures soldiers.
+/// the silencer breaks after some shots, the smoke bomb hides him, the stone lures soldiers. R fills the magazine again.
 /// The soldiers hear the noise through the AlarmSystem; how far each noise is heard is set there.
 /// Put it on the Player. Every reference is assigned in the Inspector.
 /// </summary>
@@ -60,6 +60,15 @@ public class BondWeapons : MonoBehaviour
     [Tooltip("Ateşten sonra nişan pozunun sürdüğü süre (saniye).")]
     public float aimPoseTime = 0.6f;
 
+    [Header("Magazines")]
+    [Tooltip("Şarjördeki normal mermi. Susturuculu atış da bu şarjörden gider.")]
+    public int bulletMagazine = 6;
+    [Tooltip("Şarjördeki uyutucu dart.")]
+    public int dartMagazine = 6;
+    public Key reloadKey = Key.R;
+    [Tooltip("Şarjör doldurma süresi (saniye). Yedek mermi sınırsız.")]
+    public float reloadTime = 1.5f;
+
     [Header("Throwing")]
     [Tooltip("Taş ve sis bombası en fazla kaç metreye atılır.")]
     public float throwRange = 20f;
@@ -75,6 +84,8 @@ public class BondWeapons : MonoBehaviour
     public string silencedWord = "PFFT!";
     public string dartWord = "FWIP!";
     public string silencerBreaksWord = "CRACK!";
+    [Tooltip("Şarjör boşken tetiğe basınca.")]
+    public string emptyWord = "CLICK!";
 
     [Header("Sounds (boş bırakılabilir, klip sürükle)")]
     public SoundSet bulletSounds = new SoundSet();
@@ -82,23 +93,35 @@ public class BondWeapons : MonoBehaviour
     public SoundSet dartSounds = new SoundSet();
     public SoundSet silencerBreakSounds = new SoundSet();
     public SoundSet throwSounds = new SoundSet();
+    [Tooltip("Şarjör doldurma, R'ye basınca çalar.")]
+    public SoundSet reloadSounds = new SoundSet();
+    [Tooltip("Şarjör boşken tetiğe basınca çalar.")]
+    public SoundSet emptySounds = new SoundSet();
 
     [Header("State (oyun sırasında izlemek için)")]
     public WeaponItem selected = WeaponItem.SleepDart;
     [Tooltip("Susturucunun kalan atışı. 0 = kırıldı.")]
     public int silencerLeft;
+    [Tooltip("Şarjörde kalan normal mermi.")]
+    public int bulletsLeft;
+    [Tooltip("Şarjörde kalan uyutucu dart.")]
+    public int dartsLeft;
+    [Tooltip("Açık: şarjör dolduruyor, bu sırada ateş edemez.")]
+    public bool isReloading;
     [Tooltip("Açık: az önce ateş etti, nişan pozu oynar.")]
     public bool isShooting;
 
     private float waitLeft;
     private float aimPoseLeft;
     private float trailLeft;
+    private float reloadLeft;
+    private WeaponItem reloadingItem;
     private int nextStone;
     private RaycastHit[] hits = new RaycastHit[64];
 
     private void Awake()
     {
-        silencerLeft = silencerShots;
+        FillAll();
     }
 
     private void Start()
@@ -121,6 +144,8 @@ public class BondWeapons : MonoBehaviour
         if (dartSounds.clips.Count == 0) empty += " Dart Sounds,";
         if (silencerBreakSounds.clips.Count == 0) empty += " Silencer Break Sounds,";
         if (throwSounds.clips.Count == 0) empty += " Throw Sounds,";
+        if (reloadSounds.clips.Count == 0) empty += " Reload Sounds,";
+        if (emptySounds.clips.Count == 0) empty += " Empty Sounds,";
         if (empty != "") Debug.LogWarning("BondWeapons: şu ses listeleri boş, bunlar çalmaz:" + empty.TrimEnd(','), this);
     }
 
@@ -149,10 +174,27 @@ public class BondWeapons : MonoBehaviour
         return item != WeaponItem.SilencedBullet || silencerLeft > 0;
     }
 
-    /// <summary>As at the beginning: a whole silencer and nothing lying around. MissionManager calls it when the mission starts again.</summary>
+    /// <summary>The item is fired out of a magazine; stones and smoke bombs are not.</summary>
+    public bool HasMagazine(WeaponItem item)
+    {
+        return item == WeaponItem.SleepDart || item == WeaponItem.Bullet || item == WeaponItem.SilencedBullet;
+    }
+
+    /// <summary>What is left in the magazine of this item. Normal and silenced shots use the same magazine.</summary>
+    public int AmmoLeft(WeaponItem item)
+    {
+        return item == WeaponItem.SleepDart ? dartsLeft : bulletsLeft;
+    }
+
+    public int MagazineSize(WeaponItem item)
+    {
+        return item == WeaponItem.SleepDart ? dartMagazine : bulletMagazine;
+    }
+
+    /// <summary>As at the beginning: full magazines, a whole silencer and nothing lying around. MissionManager calls it when the mission starts again.</summary>
     public void ResetWeapons()
     {
-        silencerLeft = silencerShots;
+        FillAll();
         waitLeft = 0f;
         foreach (ThrownItem stone in stones) if (stone != null) stone.Clear();
         foreach (ThrownItem bomb in smokeBombs) if (bomb != null) bomb.Clear();
@@ -166,11 +208,61 @@ public class BondWeapons : MonoBehaviour
         trailLeft -= Time.deltaTime;
         if (bulletTrail != null && trailLeft <= 0f) bulletTrail.enabled = false;
 
+        UpdateReload();
+
         Mouse mouse = Mouse.current;
-        if (mouse == null || !mouse.leftButton.wasPressedThisFrame || waitLeft > 0f || wheel.isOpen || !CanUse()) return;
+        if (mouse == null || !mouse.leftButton.wasPressedThisFrame || waitLeft > 0f || isReloading || wheel.isOpen || !CanUse()) return;
 
         if (selected == WeaponItem.Stone || selected == WeaponItem.SmokeBomb) Throw();
-        else Shoot();
+        else if (AmmoLeft(selected) > 0) Shoot();
+        else
+        {
+            Play(emptySounds);
+            Say(emptyWord, muzzle.position);
+        }
+    }
+
+    // ---------- Magazine ----------
+
+    private void FillAll()
+    {
+        silencerLeft = silencerShots;
+        bulletsLeft = bulletMagazine;
+        dartsLeft = dartMagazine;
+        isReloading = false;
+    }
+
+    private void UpdateReload()
+    {
+        if (isReloading)
+        {
+            // Another item in his hand, a jump, a pull or a takedown: the magazine is not filled.
+            if (AmmoGroupChanged() || !CanUse())
+            {
+                isReloading = false;
+                return;
+            }
+            reloadLeft -= Time.deltaTime;
+            if (reloadLeft > 0f) return;
+            isReloading = false;
+            if (reloadingItem == WeaponItem.SleepDart) dartsLeft = dartMagazine;
+            else bulletsLeft = bulletMagazine;
+            return;
+        }
+
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null || !keyboard[reloadKey].wasPressedThisFrame || wheel.isOpen || !CanUse()) return;
+        if (!HasMagazine(selected) || AmmoLeft(selected) >= MagazineSize(selected)) return;
+        isReloading = true;
+        reloadingItem = selected;
+        reloadLeft = reloadTime;
+        Play(reloadSounds);
+    }
+
+    // Putting the silencer on or off keeps the same magazine.
+    private bool AmmoGroupChanged()
+    {
+        return !HasMagazine(selected) || (selected == WeaponItem.SleepDart) != (reloadingItem == WeaponItem.SleepDart);
     }
 
     // ---------- Gun ----------
@@ -181,6 +273,8 @@ public class BondWeapons : MonoBehaviour
         aimPoseLeft = aimPoseTime;
         isShooting = true;
         waitLeft = selected == WeaponItem.SleepDart ? dartInterval : bulletInterval;
+        if (selected == WeaponItem.SleepDart) dartsLeft--;
+        else bulletsLeft--;
 
         RaycastHit hit;
         Vector3 end;

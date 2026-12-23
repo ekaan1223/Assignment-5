@@ -60,8 +60,8 @@ public static class SetupWeapons
         if (wheel.entries.Count == 0)
         {
             Entry(wheel, WeaponItem.SleepDart, "SLEEP DART", "Puts a soldier to sleep for 2 minutes. Only those very close hear it.");
-            Entry(wheel, WeaponItem.Bullet, "BULLET", "Kills. Everybody around hears it.");
-            Entry(wheel, WeaponItem.SilencedBullet, "SILENCER", "Kills quietly. The silencer breaks after 8 shots.");
+            Entry(wheel, WeaponItem.Bullet, "BULLET", "Head 1, body 2, arm or leg 3 shots. Everybody around hears it.");
+            Entry(wheel, WeaponItem.SilencedBullet, "SILENCER", "The same bullets, but quiet. The silencer breaks after 8 shots.");
             Entry(wheel, WeaponItem.SmokeBomb, "SMOKE BOMB", "Nobody sees Bond in the smoke.");
             Entry(wheel, WeaponItem.Stone, "STONE", "Soldiers who hear it go there and look.");
         }
