@@ -467,7 +467,8 @@ public class RockEscape : MonoBehaviour
     public void EndTow(Vector3 middle)
     {
         if (wall.gameObject.activeSelf && wallLeft <= 0f) BreakWall(middle, ahead * 15f); // the way is free for him
-        LetFly(towPiece, towDirection * towSpeedNow);
+        // Next to the parachute it is slow: it drops away quickly, so it does not vanish right in front of him.
+        LetFly(towPiece, towDirection * towSpeedNow + (towArrived ? Vector3.down * 60f : Vector3.zero));
     }
 
     // ---------- What flies away ----------
