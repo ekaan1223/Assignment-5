@@ -1,0 +1,78 @@
+using UnityEngine;
+
+public enum HostageState
+{
+    Captive,
+    Carried,
+    Rescued,
+    Dead
+}
+
+/// <summary>
+/// A prisoner. Bond picks him up with E and carries him to a drop point (PlayerPickUp);
+/// the AlarmSystem kills him during the countdown, but not while Bond carries him.
+/// </summary>
+public class Hostage : MonoBehaviour
+{
+    [Header("References (Inspector'dan ata)")]
+    [Tooltip("Taşınırken kapanan collider.")]
+    public Collider body;
+    [Tooltip("Görünen obje. Ölünce ya da kurtarılınca kapanır.")]
+    public GameObject visual;
+    [Tooltip("Boşsa ölürken yazı çıkmaz.")]
+    public ComicWords comicWords;
+
+    [Tooltip("Rehinenin ortasının yerden yüksekliği (metre).")]
+    public float middleHeight = 0.825f;
+    public string killWord = "BANG!";
+
+    [Header("State (oyun sırasında izlemek için)")]
+    public HostageState state = HostageState.Captive;
+
+    private Vector3 homePosition;
+    private Quaternion homeRotation;
+
+    private void Awake()
+    {
+        homePosition = transform.position;
+        homeRotation = transform.rotation;
+        if (body == null || visual == null) Debug.LogWarning("Hostage: Body ve Visual Inspector'dan atanmalı.", this);
+    }
+
+    public void PickUp()
+    {
+        state = HostageState.Carried;
+        if (body != null) body.enabled = false;
+    }
+
+    public void PutDown(Vector3 ground, float yaw)
+    {
+        state = HostageState.Captive;
+        transform.SetPositionAndRotation(ground + Vector3.up * middleHeight, Quaternion.Euler(0f, yaw, 0f));
+        if (body != null) body.enabled = true;
+    }
+
+    public void Rescue()
+    {
+        state = HostageState.Rescued;
+        if (visual != null) visual.SetActive(false);
+    }
+
+    /// <summary>Returns false when Bond has him or he is already out.</summary>
+    public bool Kill()
+    {
+        if (state != HostageState.Captive) return false;
+        state = HostageState.Dead;
+        if (visual != null) visual.SetActive(false);
+        if (comicWords != null) comicWords.Show(killWord, transform.position + Vector3.up);
+        return true;
+    }
+
+    public void ResetHostage()
+    {
+        state = HostageState.Captive;
+        transform.SetPositionAndRotation(homePosition, homeRotation);
+        if (body != null) body.enabled = true;
+        if (visual != null) visual.SetActive(true);
+    }
+}
