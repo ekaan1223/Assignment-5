@@ -24,9 +24,9 @@ public class CodecScreen : MonoBehaviour
     public List<MonoBehaviour> turnOffWhileOpen = new List<MonoBehaviour>();
 
     [Header("Portraits (burayı doldur)")]
-    [Tooltip("Sol portre: M konuşurken dönen video (MP4).")]
+    [Tooltip("Sol portre: M konuşurken dönen video (MP4). Speaker Picture doluysa kullanılmaz.")]
     public VideoClip video;
-    [Tooltip("M'in videosu yoksa duran resim.")]
+    [Tooltip("Sol portre: M'in fotoğrafı. Doluysa video yerine bu görünür.")]
     public Texture speakerPicture;
     [Tooltip("Sağ portre: Bond'un resmi. Boşsa ismin ilk harfi görünür.")]
     public Texture bondPicture;
@@ -94,7 +94,7 @@ public class CodecScreen : MonoBehaviour
         }
         if (sounds.radioTalks.clips.Count == 0) Debug.LogWarning("CodecScreen: GameAudio > M CODEC > Radio Talks boş, M cevap vermez.", this);
         if (bondPicture == null) Debug.LogWarning("CodecScreen: Bond Picture boş, Bond'un yerinde harf görünür.", this);
-        if (video == null) return;
+        if (video == null || speakerPicture != null) return; // the photo comes first
         videoPlayer.clip = video;
         videoPlayer.isLooping = true;
         videoPlayer.timeUpdateMode = VideoTimeUpdateMode.UnscaledGameTime; // the game stands still during the call
