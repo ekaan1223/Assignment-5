@@ -59,7 +59,7 @@ public class IntelItem : MonoBehaviour
         return true;
     }
 
-    /// <summary>It lies on the truck, and Bond can still take it. PrisonTruck calls it again while it drives.</summary>
+    /// <summary>It lies behind the truck, and Bond can still take it (PrisonTruck).</summary>
     public void PutOnTruck(Transform slot)
     {
         transform.SetPositionAndRotation(slot.position, slot.rotation);

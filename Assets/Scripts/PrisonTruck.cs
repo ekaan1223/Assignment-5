@@ -12,8 +12,8 @@ public enum TruckState
 
 /// <summary>
 /// The time limit of the whole mission. A truck stands in the castle. After a while the hostages and documents that Bond has not
-/// taken yet appear on it, one by one, the furthest from him first and never one right beside him. He can still take them from
-/// the truck. When the time is over the truck drives away with the rest in a short scene. Then the mission is lost, but Bond
+/// taken yet appear right behind it, one by one, the furthest from him first and never one right beside him. He can still take them
+/// there. When the time is over the truck drives away with the rest in a short scene. Then the mission is lost, but Bond
 /// can still extract himself (MissionManager). MissionManager starts it and starts it again.
 /// Every reference is assigned in the Inspector.
 /// </summary>
@@ -26,9 +26,9 @@ public class PrisonTruck : MonoBehaviour
     public ThirdPersonCamera cameraRig;
     [Tooltip("Kamyonun kendisi. Önü mavi ok (Z).")]
     public Transform truck;
-    [Tooltip("Kasada rehinelerin durduğu yerler (kamyonun çocukları). Sırası AlarmSystem > Hostages ile aynı.")]
+    [Tooltip("Rehinelerin beklediği yerler, kamyonun hemen arkasında (kasa kapalı). Sırası AlarmSystem > Hostages ile aynı.")]
     public List<Transform> hostageSlots = new List<Transform>();
-    [Tooltip("Kasada belgelerin durduğu yerler (kamyonun çocukları). Sırası AlarmSystem > Documents ile aynı.")]
+    [Tooltip("Belgelerin durduğu yerler, arka kapağın dibinde. Sırası AlarmSystem > Documents ile aynı.")]
     public List<Transform> documentSlots = new List<Transform>();
     [Tooltip("Kamyonun giderken geçtiği noktalar, sırayla.")]
     public List<Transform> route = new List<Transform>();
@@ -55,10 +55,12 @@ public class PrisonTruck : MonoBehaviour
     public float startTime = 1.8f;
     [Tooltip("Ara sahnenin süresi (saniye).")]
     public float sceneTime = 8f;
-    public float driveSpeed = 9f;
+    public float driveSpeed = 5f;
     public float driveAcceleration = 3f;
     [Tooltip("Dönme hızı (derece/saniye).")]
     public float turnSpeed = 60f;
+    [Tooltip("Yola bu kadar yakın duran askerler ara sahnede görünmez (metre).")]
+    public float clearDistance = 2.2f;
 
     [Header("Look")]
     public string timeText = "The truck leaves in";
@@ -78,6 +80,7 @@ public class PrisonTruck : MonoBehaviour
     private float speed;
     private int routeIndex;
     private List<MonoBehaviour> turnedOff = new List<MonoBehaviour>();
+    private List<GameObject> hidden = new List<GameObject>();
     private GUIStyle style;
 
     private void Awake()
@@ -210,15 +213,16 @@ public class PrisonTruck : MonoBehaviour
 
     private void StartScene()
     {
-        // The rest gets on at once. Who is on Bond's shoulder or at a drop point stays with him.
-        foreach (Hostage hostage in alarm.hostages) if (CanLoad(hostage)) Load(hostage);
-        foreach (IntelItem document in alarm.documents) if (CanLoad(document)) Load(document);
+        // All the rest gets on at once, out of sight. Who is on Bond's shoulder or at a drop point stays with him.
+        foreach (Hostage hostage in alarm.hostages) if (hostage != null && hostage.state == HostageState.Captive) hostage.TakeAway();
+        foreach (IntelItem document in alarm.documents) if (document != null && document.state == IntelState.Waiting) document.TakeAway();
 
         state = TruckState.Leaving;
         sceneTimer = 0f;
         speed = 0f;
         routeIndex = 0;
         alarm.isRunning = false; // the soldiers stand still, so nobody shoots Bond meanwhile
+        ClearTheWay();
         turnedOff.Clear();
         foreach (MonoBehaviour script in turnOffInScene)
         {
@@ -249,10 +253,33 @@ public class PrisonTruck : MonoBehaviour
             }
             truck.position += truck.forward * (speed * Time.deltaTime);
         }
-        foreach (Hostage hostage in alarm.hostages) if (hostage != null && hostage.isOnTruck && hostage.state == HostageState.Captive) hostage.PutOnTruck(HostageSlot(hostage));
-        foreach (IntelItem document in alarm.documents) if (document != null && document.isOnTruck && document.state == IntelState.Waiting) document.PutOnTruck(DocumentSlot(document));
         AimCamera();
         if (sceneTimer >= sceneTime) EndScene();
+    }
+
+    // Nobody stands in the way of the truck while the picture is on it.
+    private void ClearTheWay()
+    {
+        hidden.Clear();
+        foreach (EnemyGuard guard in alarm.guards)
+        {
+            if (guard == null || !guard.gameObject.activeSelf || !IsInTheWay(guard.transform.position)) continue;
+            hidden.Add(guard.gameObject);
+            guard.gameObject.SetActive(false);
+        }
+    }
+
+    private bool IsInTheWay(Vector3 place)
+    {
+        Vector3 from = truck.position;
+        foreach (Transform point in route)
+        {
+            Vector3 way = point.position - from;
+            float along = Mathf.Clamp01(Vector3.Dot(place - from, way) / Mathf.Max(0.01f, way.sqrMagnitude));
+            if (Vector3.Distance(place, from + way * along) < clearDistance) return true;
+            from = point.position;
+        }
+        return false;
     }
 
     private void AimCamera()
@@ -265,8 +292,11 @@ public class PrisonTruck : MonoBehaviour
     private void EndScene()
     {
         state = TruckState.Gone;
-        foreach (Hostage hostage in alarm.hostages) if (hostage != null && hostage.isOnTruck) hostage.TakeAway();
-        foreach (IntelItem document in alarm.documents) if (document != null && document.isOnTruck) document.TakeAway();
+        foreach (GameObject guard in hidden)
+        {
+            if (guard != null) guard.SetActive(true);
+        }
+        hidden.Clear();
         if (engine != null) engine.Stop();
         truck.gameObject.SetActive(false);
         cameraRig.shotAmount = 0f;

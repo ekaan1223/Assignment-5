@@ -78,7 +78,7 @@ public class Hostage : MonoBehaviour
         if (visual != null) visual.SetActive(false);
     }
 
-    /// <summary>He stands on the truck, still a captive. PrisonTruck calls it again while it drives.</summary>
+    /// <summary>He stands behind the truck, still a captive: Bond can take him from there (PrisonTruck).</summary>
     public void PutOnTruck(Transform slot)
     {
         PutDown(slot.position, slot.eulerAngles.y);
