@@ -94,10 +94,15 @@ public class BondWeapons : MonoBehaviour
     [Tooltip("Şarjör boşken tetiğe basınca.")]
     public string emptyWord = "CLICK!";
 
-    [Header("Sounds (boş bırakılabilir, klip sürükle)")]
+    [Header("Shooting sounds (her mermi türünün ayrı sesi: Clips listesine klip sürükle)")]
+    [Tooltip("Normal, susturucusuz ateş.")]
     public SoundSet bulletSounds = new SoundSet();
+    [Tooltip("Susturuculu ateş.")]
     public SoundSet silencedSounds = new SoundSet();
+    [Tooltip("Uyutucu mermi (dart).")]
     public SoundSet dartSounds = new SoundSet();
+
+    [Header("Other sounds (boş bırakılabilir, klip sürükle)")]
     public SoundSet silencerBreakSounds = new SoundSet();
     public SoundSet throwSounds = new SoundSet();
     [Tooltip("Şarjör doldurma, R'ye basınca çalar.")]
