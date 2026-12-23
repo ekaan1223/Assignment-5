@@ -8,10 +8,11 @@ Shader "POW/ComicPhoto_01a"
 
         [Header(Colours from dark to light)]
         _InkColor ("Ink", Color) = (0.09, 0.09, 0.11, 1)
-        _ShadowColor ("Shadow", Color) = (0.27, 0.28, 0.33, 1)
-        _MiddleColor ("Middle", Color) = (0.6, 0.52, 0.47, 1)
-        _LightColor ("Light", Color) = (0.86, 0.82, 0.74, 1)
+        _ShadowColor ("Shadow", Color) = (0.27, 0.28, 0.3, 1)
+        _MiddleColor ("Middle", Color) = (0.54, 0.525, 0.515, 1)
+        _LightColor ("Light", Color) = (0.83, 0.82, 0.8, 1)
         _PhotoColor ("Colour of the photo itself", Range(0, 1)) = 0.5
+        _BlackAndWhite ("Black and white (1 = no colour at all)", Range(0, 1)) = 0.5
 
         [Header(How bright a place must be)]
         _InkLevel ("Ink ends", Range(0, 1)) = 0.12
@@ -64,7 +65,7 @@ Shader "POW/ComicPhoto_01a"
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
             fixed4 _InkColor, _ShadowColor, _MiddleColor, _LightColor;
-            float _PhotoColor, _InkLevel, _ShadowLevel, _LightLevel, _Contrast;
+            float _PhotoColor, _BlackAndWhite, _InkLevel, _ShadowLevel, _LightLevel, _Contrast;
             float _Paint, _LineStart, _LineWidth, _Dots, _DotStrength;
 
             struct Input
@@ -170,6 +171,8 @@ Shader "POW/ComicPhoto_01a"
                 if (inMiddle > 1) paint = _LightColor.rgb;
                 float3 own = color / max(0.02, dot(color, float3(0.3, 0.59, 0.11))) * dot(paint, float3(0.3, 0.59, 0.11));
                 paint = lerp(paint, saturate(own), _PhotoColor);
+
+                paint = lerp(paint, dot(paint, float3(0.3, 0.59, 0.11)).xxx, _BlackAndWhite);
 
                 // Ink where it is dark, and along the edges.
                 float2 step = pixel * _LineWidth;
