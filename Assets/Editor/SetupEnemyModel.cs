@@ -181,6 +181,7 @@ public static class SetupEnemyModel
                 Object.DestroyImmediate(old.gameObject);
                 if (old != null) old.gameObject.SetActive(false);
             }
+            SetupEnemyRifle.AddRifle(prefab, report); // the old rifle went away with the old hand
         }
         PrefabUtility.SaveAsPrefabAsset(prefab, prefabPath);
         PrefabUtility.UnloadPrefabContents(prefab);

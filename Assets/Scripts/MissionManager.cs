@@ -14,6 +14,7 @@ public enum MissionState
 /// <summary>
 /// The mission: reach the castle, take the intel, rescue the prisoners. It starts when Bond has landed.
 /// No health left or all hostages dead: it fails and starts again at the castle entrance, not in the plane.
+/// Before Bond has reached the castle it starts again where he landed.
 /// The first hostage at a drop point completes it; the player can still go back for the others.
 /// Every reference is assigned in the Inspector.
 /// </summary>
@@ -32,8 +33,12 @@ public class MissionManager : MonoBehaviour
     [Tooltip("Boşsa görev oyun başlar başlamaz başlar.")]
     public SkydiveIntro skydive;
     public SubtitleScreen subtitles;
-    [Tooltip("Kaybedince buradan başlar (kalenin girişi).")]
+    [Tooltip("Kaleye ulaştıktan sonra kaybedince buradan başlar (kalenin girişi).")]
     public Transform restartPoint;
+    [Tooltip("Kaleye ulaşmadan kaybedince buradan başlar (iniş yeri).")]
+    public Transform forestRestartPoint;
+    [Tooltip("Kale çizgisi: mavi oku (Z) kaleye bakar. Bond bu çizgiyi geçince kaleye ulaşmış sayılır.")]
+    public Transform castleLine;
     [Tooltip("Yeniden başlayınca tekrar kapanan kapılar. Bond aldığı anahtarı kaybetmez.")]
     public List<LockedGate> gates = new List<LockedGate>();
 
@@ -50,6 +55,7 @@ public class MissionManager : MonoBehaviour
     public string deadTitle = "BOND IS DOWN";
     public string hostagesDeadTitle = "ALL HOSTAGES ARE DEAD";
     public string restartHint = "ENTER to try again from the castle entrance";
+    public string forestRestartHint = "ENTER to try again from the landing place";
     public string playAgainHint = "ENTER to play again";
     public string rescueMoreHint = "SPACE to go back for the other hostages";
     public string hostagesText = "Hostages rescued";
@@ -64,6 +70,7 @@ public class MissionManager : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public MissionState state = MissionState.NotStarted;
+    public bool reachedCastle;
     public int hostagesRescued;
     public int hostagesAlive;
     public int intelCollected;
@@ -86,6 +93,11 @@ public class MissionManager : MonoBehaviour
         if (skydive == null) Debug.LogWarning("MissionManager: Skydive boş, görev hemen başlar.", this);
         if (subtitles == null) Debug.LogWarning("MissionManager: Subtitles boş.", this);
         if (weapons == null) Debug.LogWarning("MissionManager: Weapons boş, yeniden başlayınca susturucu yenilenmez.", this);
+        if (forestRestartPoint == null || castleLine == null)
+        {
+            Debug.LogWarning("MissionManager: Forest Restart Point ya da Castle Line boş, Bond hep kale girişinde yeniden başlar.", this);
+            reachedCastle = true;
+        }
     }
 
     private void Update()
@@ -101,6 +113,7 @@ public class MissionManager : MonoBehaviour
         if (state == MissionState.Running)
         {
             objectiveLeft = Mathf.Max(0f, objectiveLeft - Time.deltaTime);
+            if (!reachedCastle) reachedCastle = Vector3.Dot(player.transform.position - castleLine.position, castleLine.forward) > 0f;
             if (health.isDead) End(MissionState.Failed, deadTitle);
             else if (hostagesRescued > rescuedAtEndScreen) End(MissionState.Complete, completeTitle);
             else if (hostagesAlive == 0) End(hostagesRescued > 0 ? MissionState.Complete : MissionState.Failed, hostagesRescued > 0 ? completeTitle : hostagesDeadTitle);
@@ -170,7 +183,7 @@ public class MissionManager : MonoBehaviour
         if (alarm.sounds != null) alarm.sounds.SetAlarm(alarm.isAlert);
     }
 
-    /// <summary>Everything as at the beginning, and Bond at the castle entrance.</summary>
+    /// <summary>Everything as at the beginning, and Bond at the castle entrance, or where he landed if he was not at the castle yet.</summary>
     public void Restart()
     {
         pickUp.PutDown();
@@ -193,9 +206,10 @@ public class MissionManager : MonoBehaviour
 
         // The Character Controller would undo a jump to another place while it is on.
         player.controller.enabled = false;
-        player.transform.SetPositionAndRotation(restartPoint.position, restartPoint.rotation);
+        Transform start = reachedCastle ? restartPoint : forestRestartPoint;
+        player.transform.SetPositionAndRotation(start.position, start.rotation);
         player.controller.enabled = true;
-        cameraRig.TurnTowards(restartPoint.eulerAngles.y, 10f, 360f);
+        cameraRig.TurnTowards(start.eulerAngles.y, 10f, 360f);
         objectiveLeft = objectiveTime;
         GoOn();
     }
@@ -234,7 +248,7 @@ public class MissionManager : MonoBehaviour
         DrawLine(ref y, hostages, Color.white);
         DrawLine(ref y, intel, Color.white);
         y += textFontSize;
-        DrawLine(ref y, won ? playAgainHint : restartHint, completeColor);
+        DrawLine(ref y, won ? playAgainHint : reachedCastle ? restartHint : forestRestartHint, completeColor);
         if (won && hostagesAlive > 0) DrawLine(ref y, rescueMoreHint, completeColor);
     }
 

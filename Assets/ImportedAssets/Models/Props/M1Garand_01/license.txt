@@ -1,0 +1,10 @@
+Model Information:
+* title:	M1 Garand
+* source:	sayfadan doğrulanacak (downloaded by Kaan; the files have no link)
+* author:	sayfadan doğrulanacak
+
+Model License:
+* license type:	sayfadan doğrulanacak (the downloaded files have no licence text)
+
+Changes made for P.O.W.:
+* SM_Prop_M1Garand_01a: one clean mesh made from the file, 1.10 m long, two new toon materials (wood, metal)

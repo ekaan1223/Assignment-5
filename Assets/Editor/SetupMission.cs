@@ -441,6 +441,25 @@ public static class SetupMission
             mission.restartPoint = FindOrMake("RestartPoint", mission.transform);
             mission.restartPoint.position = V(-18.15f, 3.25f, -963.7f); // SM_Blockout_CheckPoint_01a, at the castle entrance
         }
+        FillForestRestart(mission);
+        EditorUtility.SetDirty(mission);
+    }
+
+    /// <summary>Where Bond starts again before he has reached the castle, and the line that counts as "at the castle".</summary>
+    public static void FillForestRestart(MissionManager mission)
+    {
+        if (mission.forestRestartPoint == null && mission.skydive != null && mission.skydive.landingPoint != null)
+        {
+            Transform landing = mission.skydive.landingPoint;
+            mission.forestRestartPoint = FindOrMake("RestartPoint_Forest", mission.transform);
+            mission.forestRestartPoint.SetPositionAndRotation(landing.position + Vector3.up * 0.1f, Quaternion.Euler(0f, landing.eulerAngles.y, 0f));
+        }
+        if (mission.castleLine == null)
+        {
+            // Just outside the entrance; the whole castle is on the +Z side of it, so every way in crosses it.
+            mission.castleLine = FindOrMake("CastleLine", mission.transform);
+            mission.castleLine.SetPositionAndRotation(V(-18f, 3.25f, -970f), Quaternion.identity);
+        }
         EditorUtility.SetDirty(mission);
     }
 
