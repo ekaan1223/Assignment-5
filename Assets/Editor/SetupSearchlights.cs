@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+/// <summary>
+/// Editor-only: connects all searchlights with the AlarmSystem so that they see Bond after the landing. The old one on the
+/// tower gets the same script as the others instead of its Animator. Menu: POW > Setup Searchlights. It can run again.
+/// </summary>
+public static class SetupSearchlights
+{
+    [MenuItem("POW/Setup Searchlights")]
+    public static void Run()
+    {
+        List<string> report = new List<string>();
+        AlarmSystem alarm = Object.FindFirstObjectByType<AlarmSystem>(FindObjectsInactive.Include);
+        if (alarm == null || alarm.player == null)
+        {
+            Debug.LogError("POW searchlights:\nBAD no AlarmSystem with a Player in the open scene");
+            return;
+        }
+        AddTower(alarm, report);
+
+        alarm.searchlights.Clear();
+        foreach (SearchlightSeeker searchlight in Object.FindObjectsByType<SearchlightSeeker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            searchlight.alarm = alarm;
+            alarm.searchlights.Add(searchlight);
+            Save(searchlight);
+            if (searchlight.groundLight == null) report.Add("BAD " + searchlight.name + " has no Ground Light");
+            else report.Add(searchlight.name + ": " + searchlight.groundLight.spotAngle + " degrees, " + searchlight.groundLight.range + " m, looks around " + searchlight.groundCenter.position.ToString("F0"));
+        }
+        alarm.searchlights.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
+        EditorUtility.SetDirty(alarm);
+        EditorSceneManager.MarkSceneDirty(alarm.gameObject.scene);
+        report.Add("Searchlights: " + alarm.searchlights.Count);
+        Debug.Log("POW searchlights:\n" + string.Join("\n", report));
+    }
+
+    static void AddTower(AlarmSystem alarm, List<string> report)
+    {
+        GameObject tower = GameObject.Find("/Lighting/Searchlight");
+        if (tower == null)
+        {
+            report.Add("BAD no /Lighting/Searchlight");
+            return;
+        }
+        if (tower.GetComponent<SearchlightSeeker>() != null) return;
+
+        Transform head = tower.transform.Find("Head");
+        Transform mesh = head.Find("HeadMesh");
+        Transform spot = head.Find("SpotLight");
+        SearchlightSeeker seeker = tower.AddComponent<SearchlightSeeker>();
+        seeker.head = head;
+        seeker.tiltParts = new List<Transform> { mesh, spot };
+        seeker.skyTarget = alarm.player.transform;
+        seeker.groundLight = spot.GetComponent<Light>();
+        seeker.searchSky = false;
+        seeker.groundRadius = 16f;
+        seeker.seed = 77.3f;
+
+        // In front of the castle, where its Animator looked too.
+        Transform center = new GameObject("GroundCenter").transform;
+        center.SetParent(tower.transform, false);
+        center.position = new Vector3(-3f, -1f, -997f);
+        seeker.groundCenter = center;
+
+        Animator sweep = tower.GetComponent<Animator>();
+        if (sweep != null)
+        {
+            sweep.enabled = false; // both would turn the head
+            Save(sweep);
+        }
+        report.Add("The tower light has the script now");
+    }
+
+    static void Save(Component changed)
+    {
+        EditorUtility.SetDirty(changed);
+        if (PrefabUtility.IsPartOfPrefabInstance(changed)) PrefabUtility.RecordPrefabInstancePropertyModifications(changed);
+    }
+}
