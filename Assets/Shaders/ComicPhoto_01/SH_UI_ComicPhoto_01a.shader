@@ -8,11 +8,11 @@ Shader "POW/ComicPhoto_01a"
 
         [Header(Colours from dark to light)]
         _InkColor ("Ink", Color) = (0.09, 0.09, 0.11, 1)
-        _ShadowColor ("Shadow", Color) = (0.27, 0.28, 0.33, 1)
-        _MiddleColor ("Middle", Color) = (0.6, 0.52, 0.47, 1)
-        _LightColor ("Light", Color) = (0.86, 0.82, 0.74, 1)
+        _ShadowColor ("Shadow", Color) = (0.27, 0.28, 0.3, 1)
+        _MiddleColor ("Middle", Color) = (0.54, 0.525, 0.515, 1)
+        _LightColor ("Light", Color) = (0.83, 0.82, 0.8, 1)
         _PhotoColor ("Colour of the photo itself", Range(0, 1)) = 0.5
-        _BlackAndWhite ("Black and white (1 = no colour at all)", Range(0, 1)) = 0
+        _BlackAndWhite ("Black and white (1 = no colour at all)", Range(0, 1)) = 0.5
 
         [Header(How bright a place must be)]
         _InkLevel ("Ink ends", Range(0, 1)) = 0.12
