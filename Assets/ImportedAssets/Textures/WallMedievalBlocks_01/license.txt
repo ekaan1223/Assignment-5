@@ -1,0 +1,6 @@
+Texture Information:
+* title:	Medieval Blocks 03
+* source:	https://polyhaven.com/a/medieval_blocks_03
+* author:	Poly Haven
+
+License: CC0
