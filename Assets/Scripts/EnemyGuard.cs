@@ -46,10 +46,12 @@ public class EnemyGuard : MonoBehaviour
     public float lookAroundTime = 8f;
 
     [Header("Sight")]
-    [Tooltip("Bond'u en fazla kaç metreden görür.")]
-    public float viewDistance = 12f;
-    [Tooltip("Görüş açısının tamamı (derece).")]
+    [Tooltip("Bond'u en fazla kaç metreden görür. Yerdeki görüş alanı da bu değerle çizilir.")]
+    public float viewDistance = 8f;
+    [Tooltip("Görüş açısının tamamı (derece). Yerdeki görüş alanı da bu değerle çizilir.")]
     public float viewAngle = 90f;
+    [Tooltip("Bond bu kadar yakındaysa arkası dönükken de fark eder (metre).")]
+    public float nearDistance = 1.2f;
     [Tooltip("Alarmdayken görüş mesafesi bununla çarpılır.")]
     public float alertViewMultiplier = 1.5f;
     [Tooltip("En uzaktan fark etme süresi (saniye). Bond ne kadar yakınsa o kadar çabuk fark eder.")]
@@ -107,6 +109,12 @@ public class EnemyGuard : MonoBehaviour
     public bool IsCalm
     {
         get { return isActiveAndEnabled && state == GuardState.Patrol && notice <= 0f; }
+    }
+
+    /// <summary>How far he sees now. GuardViewCone draws the same number.</summary>
+    public float CurrentViewDistance
+    {
+        get { return viewDistance * (alarm.isAlert ? alertViewMultiplier : 1f); }
     }
 
     private void Start()
@@ -229,12 +237,12 @@ public class EnemyGuard : MonoBehaviour
         if (!alarm.IsBondVisible()) return false;
 
         Transform bond = alarm.player.transform;
-        float distance = viewDistance * (alarm.isAlert ? alertViewMultiplier : 1f);
+        float distance = CurrentViewDistance;
         Vector3 toBond = bond.position - transform.position;
         if (toBond.sqrMagnitude > distance * distance) return false;
 
         Vector3 flat = new Vector3(toBond.x, 0f, toBond.z);
-        bool veryNear = flat.magnitude < 1.2f;
+        bool veryNear = flat.magnitude < nearDistance;
         if (!veryNear && Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
 
         // The head or the chest is enough. The player gets lower when he crouches, so low walls cover him.

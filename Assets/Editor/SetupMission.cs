@@ -15,6 +15,8 @@ public static class SetupMission
 {
     static string enemyPrefabPath = "Assets/Prefabs/Characters/PF_Character_Enemy_01a.prefab";
     static string navMeshPath = "Assets/Scenes/NavMesh_Castle_01a.asset";
+    static string coneMaterialPath = "Assets/Materials/M_Blockout_ViewCone_01a.mat";
+    static float outdoorView = 12f; // inside the castle the prefab value counts
     static List<string> report = new List<string>();
 
     static SubtitleScreen subtitles;
@@ -122,8 +124,51 @@ public static class SetupMission
         voice.maxDistance = 22f;
         voice.dopplerLevel = 0f;
         guard.voice = voice;
+        AddViewCone(prefab.transform, guard);
         PrefabUtility.SaveAsPrefabAsset(prefab, enemyPrefabPath);
         PrefabUtility.UnloadPrefabContents(prefab);
+    }
+
+    // The shape on the ground that shows what he really sees. His own range and angle drive it.
+    static void AddViewCone(Transform soldier, EnemyGuard guard)
+    {
+        if (soldier.Find("VisionCone") != null) return;
+
+        guard.viewDistance = 8f;
+        Transform child = FindOrMake("VisionCone", soldier);
+        GuardViewCone cone = Component<GuardViewCone>(child.gameObject);
+        cone.guard = guard;
+        cone.shape = Component<MeshFilter>(child.gameObject);
+        cone.shapeRenderer = Component<MeshRenderer>(child.gameObject);
+        cone.shapeRenderer.sharedMaterial = ConeMaterial();
+        cone.shapeRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        cone.shapeRenderer.receiveShadows = false;
+    }
+
+    static Material ConeMaterial()
+    {
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(coneMaterialPath);
+        if (material != null) return material;
+        material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        material.SetColor("_BaseColor", new Color(0f, 0.7f, 1f, 0.2f));
+        material.SetFloat("_Surface", 1f);
+        material.SetFloat("_Cull", 0f);
+        material.SetFloat("_ZWrite", 0f);
+        material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        material.SetFloat("_SrcBlendAlpha", (float)UnityEngine.Rendering.BlendMode.One);
+        material.SetFloat("_DstBlendAlpha", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        material.SetOverrideTag("RenderType", "Transparent");
+        material.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        AssetDatabase.CreateAsset(material, coneMaterialPath);
+        return material;
+    }
+
+    // Under the open sky he sees further than in the rooms.
+    static bool IsOutdoors(Transform soldier)
+    {
+        return !Physics.Raycast(soldier.position + Vector3.up * 2f, Vector3.up, 40f, ~0, QueryTriggerInteraction.Ignore);
     }
 
     static GameObject FindEnemy(string number)
@@ -144,6 +189,7 @@ public static class SetupMission
         enemy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, first.transform.parent);
         enemy.name = "PF_Character_Enemy_" + number;
         enemy.transform.position = place;
+        SetOutdoorView(enemy.GetComponent<EnemyGuard>());
         report.Add("New soldier " + number);
         return enemy;
     }
@@ -197,14 +243,27 @@ public static class SetupMission
             Save(guard);
             alarm.guards.Add(guard);
 
-            // The thin view shapes on the floor would push the player and block the sight.
-            foreach (MeshCollider shape in guard.GetComponentsInChildren<MeshCollider>(true))
+            // The old 2 m view shapes: ViewCone shows the real view now. The first time only, so later changes by hand stay.
+            foreach (MeshCollider old in guard.GetComponentsInChildren<MeshCollider>(true))
             {
-                if (shape.name.Contains("Vision")) shape.enabled = false;
+                if (!old.name.Contains("Blockout_Vision")) continue;
+                old.enabled = false;
+                if (!old.gameObject.activeSelf) continue;
+                old.gameObject.SetActive(false);
+                EditorUtility.SetDirty(old.gameObject);
+                SetOutdoorView(guard);
             }
         }
         alarm.guards.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
         report.Add("Soldiers: " + alarm.guards.Count);
+    }
+
+    static void SetOutdoorView(EnemyGuard guard)
+    {
+        if (guard.viewDistance == outdoorView || !IsOutdoors(guard.transform)) return;
+        guard.viewDistance = outdoorView;
+        Save(guard);
+        report.Add(guard.name + " sees " + outdoorView + " m (outdoors)");
     }
 
     // ---------- What the soldiers say ----------
