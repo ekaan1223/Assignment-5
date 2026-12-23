@@ -106,7 +106,7 @@ public class IntelHook : MonoBehaviour
         float bestAngle = aimAngle;
         foreach (IntelItem item in alarm.documents)
         {
-            if (item == null || item.state != IntelState.Waiting) continue;
+            if (item == null || item.state != IntelState.Waiting || item.isWithGuard) continue;
             Vector3 place = item.Middle;
             if (Vector3.Distance(head, place) > range) continue;
             float angle = Vector3.Angle(eye.forward, place - eye.position);

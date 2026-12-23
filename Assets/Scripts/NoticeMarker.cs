@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// The triangle above a soldier who looks at Bond and is not sure yet. It is yellow and fills with red from its tip upwards;
+/// The triangle above a soldier or a searchlight that looks at Bond and is not sure yet. It is yellow and fills with red from its tip upwards;
 /// when it is all red Bond is seen. When Bond gets out of sight it empties again. The riser grows with the fullest triangle
 /// and has its loudest moment exactly when Bond is seen. The filling itself is Notice in EnemyGuard.
 /// Every reference is assigned in the Inspector.
@@ -67,6 +67,10 @@ public class NoticeMarker : MonoBehaviour
             {
                 if (guard != null && !guard.IsDown && guard.seesBond && guard.notice > 0f) secondsLeft = Mathf.Min(secondsLeft, guard.NoticeSecondsLeft);
             }
+            foreach (SearchlightSeeker searchlight in alarm.searchlights)
+            {
+                if (searchlight != null && searchlight.seesBond && searchlight.notice > 0f) secondsLeft = Mathf.Min(secondsLeft, searchlight.NoticeSecondsLeft);
+            }
         }
 
         float loudness = riserVolume * (alarm.sounds != null ? alarm.sounds.masterVolume : 1f);
@@ -98,11 +102,19 @@ public class NoticeMarker : MonoBehaviour
         float scale = Screen.height / 1080f;
         foreach (EnemyGuard guard in alarm.guards)
         {
-            if (guard == null || guard.IsDown || guard.notice <= 0f) continue;
-            Vector3 screen = viewCamera.WorldToScreenPoint(guard.transform.position + Vector3.up * height);
-            if (screen.z > 0f) Draw(new Vector2(screen.x, Screen.height - screen.y), Mathf.Clamp01(guard.notice), scale);
+            if (guard != null && !guard.IsDown && guard.notice > 0f) DrawAt(guard.transform.position + Vector3.up * height, guard.notice, scale);
+        }
+        foreach (SearchlightSeeker searchlight in alarm.searchlights)
+        {
+            if (searchlight != null && searchlight.notice > 0f) DrawAt(searchlight.head.position + Vector3.up * 1.2f, searchlight.notice, scale);
         }
         GUI.color = Color.white;
+    }
+
+    private void DrawAt(Vector3 place, float notice, float scale)
+    {
+        Vector3 screen = viewCamera.WorldToScreenPoint(place);
+        if (screen.z > 0f) Draw(new Vector2(screen.x, Screen.height - screen.y), Mathf.Clamp01(notice), scale);
     }
 
     // The tip points at the soldier. Red covers the lower part of the same picture.

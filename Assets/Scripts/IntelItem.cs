@@ -25,6 +25,8 @@ public class IntelItem : MonoBehaviour
     public IntelState state = IntelState.Waiting;
     [Tooltip("Kamyona yüklendi (PrisonTruck). Bond onu kamyondan da alabilir.")]
     public bool isOnTruck;
+    [Tooltip("Bir asker onu kamyona taşıyor. Bond bu sırada alamaz.")]
+    public bool isWithGuard;
 
     private bool wasPulled;
     private Vector3 startPosition;
@@ -54,15 +56,31 @@ public class IntelItem : MonoBehaviour
     {
         if (state != IntelState.Waiting) return false;
         state = IntelState.Burnt;
+        isWithGuard = false;
         if (visual != null) visual.SetActive(false);
         if (comicWords != null) comicWords.Show(burnWord, transform.position + Vector3.up * 0.5f);
         return true;
     }
 
+    /// <summary>A soldier takes it. TruckCarrier moves it from now on.</summary>
+    public void GiveToGuard()
+    {
+        isWithGuard = true;
+        if (body != null) body.enabled = false;
+    }
+
+    /// <summary>He put it down here.</summary>
+    public void LeaveGuard(Vector3 place, Quaternion rotation)
+    {
+        isWithGuard = false;
+        if (body != null) body.enabled = true;
+        transform.SetPositionAndRotation(place, rotation);
+    }
+
     /// <summary>It lies behind the truck, and Bond can still take it (PrisonTruck).</summary>
     public void PutOnTruck(Transform slot)
     {
-        transform.SetPositionAndRotation(slot.position, slot.rotation);
+        LeaveGuard(slot.position, slot.rotation);
         isOnTruck = true;
     }
 
@@ -71,6 +89,7 @@ public class IntelItem : MonoBehaviour
     {
         state = IntelState.TakenAway;
         isOnTruck = false;
+        isWithGuard = false;
         if (visual != null) visual.SetActive(false);
     }
 
@@ -97,7 +116,7 @@ public class IntelItem : MonoBehaviour
     public void ResetItem()
     {
         PutBack();
-        transform.SetPositionAndRotation(homePosition, homeRotation);
+        LeaveGuard(homePosition, homeRotation);
         isOnTruck = false;
         state = IntelState.Waiting;
         if (visual != null) visual.SetActive(true);

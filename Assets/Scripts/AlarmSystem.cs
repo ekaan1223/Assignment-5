@@ -32,6 +32,8 @@ public class AlarmSystem : MonoBehaviour
     public SubtitleScreen subtitles;
     [Tooltip("Bütün askerler.")]
     public List<EnemyGuard> guards = new List<EnemyGuard>();
+    [Tooltip("Bond'u görebilen projektörler. Alarmda hepsi ona döner.")]
+    public List<SearchlightSeeker> searchlights = new List<SearchlightSeeker>();
     [Tooltip("Bütün rehineler.")]
     public List<Hostage> hostages = new List<Hostage>();
     [Tooltip("Bütün belgeler.")]
@@ -64,6 +66,9 @@ public class AlarmSystem : MonoBehaviour
     public int maxChasers = 3;
     [Tooltip("Bundan uzaktaki asker kovalamaya katılmaz (metre).")]
     public float chaseRange = 25f;
+
+    [Tooltip("Bond gözlerinin önünde saklanırsa, ona bu kadar yakın bir engel (kutu, siper) onu gizlemez (metre).")]
+    public float coverDepth = 2.5f;
 
     [Header("Shouts (alt yazı)")]
     public string shoutSpeaker = "Asker";
@@ -177,6 +182,7 @@ public class AlarmSystem : MonoBehaviour
             return;
         }
         if (guards.Count == 0 || guards.Contains(null)) Debug.LogWarning("AlarmSystem: Guards listesi boş ya da içinde boş satır var.", this);
+        if (searchlights.Count == 0 || searchlights.Contains(null)) Debug.LogWarning("AlarmSystem: Searchlights listesi boş ya da içinde boş satır var.", this);
         if (hostages.Count == 0 || hostages.Contains(null)) Debug.LogWarning("AlarmSystem: Hostages listesi boş ya da içinde boş satır var.", this);
         if (documents.Contains(null)) Debug.LogWarning("AlarmSystem: Documents listesinde boş satır var.", this);
         if (subtitles == null) Debug.LogWarning("AlarmSystem: Subtitles boş, askerlerin bağırışı görünmez.", this);
@@ -186,15 +192,37 @@ public class AlarmSystem : MonoBehaviour
         if (sounds == null) Debug.LogWarning("AlarmSystem: Sounds boş, vurulunca ses çalmaz.", this);
     }
 
-    /// <summary>Behind a purple box, on the way there or on a purple ledge nobody sees Bond.</summary>
-    public bool IsBondVisible()
+    /// <summary>Behind a box, on the way there or on a ledge.</summary>
+    public bool IsBondHidden
     {
-        if (!isRunning || health.isDead) return false;
-        bool isHidden = interaction.IsGoingToHide || interaction.IsHiding || (interaction.state == InteractionState.Hanging && !interaction.hangsOnPlatform);
-        return !isHidden;
+        get { return interaction.IsGoingToHide || interaction.IsHiding || (interaction.state == InteractionState.Hanging && !interaction.hangsOnPlatform); }
     }
 
-    /// <summary>A soldier sees Bond. The first one starts the alarm, and all the others hear it.</summary>
+    /// <summary>Nobody sees a hidden Bond, except who was looking at him in an alarm when he hid ("sawHim").</summary>
+    public bool CanBeSeen(bool sawHim)
+    {
+        if (!isRunning || health.isDead) return false;
+        return !IsBondHidden || (isAlert && sawHim);
+    }
+
+    public Vector3 BondChest
+    {
+        get { return player.transform.position + Vector3.up * (player.controller.height * player.transform.localScale.y * 0.7f); }
+    }
+
+    /// <summary>No wall and no smoke between these eyes and Bond, at this share of his height. The cover he hid behind in front of these eyes does not count.</summary>
+    public bool HasClearLineToBond(Vector3 eyes, float heightShare, LayerMask layers)
+    {
+        // The player gets lower when he crouches, so low walls cover him.
+        Transform bond = player.transform;
+        Vector3 goal = bond.position + Vector3.up * (player.controller.height * bond.localScale.y * heightShare);
+        if (DistanceToSmoke(eyes, goal) < Mathf.Infinity) return false;
+        RaycastHit hit;
+        if (!Physics.Linecast(eyes, goal, out hit, layers, QueryTriggerInteraction.Ignore)) return true;
+        return hit.transform.IsChildOf(bond) || (IsBondHidden && Vector3.Distance(hit.point, goal) < coverDepth);
+    }
+
+    /// <summary>A soldier sees Bond, or a searchlight (null). The first one starts the alarm, and all the others hear it.</summary>
     public void ReportBond(EnemyGuard guard)
     {
         lastSeenPosition = player.transform.position;
@@ -207,9 +235,25 @@ public class AlarmSystem : MonoBehaviour
         chaserTimer = 0f;
         PlanLosses();
         if (alarmLights != null) alarmLights.SetActive(true);
-        Shout(guard, alarmShouts);
-        PlayFrom(guard, alarmVoices);
+        if (guard == null) guard = NearestGuard(lastSeenPosition);
+        if (guard != null)
+        {
+            Shout(guard, alarmShouts);
+            PlayFrom(guard, alarmVoices);
+        }
         if (sounds != null) sounds.SetAlarm(true);
+    }
+
+    // The soldier who shouts when a searchlight found Bond.
+    private EnemyGuard NearestGuard(Vector3 place)
+    {
+        EnemyGuard nearest = null;
+        foreach (EnemyGuard guard in guards)
+        {
+            if (guard == null || !guard.isActiveAndEnabled || guard.IsDown) continue;
+            if (nearest == null || (guard.transform.position - place).sqrMagnitude < (nearest.transform.position - place).sqrMagnitude) nearest = guard;
+        }
+        return nearest;
     }
 
     // ---------- Watch out ----------
@@ -355,6 +399,10 @@ public class AlarmSystem : MonoBehaviour
         foreach (EnemyGuard guard in guards)
         {
             if (guard != null) guard.BackToStart();
+        }
+        foreach (SearchlightSeeker searchlight in searchlights)
+        {
+            if (searchlight != null) searchlight.Forget();
         }
     }
 

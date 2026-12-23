@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 /// Bond is dead: blood runs down the screen like in the old Bond films, M talks to him with subtitles, then Replay or Quit.
 /// Whoever sees that Bond is dead calls Ask every frame; it answers true once, when the player chose Replay, and the caller
 /// starts again at his own place (MissionManager: landing place or castle entrance, SkydiveIntro: the fall).
-/// The same screen with other texts, without blood and with its own voices is the Mission Failed screen.
+/// The same screen with other texts, without blood and with its own voices also ends a failed, a partly complete and a
+/// complete mission.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class DeathScreen : MonoBehaviour
@@ -22,9 +23,9 @@ public class DeathScreen : MonoBehaviour
     public Texture2D bloodEdge;
 
     [Header("M's voice (Kaan kaydedecek)")]
-    [Tooltip("M'in ses kayıtları. Birden fazlaysa her ölümde rastgele biri çalar.")]
+    [Tooltip("M'in ses kayıtları. Sırası Voice Texts ile aynı: Element 0 ilk yazının kaydı. Eksik olan yazı sessiz çıkar.")]
     public SoundSet voices = new SoundSet();
-    [Tooltip("Alt yazılar. Sırası Voices > Clips ile aynı: Element 0 ilk kaydın yazısı. Kayıt yokken Element 0 çıkar.")]
+    [Tooltip("M'in sözleri. Ekran her açıldığında rastgele biri gelir, iki kez üst üste aynısı gelmez.")]
     [TextArea(2, 5)] public List<string> voiceTexts = new List<string> { "Bond? Bond, cevap ver! BOOOND!" };
     public string speaker = "M";
     [Tooltip("Kan inmeye başladıktan kaç saniye sonra konuşur.")]
@@ -53,6 +54,7 @@ public class DeathScreen : MonoBehaviour
     public int buttonFontSize = 24;
     public int subtitleFontSize = 26;
     public Vector2 buttonSize = new Vector2(280f, 56f);
+    public Color titleColor = Color.white;
     public Color buttonColor = new Color(0.1f, 0.1f, 0.1f, 0.9f);
     public Color selectedColor = new Color(1f, 0.85f, 0.1f, 1f);
 
@@ -66,6 +68,7 @@ public class DeathScreen : MonoBehaviour
 
     private bool isReplayChosen;
     private bool hasSpoken;
+    private int lastVoice = -1;
     private string subtitle = "";
     private float subtitleLeft;
     private Vector2 lastMouse;
@@ -124,8 +127,12 @@ public class DeathScreen : MonoBehaviour
     private void Speak()
     {
         hasSpoken = true;
-        AudioClip voice = voices.Next();
-        int number = voice != null ? voices.clips.IndexOf(voice) : 0;
+        int count = Mathf.Max(voiceTexts.Count, voices.clips.Count);
+        if (count == 0) return;
+        int number = Random.Range(0, count);
+        if (number == lastVoice) number = (number + 1) % count;
+        lastVoice = number;
+        AudioClip voice = number < voices.clips.Count ? voices.clips[number] : null;
         subtitle = number < voiceTexts.Count ? voiceTexts[number] : "";
         subtitleLeft = voice != null ? voice.length + 0.5f : textTime;
         if (voice != null && sounds != null) sounds.PlayTalk(voice, voices.volume);
@@ -202,7 +209,7 @@ public class DeathScreen : MonoBehaviour
 
         if (timer >= menuDelay)
         {
-            DrawText(new Rect(0f, Screen.height * 0.24f, Screen.width, titleFontSize * 2f), title, titleFontSize, Color.white);
+            DrawText(new Rect(0f, Screen.height * 0.24f, Screen.width, titleFontSize * 2f), title, titleFontSize, titleColor);
             if (note != "") DrawText(new Rect(0f, Screen.height * 0.24f + titleFontSize * 1.9f, Screen.width, 40f), note, 22, Color.white);
             DrawButton(0, replayText);
             DrawButton(1, quitText);

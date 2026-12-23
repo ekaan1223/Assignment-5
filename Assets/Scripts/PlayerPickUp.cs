@@ -182,17 +182,18 @@ public class PlayerPickUp : MonoBehaviour
         }
     }
 
+    // What stands behind the truck can be taken only while nobody has seen Bond.
     private void FindNearest()
     {
         float best = range;
         foreach (IntelItem item in alarm.documents)
         {
-            if (item != null && item.state == IntelState.Waiting && IsInReach(item.transform.position, ref best)) nearIntel = item;
+            if (item != null && item.state == IntelState.Waiting && !item.isWithGuard && !(item.isOnTruck && alarm.isAlert) && IsInReach(item.transform.position, ref best)) nearIntel = item;
         }
         if (nearIntel != null || carried != null) return;
         foreach (Hostage hostage in alarm.hostages)
         {
-            if (hostage != null && (hostage.state == HostageState.Captive || hostage.state == HostageState.WaitingForRope) && IsInReach(hostage.transform.position, ref best)) nearHostage = hostage;
+            if (hostage != null && !hostage.isWithGuard && !(hostage.isOnTruck && alarm.isAlert) && (hostage.state == HostageState.Captive || hostage.state == HostageState.WaitingForRope) && IsInReach(hostage.transform.position, ref best)) nearHostage = hostage;
         }
     }
 

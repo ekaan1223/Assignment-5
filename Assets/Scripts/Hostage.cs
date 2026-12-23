@@ -12,8 +12,8 @@ public enum HostageState
 
 /// <summary>
 /// A prisoner. Bond picks him up with E and carries him to a drop point (PlayerPickUp). There he is safe and waits until Bond
-/// calls the rope (ExtractionRope), which pulls him up: from then on he is rescued.
-/// the AlarmSystem kills him during the countdown, but not while Bond carries him.
+/// calls the rope (ExtractionRope), which pulls him up: from then on he is rescued. Soldiers can carry him to the truck
+/// (TruckCarrier). The AlarmSystem kills him during the countdown, but not while Bond carries him.
 /// </summary>
 public class Hostage : MonoBehaviour
 {
@@ -33,6 +33,8 @@ public class Hostage : MonoBehaviour
     public HostageState state = HostageState.Captive;
     [Tooltip("Kamyona yüklendi (PrisonTruck). Bond onu kamyondan da alabilir.")]
     public bool isOnTruck;
+    [Tooltip("Bir asker onu kamyona taşıyor. Bond bu sırada alamaz.")]
+    public bool isWithGuard;
 
     private Vector3 homePosition;
     private Quaternion homeRotation;
@@ -54,6 +56,7 @@ public class Hostage : MonoBehaviour
     public void PutDown(Vector3 ground, float yaw)
     {
         state = HostageState.Captive;
+        isWithGuard = false;
         transform.SetPositionAndRotation(ground + Vector3.up * middleHeight, Quaternion.Euler(0f, yaw, 0f));
         if (body != null) body.enabled = true;
     }
@@ -78,6 +81,13 @@ public class Hostage : MonoBehaviour
         if (visual != null) visual.SetActive(false);
     }
 
+    /// <summary>A soldier lifts him. TruckCarrier moves him from now on, and PutDown ends it.</summary>
+    public void GiveToGuard()
+    {
+        isWithGuard = true;
+        if (body != null) body.enabled = false;
+    }
+
     /// <summary>He stands behind the truck, still a captive: Bond can take him from there (PrisonTruck).</summary>
     public void PutOnTruck(Transform slot)
     {
@@ -90,6 +100,7 @@ public class Hostage : MonoBehaviour
     {
         state = HostageState.TakenAway;
         isOnTruck = false;
+        isWithGuard = false;
         if (body != null) body.enabled = false;
         Vanish();
     }
@@ -99,6 +110,7 @@ public class Hostage : MonoBehaviour
     {
         if (state != HostageState.Captive) return false;
         state = HostageState.Dead;
+        isWithGuard = false;
         if (visual != null) visual.SetActive(false);
         if (comicWords != null) comicWords.Show(killWord, transform.position + Vector3.up);
         return true;
@@ -108,6 +120,7 @@ public class Hostage : MonoBehaviour
     {
         state = HostageState.Captive;
         isOnTruck = false;
+        isWithGuard = false;
         transform.SetPositionAndRotation(homePosition, homeRotation);
         if (body != null) body.enabled = true;
         if (visual != null) visual.SetActive(true);

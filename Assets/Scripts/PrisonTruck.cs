@@ -11,9 +11,9 @@ public enum TruckState
 }
 
 /// <summary>
-/// The time limit of the whole mission. A truck stands in the castle. After a while the hostages and documents that Bond has not
-/// taken yet appear right behind it, one by one, the furthest from him first and never one right beside him. He can still take them
-/// there. When the time is over the truck drives away with the rest in a short scene. Then the mission is lost, but Bond
+/// The time limit of the whole mission. A truck stands in front of the castle. Two soldiers (TruckCarrier) carry hostages and
+/// documents out of the castle and put them behind it, one by one. Bond can take them back from there while nobody has seen him.
+/// When the time is over the truck drives away with all that is left in a short scene. Then the mission is lost, but Bond
 /// can still extract himself (MissionManager). MissionManager starts it and starts it again.
 /// Every reference is assigned in the Inspector.
 /// </summary>
@@ -30,6 +30,10 @@ public class PrisonTruck : MonoBehaviour
     public List<Transform> hostageSlots = new List<Transform>();
     [Tooltip("Belgelerin durduğu yerler, arka kapağın dibinde. Sırası AlarmSystem > Documents ile aynı.")]
     public List<Transform> documentSlots = new List<Transform>();
+    [Tooltip("Taşıyan askerlerin geldiği yer: rehinelerin durduğu yerlerin hemen arkası.")]
+    public Transform unloadPlace;
+    [Tooltip("Kaleden kamyona taşıyan askerler.")]
+    public List<TruckCarrier> carriers = new List<TruckCarrier>();
     [Tooltip("Kamyonun giderken geçtiği noktalar, sırayla.")]
     public List<Transform> route = new List<Transform>();
     [Tooltip("Ara sahnede kameranın durduğu yer. Kamera kamyonu takip ederek döner.")]
@@ -45,10 +49,8 @@ public class PrisonTruck : MonoBehaviour
     [Header("Time (saniye)")]
     [Tooltip("Görevin süresi. Bond yere inince (ya da yeniden başlayınca) başlar. 600 = 10 dakika.")]
     public float timeLimit = 600f;
-    [Tooltip("Yükleme bu kadar saniye sonra başlar, sonra kalan süreye eşit dağılır.")]
-    public float loadDelay = 240f;
-    [Tooltip("Bond'a bundan yakın olan rehine ya da belge yüklenmez, sıra başkasına geçer (metre).")]
-    public float bondDistance = 10f;
+    [Tooltip("Askerler taşımaya bu kadar saniye sonra başlar.")]
+    public float loadDelay = 60f;
 
     [Header("Scene")]
     [Tooltip("Motor çalıştıktan kaç saniye sonra hareket eder.")]
@@ -71,7 +73,6 @@ public class PrisonTruck : MonoBehaviour
     [Header("State (oyun sırasında izlemek için)")]
     public TruckState state = TruckState.Off;
     public float timeLeft;
-    public float nextLoad;
     public int loaded;
 
     private Vector3 homePosition;
@@ -86,13 +87,14 @@ public class PrisonTruck : MonoBehaviour
     private void Awake()
     {
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
-        if (alarm == null || cameraRig == null || truck == null || hostageSlots.Count == 0 || documentSlots.Count == 0 || cameraPlace == null
+        if (alarm == null || cameraRig == null || truck == null || hostageSlots.Count == 0 || documentSlots.Count == 0 || cameraPlace == null || unloadPlace == null
             || hostageSlots.Contains(null) || documentSlots.Contains(null) || route.Contains(null))
         {
-            Debug.LogWarning("PrisonTruck: Alarm, Camera Rig, Truck, Hostage Slots, Document Slots, Route ve Camera Place Inspector'dan atanmalı, listelerde boş satır olmamalı. Süre sınırı çalışmaz.", this);
+            Debug.LogWarning("PrisonTruck: Alarm, Camera Rig, Truck, Hostage Slots, Document Slots, Route, Unload Place ve Camera Place Inspector'dan atanmalı, listelerde boş satır olmamalı. Süre sınırı çalışmaz.", this);
             enabled = false;
             return;
         }
+        if (carriers.Count == 0 || carriers.Contains(null)) Debug.LogWarning("PrisonTruck: Carriers listesi boş ya da içinde boş satır var, kamyona kimse bir şey taşımaz.", this);
         if (route.Count == 0) Debug.LogWarning("PrisonTruck: Route boş, kamyon dümdüz gider.", this);
         if (engine == null || engineSound == null) Debug.LogWarning("PrisonTruck: Engine ya da Engine Sound boş, kamyon sessiz gider.", this);
         if (turnOffInScene.Count == 0) Debug.LogWarning("PrisonTruck: Turn Off In Scene boş, Bond ara sahnede de hareket eder.", this);
@@ -112,8 +114,11 @@ public class PrisonTruck : MonoBehaviour
         truck.SetPositionAndRotation(homePosition, homeRotation);
         truck.gameObject.SetActive(true);
         timeLeft = timeLimit;
-        nextLoad = 0f;
         loaded = 0;
+        foreach (TruckCarrier carrier in carriers)
+        {
+            if (carrier != null) carrier.ResetCarrier();
+        }
         state = TruckState.Waiting;
     }
 
@@ -127,73 +132,41 @@ public class PrisonTruck : MonoBehaviour
         if (!alarm.isRunning || (state != TruckState.Waiting && state != TruckState.Loading)) return;
 
         timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
-        if (state == TruckState.Waiting && timeLeft <= timeLimit - loadDelay)
-        {
-            state = TruckState.Loading;
-            nextLoad = Pause();
-        }
-        if (timeLeft <= 0f)
-        {
-            StartScene();
-            return;
-        }
-        if (state != TruckState.Loading) return;
-        nextLoad -= Time.deltaTime;
-        if (nextLoad > 0f) return;
-        LoadFurthest();
-        nextLoad = Pause();
+        if (state == TruckState.Waiting && timeLeft <= timeLimit - loadDelay) state = TruckState.Loading;
+        if (timeLeft <= 0f) StartScene();
     }
 
     // ---------- Loading ----------
 
-    private bool CanLoad(Hostage hostage)
+    /// <summary>The two soldiers carry now.</summary>
+    public bool IsLoading
     {
-        return hostage != null && hostage.state == HostageState.Captive && !hostage.isOnTruck;
+        get { return state == TruckState.Loading; }
     }
 
-    private bool CanLoad(IntelItem document)
+    public bool CanLoad(Hostage hostage)
     {
-        return document != null && document.state == IntelState.Waiting && !document.isOnTruck;
+        return hostage != null && hostage.state == HostageState.Captive && !hostage.isOnTruck && !hostage.isWithGuard;
     }
 
-    // The rest of the time, shared by all that are still to be loaded.
-    private float Pause()
+    public bool CanLoad(IntelItem document)
     {
-        int left = 0;
-        foreach (Hostage hostage in alarm.hostages) if (CanLoad(hostage)) left++;
-        foreach (IntelItem document in alarm.documents) if (CanLoad(document)) left++;
-        return timeLeft / (left + 1);
+        return document != null && document.state == IntelState.Waiting && !document.isOnTruck && !document.isWithGuard;
     }
 
-    private void LoadFurthest()
+    /// <summary>One of the soldiers is already on his way to it.</summary>
+    public bool IsTaken(Component target)
     {
-        Vector3 bond = alarm.player.transform.position;
-        float best = bondDistance;
-        Hostage hostage = null;
-        IntelItem document = null;
-        foreach (Hostage other in alarm.hostages)
-        {
-            if (!CanLoad(other) || Vector3.Distance(other.transform.position, bond) <= best) continue;
-            best = Vector3.Distance(other.transform.position, bond);
-            hostage = other;
-        }
-        foreach (IntelItem other in alarm.documents)
-        {
-            if (!CanLoad(other) || Vector3.Distance(other.transform.position, bond) <= best) continue;
-            best = Vector3.Distance(other.transform.position, bond);
-            document = other;
-        }
-        if (document != null) Load(document);
-        else if (hostage != null) Load(hostage);
+        return carriers.Exists(carrier => carrier != null && !carrier.guard.IsDown && carrier.HasTarget(target));
     }
 
-    private void Load(Hostage hostage)
+    public void Load(Hostage hostage)
     {
         hostage.PutOnTruck(HostageSlot(hostage));
         loaded++;
     }
 
-    private void Load(IntelItem document)
+    public void Load(IntelItem document)
     {
         document.PutOnTruck(DocumentSlot(document));
         loaded++;

@@ -16,7 +16,7 @@ public enum MissionState
 /// No health left (DeathScreen) or all hostages dead: it fails and starts again at the castle entrance, not in the plane.
 /// Before Bond has reached the castle it starts again where he landed.
 /// Bond gathers hostages at the drop points and calls the rope for each of them (PlayerPickUp). The mission is complete when
-/// he has extracted at least one and then extracts himself; the last screen shows how many are out. When the time is over and
+/// he has extracted at least one and then extracts himself: fully with all hostages and all documents, else partly. When the time is over and
 /// the truck has left (PrisonTruck) he can still extract himself, but the mission has failed.
 /// Every reference is assigned in the Inspector.
 /// </summary>
@@ -39,6 +39,10 @@ public class MissionManager : MonoBehaviour
     public DeathScreen deathScreen;
     [Tooltip("Görev başarısız olunca açılan ekran (kansız Death Screen, kendi sesleriyle). Boşsa sade ekran çıkar.")]
     public DeathScreen failScreen;
+    [Tooltip("Bond bir kısmını kurtarıp çıkınca açılan ekran. Boşsa sade ekran çıkar.")]
+    public DeathScreen partialScreen;
+    [Tooltip("Bond bütün rehineleri ve belgeleri alıp çıkınca açılan ekran. Boşsa sade ekran çıkar.")]
+    public DeathScreen completeScreen;
     [Tooltip("Görevin süresi ve kamyon. Boşsa süre sınırı yok.")]
     public PrisonTruck truck;
     [Tooltip("Kaleye ulaştıktan sonra kaybedince buradan başlar (kalenin girişi).")]
@@ -58,6 +62,7 @@ public class MissionManager : MonoBehaviour
     [Tooltip("Hedef yazısı inişten sonra bu kadar saniye görünür.")]
     public float objectiveTime = 10f;
     public string completeTitle = "MISSION COMPLETE";
+    public string partialTitle = "MISSION PARTLY COMPLETE";
     public string deadTitle = "BOND IS DOWN";
     public string failedTitle = "MISSION FAILED";
     [Tooltip("Kamyon gittikten sonraki hedef.")]
@@ -103,6 +108,7 @@ public class MissionManager : MonoBehaviour
         if (subtitles == null) Debug.LogWarning("MissionManager: Subtitles boş.", this);
         if (deathScreen == null) Debug.LogWarning("MissionManager: Death Screen boş, Bond ölünce sade ekran çıkar.", this);
         if (failScreen == null) Debug.LogWarning("MissionManager: Fail Screen boş, görev başarısız olunca sade ekran çıkar.", this);
+        if (partialScreen == null || completeScreen == null) Debug.LogWarning("MissionManager: Partial Screen ya da Complete Screen boş, görev bitince sade ekran çıkar.", this);
         if (truck == null) Debug.LogWarning("MissionManager: Truck boş, görevin süre sınırı yok.", this);
         if (weapons == null) Debug.LogWarning("MissionManager: Weapons boş, yeniden başlayınca susturucu yenilenmez.", this);
         if (forestRestartPoint == null || castleLine == null)
@@ -128,23 +134,17 @@ public class MissionManager : MonoBehaviour
             if (!reachedCastle) reachedCastle = Vector3.Dot(player.transform.position - castleLine.position, castleLine.forward) > 0f;
             pickUp.canLeaveAlone = IsTruckGone;
             if (health.isDead) End(MissionState.Failed, deadTitle);
-            else if (pickUp.wantsToLeave) End(IsTruckGone ? MissionState.Failed : MissionState.Complete, IsTruckGone ? failedTitle : completeTitle);
+            else if (pickUp.wantsToLeave) End(IsTruckGone ? MissionState.Failed : MissionState.Complete, IsTruckGone ? failedTitle : IsAllDone ? completeTitle : partialTitle);
             else if (hostagesAlive == 0 && hostagesRescued == 0 && !IsTruckGone) End(MissionState.Failed, hostagesDeadTitle);
             return;
         }
 
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null || AudioListener.pause) return;
-        if (LostScreen != null)
-        {
-            if (LostScreen.Ask()) Restart();
-            return;
-        }
-        if (keyboard[continueKey].wasPressedThisFrame)
-        {
-            if (state == MissionState.Failed) Restart();
-            else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
+        bool goesOn = EndScreen != null ? EndScreen.Ask() : keyboard[continueKey].wasPressedThisFrame;
+        if (!goesOn) return;
+        if (state == MissionState.Failed) Restart();
+        else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private bool IsTruckGone
@@ -152,10 +152,18 @@ public class MissionManager : MonoBehaviour
         get { return truck != null && truck.state == TruckState.Gone; }
     }
 
-    // Bond himself is dead, or only the mission is lost.
-    private DeathScreen LostScreen
+    private bool IsAllDone
     {
-        get { return state != MissionState.Failed ? null : health.isDead ? deathScreen : failScreen; }
+        get { return hostagesRescued == alarm.hostages.Count && intelCollected == alarm.documents.Count; }
+    }
+
+    private DeathScreen EndScreen
+    {
+        get
+        {
+            if (state == MissionState.Complete) return IsAllDone ? completeScreen : partialScreen;
+            return state != MissionState.Failed ? null : health.isDead ? deathScreen : failScreen;
+        }
     }
 
     private void Count()
@@ -191,10 +199,10 @@ public class MissionManager : MonoBehaviour
     {
         state = result;
         title = text;
-        if (failScreen != null)
+        if (EndScreen != null && EndScreen != deathScreen)
         {
-            failScreen.title = text;
-            failScreen.note = hostagesText + ":  " + hostagesRescued + " / " + alarm.hostages.Count + "     " + intelText + ":  " + intelCollected + " / " + alarm.documents.Count;
+            EndScreen.title = text;
+            EndScreen.note = hostagesText + ":  " + hostagesRescued + " / " + alarm.hostages.Count + "     " + intelText + ":  " + intelCollected + " / " + alarm.documents.Count;
         }
         alarm.isRunning = false; // the soldiers stop
         if (alarm.sounds != null) alarm.sounds.SetAlarm(false);
@@ -249,7 +257,7 @@ public class MissionManager : MonoBehaviour
 
     private void OnGUI()
     {
-        if (state == MissionState.NotStarted || LostScreen != null) return;
+        if (state == MissionState.NotStarted || EndScreen != null) return;
 
         if (textStyle == null)
         {

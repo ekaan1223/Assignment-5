@@ -27,7 +27,7 @@ public enum GuardHitZone
 /// <summary>
 /// One soldier. He walks his PatrolRoute (without a route he stands at his post), looks for Bond and tells the AlarmSystem.
 /// He sees Bond when he is near enough, in front of him and not behind a wall. Hidden behind a purple box or hanging on a
-/// purple ledge, on the way behind a box and in smoke Bond is not seen; crouching or high above him he is seen less.
+/// purple ledge, on the way behind a box and in smoke Bond is not seen, unless this soldier was looking at him in an alarm; crouching or high above him he is seen less.
 /// He walks to noises, notices comrades who lie on the ground, and can be put to sleep, shot or taken down from behind.
 /// On alert the nearest soldiers chase and shoot, the others watch their posts.
 /// Every reference is assigned in the Inspector.
@@ -45,6 +45,8 @@ public class EnemyGuard : MonoBehaviour
     public AudioSource voice;
     [Tooltip("Bu askerin mermi izi (Bullet Tracer). Boşsa mermisi görünmez.")]
     public BulletTracer tracer;
+    [Tooltip("Kamyona eşya taşıyan askerde dolu (Truck Carrier). Diğerlerinde boş.")]
+    public TruckCarrier carrier;
 
     [Header("Patrol")]
     [Tooltip("Rotaya kaçıncı noktadan başlıyor (0 = ilk). Aynı rotadaki iki askeri ayırmak için.")]
@@ -391,7 +393,7 @@ public class EnemyGuard : MonoBehaviour
 
     private bool CanSeeBond()
     {
-        if (!alarm.IsBondVisible()) return false;
+        if (!alarm.CanBeSeen(seesBond)) return false; // seesBond is still the answer of the last look
 
         Transform bond = alarm.player.transform;
         float distance = CurrentViewDistance;
@@ -402,19 +404,9 @@ public class EnemyGuard : MonoBehaviour
         bool veryNear = flat.magnitude < CurrentNearDistance;
         if (!veryNear && Vector3.Angle(transform.forward, flat) > viewAngle * 0.5f) return false;
 
-        // The head or the chest is enough. The player gets lower when he crouches, so low walls cover him.
-        float bodyHeight = alarm.player.controller.height * bond.localScale.y;
-        return HasClearLine(bond, bodyHeight * 0.9f) || HasClearLine(bond, bodyHeight * 0.55f);
-    }
-
-    private bool HasClearLine(Transform bond, float height)
-    {
-        RaycastHit hit;
+        // The head or the chest is enough.
         Vector3 eyes = transform.position + Vector3.up * eyeHeight;
-        Vector3 goal = bond.position + Vector3.up * height;
-        if (alarm.DistanceToSmoke(eyes, goal) < Mathf.Infinity) return false;
-        if (!Physics.Linecast(eyes, goal, out hit, sightLayers, QueryTriggerInteraction.Ignore)) return true;
-        return hit.transform.IsChildOf(bond);
+        return alarm.HasClearLineToBond(eyes, 0.9f, sightLayers) || alarm.HasClearLineToBond(eyes, 0.55f, sightLayers);
     }
 
     // A comrade on the ground, whom nobody has found yet.
@@ -636,6 +628,7 @@ public class EnemyGuard : MonoBehaviour
 
     private void Patrol()
     {
+        if (carrier != null && carrier.Work()) return;
         if (route == null)
         {
             if (!WalkTo(homePosition, PatrolSpeed())) return;
@@ -767,21 +760,16 @@ public class EnemyGuard : MonoBehaviour
         float distance = Vector3.Distance(transform.position, bond.position);
         float chance = Mathf.Lerp(hitChanceNear, hitChanceFar, distance / Mathf.Max(0.1f, viewDistance * alertViewMultiplier));
         bool isHit = Random.value <= chance && !alarm.isBondSafe;
-        if (tracer != null) tracer.Fire(isHit ? BondChest() : MissPlace());
+        if (tracer != null) tracer.Fire(isHit ? alarm.BondChest : MissPlace());
         if (isHit) alarm.HurtBond(damage);
-    }
-
-    private Vector3 BondChest()
-    {
-        return alarm.player.transform.position + Vector3.up * (alarm.player.controller.height * alarm.player.transform.localScale.y * 0.7f);
     }
 
     // Close past Bond, on to the next wall.
     private Vector3 MissPlace()
     {
         Vector3 eyes = transform.position + Vector3.up * eyeHeight;
-        Vector3 side = Vector3.Cross(Vector3.up, BondChest() - eyes).normalized * (Random.value < 0.5f ? -1f : 1f);
-        Vector3 beside = BondChest() + side * Random.Range(0.5f, 1.1f) + Vector3.up * Random.Range(-0.2f, 0.5f);
+        Vector3 side = Vector3.Cross(Vector3.up, alarm.BondChest - eyes).normalized * (Random.value < 0.5f ? -1f : 1f);
+        Vector3 beside = alarm.BondChest + side * Random.Range(0.5f, 1.1f) + Vector3.up * Random.Range(-0.2f, 0.5f);
         Vector3 way = (beside - eyes).normalized;
         RaycastHit hit;
         if (Physics.Raycast(beside, way, out hit, 20f, sightLayers, QueryTriggerInteraction.Ignore)) return hit.point;
@@ -789,6 +777,12 @@ public class EnemyGuard : MonoBehaviour
     }
 
     // ---------- Movement ----------
+
+    /// <summary>TruckCarrier walks him with it. Returns true when he is there.</summary>
+    public bool GoTo(Vector3 place, float speed)
+    {
+        return WalkTo(place, speed);
+    }
 
     // Returns true when he is there.
     private bool WalkTo(Vector3 place, float speed)
