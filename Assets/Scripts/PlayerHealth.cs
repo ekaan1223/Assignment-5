@@ -9,6 +9,8 @@ public class PlayerHealth : MonoBehaviour
     public float maxHealth = 100f;
     [Tooltip("Bir hasardan sonra yeni hasar alınmayan süre (saniye).")]
     public float safeTime = 0.8f;
+    [Tooltip("Bond bu yükseklikten (dünya Y, metre) aşağı düşerse ölür: haritanın dışına düşünce sonsuza kadar düşmesin.")]
+    public float lowestHeight = -80f;
 
     [Header("Look")]
     public Vector2 barSize = new Vector2(260f, 18f);
@@ -59,6 +61,11 @@ public class PlayerHealth : MonoBehaviour
     private void Update()
     {
         safeTimeLeft = Mathf.Max(0f, safeTimeLeft - Time.deltaTime);
+        if (!isDead && transform.position.y < lowestHeight)
+        {
+            safeTimeLeft = 0f;
+            TakeDamage(maxHealth); // the mission fails and starts again from the restart point
+        }
         hitAmount = Mathf.MoveTowards(hitAmount, 0f, Time.deltaTime / Mathf.Max(0.01f, hitTime));
     }
 

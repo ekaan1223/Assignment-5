@@ -9,7 +9,7 @@ using UnityEngine;
 /// </summary>
 public static class SetupDeathScreen
 {
-    static string bloodPath = "Assets/ImportedAssets/UI/UI_BloodEdge_01a.png";
+    static string bloodPath = "Assets/ImportedAssets/UI/T_UI_BloodEdge_01a_C.png";
     static string placeName = "SM_SpyMarker_LearnedWayDungeon_01a";
 
     [MenuItem("POW/Setup Death Screen")]
