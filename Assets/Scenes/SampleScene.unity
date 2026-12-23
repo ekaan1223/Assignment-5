@@ -4198,7 +4198,7 @@ AudioSource:
   m_GameObject: {fileID: 14910548}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -10013,7 +10013,7 @@ AudioSource:
   m_GameObject: {fileID: 37535987}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -10475,18 +10475,27 @@ MonoBehaviour:
   - {fileID: 1612260975}
   - {fileID: 975011630}
   - {fileID: 857591261}
+  soundOptions: {fileID: 1432325268}
   pauseKey: 60
   title: PAUSED
   resumeText: RESUME
+  optionsText: OPTIONS
   restartText: RESTART
   quitText: QUIT
+  backText: BACK
+  sliderTexts:
+  - VFX
+  - VOICE LINES
+  - MUSIC
   titleFontSize: 48
   buttonFontSize: 24
   buttonSize: {x: 280, y: 56}
+  sliderSize: {x: 360, y: 16}
   backgroundColor: {r: 0, g: 0, b: 0, a: 0.65}
   buttonColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.9}
   selectedColor: {r: 1, g: 0.85, b: 0.1, a: 1}
   isPaused: 0
+  isInOptions: 0
   selected: 0
 --- !u!4 &39185360
 Transform:
@@ -15715,7 +15724,7 @@ AudioSource:
   m_GameObject: {fileID: 64714859}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -29842,6 +29851,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &83937185
 GameObject:
   m_ObjectHideFlags: 0
@@ -30395,7 +30405,7 @@ AudioSource:
   m_GameObject: {fileID: 85428998}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -71647,6 +71657,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &188237905
 GameObject:
   m_ObjectHideFlags: 0
@@ -77536,6 +77547,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &211151657
 GameObject:
   m_ObjectHideFlags: 0
@@ -121698,6 +121710,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!43 &238580493
 Mesh:
   m_ObjectHideFlags: 0
@@ -126018,6 +126031,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &258344367
 GameObject:
   m_ObjectHideFlags: 0
@@ -133376,7 +133390,7 @@ AudioSource:
   m_GameObject: {fileID: 286090703}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -137900,7 +137914,7 @@ AudioSource:
   m_GameObject: {fileID: 303356932}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -142467,6 +142481,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &324963301
 GameObject:
   m_ObjectHideFlags: 0
@@ -146140,7 +146155,7 @@ AudioSource:
   m_GameObject: {fileID: 340487822}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -147028,6 +147043,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &345198874
 GameObject:
   m_ObjectHideFlags: 0
@@ -165145,6 +165161,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &392494721
 GameObject:
   m_ObjectHideFlags: 0
@@ -178206,7 +178223,7 @@ AudioSource:
   m_GameObject: {fileID: 427144493}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -198765,7 +198782,7 @@ AudioSource:
   m_GameObject: {fileID: 516905066}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -204652,7 +204669,7 @@ AudioSource:
   m_GameObject: {fileID: 537667954}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -215292,7 +215309,7 @@ AudioSource:
   m_GameObject: {fileID: 563578950}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -220230,6 +220247,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &581551139
 GameObject:
   m_ObjectHideFlags: 0
@@ -220850,6 +220868,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!43 &581665491
 Mesh:
   m_ObjectHideFlags: 0
@@ -232516,6 +232535,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &609618605
 GameObject:
   m_ObjectHideFlags: 0
@@ -244102,7 +244122,7 @@ AudioSource:
   m_GameObject: {fileID: 647753116}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300003, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -268386,6 +268406,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &718536886
 GameObject:
   m_ObjectHideFlags: 0
@@ -285966,6 +285987,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1001 &739146096
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -287283,6 +287305,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &745292810
 GameObject:
   m_ObjectHideFlags: 0
@@ -295523,6 +295546,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!114 &768549218 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4487343229766042394, guid: 7297de38b8a5ef9469c9d864518d0b1e, type: 3}
@@ -297216,7 +297240,7 @@ AudioSource:
   m_GameObject: {fileID: 775657720}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -307628,7 +307652,7 @@ AudioSource:
   m_GameObject: {fileID: 831468126}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -310867,6 +310891,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &846619326
 GameObject:
   m_ObjectHideFlags: 0
@@ -311843,6 +311868,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &850922122
 GameObject:
   m_ObjectHideFlags: 0
@@ -312454,7 +312480,7 @@ AudioSource:
   m_GameObject: {fileID: 856103084}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -325138,7 +325164,7 @@ AudioSource:
   m_GameObject: {fileID: 906576557}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300002, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -326751,6 +326777,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &912742389
 GameObject:
   m_ObjectHideFlags: 0
@@ -352928,6 +352955,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1001 &989329777
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -354058,6 +354086,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &993178421
 GameObject:
   m_ObjectHideFlags: 0
@@ -366403,6 +366432,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1052182495 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4636178004110590522, guid: 64a8652ad4758f74597a9b1d429de705, type: 3}
@@ -371432,7 +371462,7 @@ AudioSource:
   m_GameObject: {fileID: 1076959368}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -372180,6 +372210,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1078101180
 GameObject:
   m_ObjectHideFlags: 0
@@ -373156,6 +373187,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1079171437
 GameObject:
   m_ObjectHideFlags: 0
@@ -374287,6 +374319,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1082377510
 GameObject:
   m_ObjectHideFlags: 0
@@ -380892,6 +380925,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1100904827
 GameObject:
   m_ObjectHideFlags: 0
@@ -381886,7 +381920,7 @@ AudioSource:
   m_GameObject: {fileID: 1105391700}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -385437,6 +385471,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1001 &1118108232
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -389203,6 +389238,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1131396717
 GameObject:
   m_ObjectHideFlags: 0
@@ -390370,7 +390406,7 @@ AudioSource:
   m_GameObject: {fileID: 1132802448}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -392014,7 +392050,7 @@ AudioSource:
   m_GameObject: {fileID: 1142919399}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300003, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -425728,7 +425764,7 @@ AudioSource:
   m_GameObject: {fileID: 1229804717}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -475306,7 +475342,7 @@ AudioSource:
   m_GameObject: {fileID: 1267646086}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -501137,7 +501173,7 @@ AudioSource:
   m_GameObject: {fileID: 1340934384}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -502889,6 +502925,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   rope: {fileID: 1745821312}
   sounds: {fileID: 1432325266}
+  deathScreen: {fileID: 0}
   briefingScreen: {fileID: 1116957845}
   debrisStorm: {fileID: 1344024229}
   rockEscape: {fileID: 486896138}
@@ -504513,7 +504550,7 @@ MonoBehaviour:
   explodeRange: 3
   slideStartSpeed: 3
   slideAcceleration: 13
-  blastClipTime: 2.916667
+  blastClipTime: 1.2
   blastDiveTime: 1.5
   gearSpreadTime: 8
   leavePlaneDrop: 7
@@ -563871,6 +563908,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1424038230
 GameObject:
   m_ObjectHideFlags: 0
@@ -565771,6 +565809,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1432325267}
   - component: {fileID: 1432325266}
+  - component: {fileID: 1432325268}
   m_Layer: 0
   m_Name: GameAudio
   m_TagString: Untagged
@@ -565926,6 +565965,7 @@ MonoBehaviour:
   pauseMusicSource: {fileID: 1612563488}
   malfunctionSource: {fileID: 1434072705}
   voiceSource: {fileID: 906576559}
+  talkSource: {fileID: 1957299566}
   ambienceSource: {fileID: 1819000144}
   windSource: {fileID: 1547054243}
   effectSource: {fileID: 1340934385}
@@ -565989,8 +566029,28 @@ Transform:
   - {fileID: 37535988}
   - {fileID: 2019942702}
   - {fileID: 1538141899}
+  - {fileID: 1957299565}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1432325268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1432325265}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b034fb1751033866f143c39c03dd9043, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SoundOptions
+  mixer: {fileID: 24100000, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
+  effectsParameter: EffectsVolume
+  voiceParameter: VoiceVolume
+  musicParameter: MusicVolume
+  effects: 1
+  voice: 1
+  music: 1
 --- !u!1 &1432743435
 GameObject:
   m_ObjectHideFlags: 0
@@ -566229,7 +566289,7 @@ AudioSource:
   m_GameObject: {fileID: 1434072703}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -642480,7 +642540,7 @@ AudioSource:
   m_GameObject: {fileID: 1538141897}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -644263,7 +644323,7 @@ AudioSource:
   m_GameObject: {fileID: 1547054241}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -652650,7 +652710,7 @@ AudioSource:
   m_GameObject: {fileID: 1577155263}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -663563,6 +663623,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!43 &1599129271
 Mesh:
   m_ObjectHideFlags: 0
@@ -666898,7 +666959,7 @@ AudioSource:
   m_GameObject: {fileID: 1612260956}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -667169,7 +667230,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 17
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: 0.92, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 18
@@ -667214,7 +667275,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 26
     useClip: 1
-    modelOffset: {x: 0, y: 0.35, z: 0}
+    modelOffset: {x: 0, y: 0.75, z: 0}
     modelTurn: 0
     clipSpeed: 0
   gunPoses:
@@ -667300,7 +667361,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 17
     useClip: 1
-    modelOffset: {x: 0, y: 0, z: 0}
+    modelOffset: {x: 0, y: 0.92, z: 0}
     modelTurn: 0
     clipSpeed: 0
   - pose: 18
@@ -667345,7 +667406,7 @@ MonoBehaviour:
     clipSpeed: 0
   - pose: 26
     useClip: 1
-    modelOffset: {x: 0, y: 0.35, z: 0}
+    modelOffset: {x: 0, y: 0.75, z: 0}
     modelTurn: 0
     clipSpeed: 0
   poseParameter: Pose
@@ -667464,18 +667525,29 @@ MonoBehaviour:
   - {fileID: 1097198640}
   - {fileID: 1834864772}
   - {fileID: 931732574}
+  ropes: []
   useKey: 19
   putDownKey: 21
+  leaveKey: 34
   range: 2.2
   aimAngle: 35
   dropRange: 1.8
+  waitDistance: 1.3
+  leaveRange: 3
   intelPrompt: E to take the document
   hostagePrompt: E to carry the hostage
   carryHint: Bring the hostage to the exit    G to put down
+  extractPrompt: E  EXTRACT THE HOSTAGE
+  ropeBusyPrompt: The rope is coming...
+  leavePrompt: T  EXTRACT YOURSELF (ends the mission)
+  cannotLeavePrompt: Extract at least one hostage before you leave
   fontSize: 22
   carried: {fileID: 0}
   nearHostage: {fileID: 0}
   nearIntel: {fileID: 0}
+  nearDropPoint: {fileID: 0}
+  wantsToLeave: 0
+  canLeaveAlone: 0
 --- !u!114 &1612260972
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -669178,7 +669250,7 @@ AudioSource:
   m_GameObject: {fileID: 1612563486}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300003, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -674775,7 +674847,7 @@ AudioSource:
   m_GameObject: {fileID: 1634682798}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -675854,6 +675926,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1636200603
 GameObject:
   m_ObjectHideFlags: 0
@@ -682056,6 +682129,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!43 &1663592607
 Mesh:
   m_ObjectHideFlags: 0
@@ -692632,7 +692706,7 @@ AudioSource:
   m_GameObject: {fileID: 1690106728}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -698797,7 +698871,7 @@ AudioSource:
   m_GameObject: {fileID: 1719242440}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300003, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -725442,7 +725516,7 @@ AudioSource:
   m_GameObject: {fileID: 1789941233}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -736820,6 +736894,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1810283094 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4636178004110590522, guid: 64a8652ad4758f74597a9b1d429de705, type: 3}
@@ -740155,7 +740230,7 @@ AudioSource:
   m_GameObject: {fileID: 1819000142}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -750366,7 +750441,7 @@ AudioSource:
   m_GameObject: {fileID: 1855740237}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -760269,6 +760344,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1897284261
 GameObject:
   m_ObjectHideFlags: 0
@@ -763195,6 +763271,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &1904684926
 GameObject:
   m_ObjectHideFlags: 0
@@ -766330,7 +766407,7 @@ AudioSource:
   m_GameObject: {fileID: 1918017699}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300003, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -779487,6 +779564,135 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1957299564
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1957299565}
+  - component: {fileID: 1957299566}
+  m_Layer: 0
+  m_Name: TalkSource
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1957299565
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1957299564}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1432325267}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &1957299566
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1957299564}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 24300002, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 0
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1001 &1957355626
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -842512,7 +842718,7 @@ AudioSource:
   m_GameObject: {fileID: 2005515860}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -849163,7 +849369,7 @@ AudioSource:
   m_GameObject: {fileID: 2019942701}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -850336,6 +850542,7 @@ MonoBehaviour:
   middleHeight: 0.825
   killWord: BANG!
   state: 0
+  isOnTruck: 0
 --- !u!1 &2025717320
 GameObject:
   m_ObjectHideFlags: 0
@@ -856471,6 +856678,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &2050602431
 GameObject:
   m_ObjectHideFlags: 0
@@ -857314,7 +857522,7 @@ AudioSource:
   m_GameObject: {fileID: 2052099724}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -865666,7 +865874,7 @@ AudioSource:
   m_GameObject: {fileID: 2097259122}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
@@ -871599,6 +871807,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!43 &2120075407
 Mesh:
   m_ObjectHideFlags: 0
@@ -872397,6 +872606,7 @@ MonoBehaviour:
   comicWords: {fileID: 1612260963}
   burnWord: FWOOSH!
   state: 0
+  isOnTruck: 0
 --- !u!1 &2120997804
 GameObject:
   m_ObjectHideFlags: 0
@@ -873638,6 +873848,9 @@ MonoBehaviour:
   cameraRig: {fileID: 330585548}
   skydive: {fileID: 1347178129}
   subtitles: {fileID: 2129078230}
+  deathScreen: {fileID: 0}
+  failScreen: {fileID: 0}
+  truck: {fileID: 0}
   restartPoint: {fileID: 898047509}
   forestRestartPoint: {fileID: 1780900399}
   castleLine: {fileID: 581826348}
@@ -873645,16 +873858,17 @@ MonoBehaviour:
   - {fileID: 340487824}
   - {fileID: 775657722}
   continueKey: 2
-  rescueMoreKey: 1
   objectiveText: REACH THE CASTLE. GET THE INTEL. RESCUE THE PRISONERS.
   objectiveTime: 10
   completeTitle: MISSION COMPLETE
   deadTitle: BOND IS DOWN
+  failedTitle: MISSION FAILED
+  truckGoneText: THE TRUCK IS GONE. GO TO AN EXIT AND EXTRACT YOURSELF.
   hostagesDeadTitle: ALL HOSTAGES ARE DEAD
   restartHint: ENTER to try again from the castle entrance
   forestRestartHint: ENTER to try again from the landing place
   playAgainHint: ENTER to play again
-  rescueMoreHint: SPACE to go back for the other hostages
+  leaveText: NOBODY IS LEFT TO RESCUE. GO TO AN EXIT AND EXTRACT YOURSELF.
   hostagesText: Hostages rescued
   intelText: Intel collected
   titleFontSize: 52
@@ -873825,6 +874039,8 @@ MonoBehaviour:
   secretVolume: 1
   secretDelay: 1
   secretSecondsPerLetter: 0.07
+  secretPlace: {fileID: 0}
+  secretPlaceLine: 1
   alarmText: ALARM
   hidingText: STAY OUT OF SIGHT
   hostageLostText: A HOSTAGE WAS KILLED
@@ -873843,6 +874059,7 @@ MonoBehaviour:
   timeLeft: 0
   unseenTime: 0
   lastSeenPosition: {x: 0, y: 0, z: 0}
+  isBondSafe: 0
   secretTeller: {fileID: 0}
   isSecretKnown: 0
 --- !u!4 &2129078233
@@ -875348,7 +875565,7 @@ AudioSource:
   m_GameObject: {fileID: 2135861655}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300001, guid: 2502887a10ad9330746713ed06f3ff09, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
