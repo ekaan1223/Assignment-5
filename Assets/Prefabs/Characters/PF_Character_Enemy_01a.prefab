@@ -712,6 +712,7 @@ MonoBehaviour:
   alarm: {fileID: 0}
   voice: {fileID: 8143029231848386666}
   tracer: {fileID: 2163719280289183892}
+  carrier: {fileID: 0}
   firstPoint: 0
   walkSpeed: 1.4
   turnSpeed: 240

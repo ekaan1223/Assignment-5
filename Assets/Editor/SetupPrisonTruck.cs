@@ -15,12 +15,12 @@ public static class SetupPrisonTruck
     static string prefabPath = "Assets/Environment/Prefabs/PF_Vhc_OpelBlitz_01a.prefab";
     static string soldierPath = "Assets/Prefabs/Characters/PF_Character_Enemy_01a.prefab";
     static string mixerPath = "Assets/Settings/AM_Game_01a.mixer";
-    static Vector3 place = new Vector3(-25.5f, 3.16f, -940f);
+    static Vector3 place = new Vector3(-27f, -0.5f, -976f);
     static float yaw = 180f;
-    static Vector3 cameraPlace = new Vector3(-22.5f, 5.6f, -932f);
+    static Vector3 cameraPlace = new Vector3(-20.5f, 2.6f, -971.5f);
     static Vector3[] way =
     {
-        new Vector3(-25.5f, 3.16f, -949f), new Vector3(-25.5f, 3.16f, -958f), new Vector3(-31f, 3.16f, -966f)
+        new Vector3(-27.6f, -0.7f, -979f), new Vector3(-34.2f, -1.3f, -987f), new Vector3(-34.2f, -2f, -995f), new Vector3(-33.6f, -2f, -1003f)
     };
 
     [MenuItem("POW/Setup Prison Truck")]
@@ -197,7 +197,7 @@ public static class SetupPrisonTruck
             position += rotation * Vector3.forward * (speed * 0.02f);
             foreach (Collider other in Physics.OverlapBox(position + Vector3.up * 1.5f, new Vector3(1.05f, 1.15f, 3f), rotation, ~0, QueryTriggerInteraction.Ignore))
             {
-                if (!other.transform.IsChildOf(truck) && !touched.Contains(other.name)) touched.Add(other.name);
+                if (!other.transform.IsChildOf(truck) && !touched.Exists(t => t.StartsWith(other.name))) touched.Add(other.name + " " + other.ClosestPointOnBounds(position).ToString("F1") + " with the truck at " + position.ToString("F1"));
             }
         }
         report.Add("The way ends at " + position.ToString("F1") + ", touches: " + (touched.Count == 0 ? "nothing" : string.Join(", ", touched)));
