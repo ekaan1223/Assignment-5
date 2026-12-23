@@ -116,8 +116,10 @@ public class SkydiveIntro : MonoBehaviour
     public float leavePlaneDrop = 7f;
 
     [Header("Falling")]
-    [Tooltip("Shift'e basmadan düşme hızı (metre/saniye).")]
+    [Tooltip("Etrafta düşen enkazın normal hızı (metre/saniye).")]
     public float slowFallSpeed = 14f;
+    [Tooltip("Shift'e basmadan Bond'un düşme hızı (metre/saniye). Slow Fall Speed'den küçük olunca enkaz ondan hızlı düşer.")]
+    public float noShiftFallSpeed = 8f;
     [Tooltip("Shift basılıyken düşme hızı (metre/saniye).")]
     public float fastFallSpeed = 32f;
     [Tooltip("Aranan kutu oyuncunun üstünde kalınca enkazın düşme hızı, geri yetişsin diye. Kutu aşağıdayken enkaz Slow Fall Speed ile düşer, yani kutu oyuncudan uzaklaşmaz.")]
@@ -161,6 +163,8 @@ public class SkydiveIntro : MonoBehaviour
     public float pickUpRange = 6f;
     [Tooltip("Havada kancanın menzili (metre).")]
     public float grappleRange = 30f;
+    [Tooltip("Kamyona asılıyken paraşüte bu kadar yaklaşınca E ile kanca atılır (metre). Nişan gerekmez. Büyük = basmak için daha çok zaman.")]
+    public float towGrappleRange = 150f;
     [Tooltip("Ekranın ortasından en fazla bu kadar derece uzaktaki parça hedef olur.")]
     public float aimAngle = 14f;
     [Tooltip("Kancayla çekilme hızı (metre/saniye).")]
@@ -217,6 +221,8 @@ public class SkydiveIntro : MonoBehaviour
     public string holdHint = "Look at the next piece    WASD / Space to let go";
     [Tooltip("Kamyon Bond'u çekerken yazar.")]
     public string towHint = "Space to let go";
+    [Tooltip("Kamyona asılıyken paraşüt kanca menziline girince yazar.")]
+    public string towGrapplePrompt = "E  GRAPPLE THE PARACHUTE!";
     [Tooltip("Kamyon paraşütü geçip yere çakılırken yazar.")]
     public string plungeHint = "LET GO!  SPACE";
     [Tooltip("Kamyonu bırakmayıp yere çakılınca çıkan yazı.")]
@@ -447,7 +453,7 @@ public class SkydiveIntro : MonoBehaviour
         knockDirection = push;
         knockLeft = knockTime;
         steerVelocity = Vector3.zero;
-        fallSpeed = Mathf.Min(fallSpeed, slowFallSpeed);
+        fallSpeed = Mathf.Min(fallSpeed, noShiftFallSpeed);
         if (health == null || !health.isDead) Say(hitWord); // the last hit says K.O. instead
     }
 
@@ -548,8 +554,8 @@ public class SkydiveIntro : MonoBehaviour
         ShowHit(rockEscape.hitDirection);
     }
 
-    // On the rope behind the piece. Space lets go at any moment; next to the parachute he can also take it.
-    // The piece does not stop there: who never lets go hits the ground with it.
+    // On the rope behind the piece. Space lets go at any moment; near the parachute E hooks it, without aiming.
+    // The piece never stops: who never lets go hits the ground with it.
     private void UpdateTow()
     {
         float dt = Time.deltaTime;
@@ -578,16 +584,24 @@ public class SkydiveIntro : MonoBehaviour
             LetGoOfTow();
             return;
         }
-        if (!rockEscape.towArrived) return;
 
-        UpdateActions();
-        if (state != SkydiveState.Towed)
+        target = Vector3.Distance(middle, parachuteBox.position) <= towGrappleRange ? parachuteBox : null;
+        if (target != null && InteractPressed())
         {
-            // He took the parachute or shot at something else.
-            rockEscape.EndTow(middle);
-            if (state == SkydiveState.OpeningParachute) heldPiece = null;
+            if (CanPickUp(target))
+            {
+                rockEscape.EndTow(middle);
+                OpenParachute();
+                heldPiece = null;
+            }
+            else if (interaction.HasGas())
+            {
+                LetGoOfTow();
+                nextPiece = parachuteBox; // the shot comes when the gun is loaded again
+            }
+            return;
         }
-        else if (TowHitsGround())
+        if (TowHitsGround())
         {
             CrashWithTow();
         }
@@ -597,9 +611,10 @@ public class SkydiveIntro : MonoBehaviour
     {
         if (height < 3f) return true;
 
-        // Whatever comes first below the piece, but not the piece, the rubble or Bond himself.
-        float distance = 4f + (rockEscape.towSpeedNow + rubbleSpeed) * Time.deltaTime;
-        foreach (RaycastHit hit in Physics.RaycastAll(rockEscape.towPiece.position, Vector3.down, distance, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+        // Whatever comes first on the way of the piece, but not the piece, the rubble or Bond himself.
+        Vector3 speed = rockEscape.towDirection * rockEscape.towSpeedNow + Vector3.down * rubbleSpeed;
+        float distance = 4f + speed.magnitude * Time.deltaTime;
+        foreach (RaycastHit hit in Physics.RaycastAll(rockEscape.towPiece.position, speed.normalized, distance, Physics.AllLayers, QueryTriggerInteraction.Ignore))
         {
             if (!hit.transform.IsChildOf(rubbleRoot) && !hit.transform.IsChildOf(body)) return true;
         }
@@ -958,7 +973,7 @@ public class SkydiveIntro : MonoBehaviour
             // Right after letting go he still falls like the piece did, then the speed changes softly.
             letGoTimer += dt;
             float soft = letGoTime > 0f ? Mathf.Clamp01(letGoTimer / letGoTime) : 1f;
-            fallSpeed = Mathf.MoveTowards(fallSpeed, fast ? fastFallSpeed : slowFallSpeed, fallAcceleration * soft * soft * dt);
+            fallSpeed = Mathf.MoveTowards(fallSpeed, fast ? fastFallSpeed : noShiftFallSpeed, fallAcceleration * soft * soft * dt);
 
             Vector2 input = player.GetMoveInput();
             float cameraYaw = cameraRig.transform.eulerAngles.y;
@@ -1355,7 +1370,7 @@ public class SkydiveIntro : MonoBehaviour
 
             string text = "";
             if (target != null && CanPickUp(target)) text = target == grappleGunBox ? gunPrompt : parachutePrompt;
-            else if (target != null) text = grabPrompt;
+            else if (target != null) text = state == SkydiveState.Towed ? towGrapplePrompt : grabPrompt;
             else if (state == SkydiveState.Holding) text = holdHint;
             if (state == SkydiveState.Towed && text == "") text = rockEscape.towArrived ? plungeHint : towHint;
             interaction.DrawCrosshair(target != null, text);
