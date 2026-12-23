@@ -126,6 +126,14 @@ public class AlarmSystem : MonoBehaviour
     public Vector3 lastSeenPosition;
     [Tooltip("Sırrı söyleyen rehine. Boşsa daha kimse söylemedi.")]
     public Hostage secretTeller;
+    [Tooltip("Sır söylendi: Bond gizli geçidi biliyor.")]
+    public bool isSecretKnown;
+
+    /// <summary>Bond has heard about the hidden way out (SpyVision shows it from then on).</summary>
+    public bool IsSecretKnown
+    {
+        get { return isSecretKnown; }
+    }
 
     private struct Smoke
     {
@@ -334,6 +342,7 @@ public class AlarmSystem : MonoBehaviour
         smokes.Clear();
         messageLeft = 0f;
         secretTeller = null;
+        isSecretKnown = false;
         foreach (EnemyGuard guard in guards)
         {
             if (guard != null) guard.BackToStart();
@@ -400,9 +409,15 @@ public class AlarmSystem : MonoBehaviour
             return;
         }
         if (secretIndex >= secretLines.Count) return;
-        if (secretTeller.state == HostageState.Dead || secretTeller.state == HostageState.Rescued)
+        if (secretTeller.state == HostageState.Dead)
+        {
+            secretTeller = null; // he could not finish: the next one tells it
+            return;
+        }
+        if (secretTeller.state == HostageState.Rescued)
         {
             secretIndex = secretLines.Count;
+            isSecretKnown = true;
             return;
         }
 
@@ -414,6 +429,7 @@ public class AlarmSystem : MonoBehaviour
         secretWait = SecretSeconds(line);
         subtitles.Show(secretSpeaker, line, secretTeller.transform, secretWait);
         secretIndex++;
+        if (secretIndex >= secretLines.Count) isSecretKnown = true;
     }
 
     // With a recording a line stays as long as its part of all letters.
