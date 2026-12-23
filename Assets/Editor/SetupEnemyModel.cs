@@ -183,6 +183,7 @@ public static class SetupEnemyModel
             }
             SetupEnemyRifle.AddRifle(prefab, report); // the old rifle and hit zones went away with the old bones
             SetupEnemyHitZones.AddZones(prefab, report);
+            SetupEnemyNotice.AddTracer(prefab, report);
         }
         PrefabUtility.SaveAsPrefabAsset(prefab, prefabPath);
         PrefabUtility.UnloadPrefabContents(prefab);

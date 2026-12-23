@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// The view of one soldier on the ground. It has no size of its own: range and angle come from his EnemyGuard, the same
-/// numbers he really sees with, and it stops at walls. Blue = calm, yellow = he wonders, red and longer = alarm.
+/// numbers he really sees with, and it stops at walls. Blue = calm, yellow turning red = he is about to be sure, red and longer = alarm.
 /// It shows where he sees a standing Bond; crouching behind a low wall Bond is safe inside it too.
 /// Every reference is assigned in the Inspector.
 /// </summary>
@@ -74,7 +74,7 @@ public class GuardViewCone : MonoBehaviour
         timer = drawInterval;
 
         Draw();
-        block.SetColor("_BaseColor", guard.alarm.isAlert ? alertColor : guard.notice > 0f ? suspiciousColor : guard.alarm.isWatchOut ? watchOutColor : calmColor);
+        block.SetColor("_BaseColor", guard.alarm.isAlert ? alertColor : guard.notice > 0f ? Color.Lerp(suspiciousColor, alertColor, guard.notice) : guard.alarm.isWatchOut ? watchOutColor : calmColor);
         shapeRenderer.SetPropertyBlock(block);
     }
 

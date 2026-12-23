@@ -43,6 +43,8 @@ public class EnemyGuard : MonoBehaviour
     public AlarmSystem alarm;
     [Tooltip("Bu askerin 3D Audio Source'u: adım, bağırış ve ateş sesi buradan çıkar. Boşsa sessiz.")]
     public AudioSource voice;
+    [Tooltip("Bu askerin mermi izi (Bullet Tracer). Boşsa mermisi görünmez.")]
+    public BulletTracer tracer;
 
     [Header("Patrol")]
     [Tooltip("Rotaya kaçıncı noktadan başlıyor (0 = ilk). Aynı rotadaki iki askeri ayırmak için.")]
@@ -78,9 +80,9 @@ public class EnemyGuard : MonoBehaviour
     [Tooltip("Bond askerden bu kadar yukarıdaysa 'üstünde' sayılır (metre).")]
     public float aboveHeight = 2f;
     [Tooltip("En uzaktan fark etme süresi (saniye). Bond ne kadar yakınsa o kadar çabuk fark eder.")]
-    public float noticeTime = 2.2f;
-    [Tooltip("Dibindeyken fark etme süresi (saniye).")]
-    public float noticeTimeNear = 0.6f;
+    public float noticeTime = 3.5f;
+    [Tooltip("Dibindeyken fark etme süresi (saniye). Üstündeki sarı üçgen bu sürede kırmızı dolar.")]
+    public float noticeTimeNear = 1.2f;
     [Tooltip("'Watch out' durumunda fark etme süresi bununla çarpılır.")]
     public float watchOutNoticeMultiplier = 0.6f;
     [Tooltip("Göz yüksekliği (metre).")]
@@ -255,6 +257,7 @@ public class EnemyGuard : MonoBehaviour
             Debug.LogWarning("EnemyGuard: " + route.name + " rotasında boş nokta var. Asker yerinde durur.", this);
             route = null;
         }
+        if (tracer == null) Debug.LogWarning("EnemyGuard: " + name + " için Tracer boş, mermisi görünmez.", this);
         if (body == null) Debug.LogWarning("EnemyGuard: Body boş, " + name + " yerde yatarken de yolu kapatır.", this);
         if (headZones.Count == 0 || bodyZones.Count == 0 || limbZones.Count == 0) Debug.LogWarning("EnemyGuard: " + name + " için Hit Zones boş, her vuruş gövde sayılır.", this);
 
@@ -360,17 +363,28 @@ public class EnemyGuard : MonoBehaviour
             return;
         }
 
-        // Near = at once, far = slowly. "?" when he starts to wonder, "!" when he is sure.
-        if (notice <= 0f) alarm.Say(noticeWord, HeadPosition());
-        float distance = Vector3.Distance(transform.position, alarm.player.transform.position);
-        float time = Mathf.Lerp(noticeTimeNear, noticeTime, distance / Mathf.Max(0.1f, viewDistance));
-        if (alarm.isWatchOut) time *= watchOutNoticeMultiplier;
-        notice += Time.deltaTime / Mathf.Max(0.05f, time);
+        // Near = soon, far = slowly. NoticeMarker shows it above him; "!" when he is sure.
+        notice += Time.deltaTime / CurrentNoticeTime();
         if (notice < 1f) return;
 
         notice = 0f;
         alarm.Say(alertWord, HeadPosition());
         alarm.ReportBond(this);
+    }
+
+    // How long he needs from nothing to sure, with Bond where he is now.
+    private float CurrentNoticeTime()
+    {
+        float distance = Vector3.Distance(transform.position, alarm.player.transform.position);
+        float time = Mathf.Lerp(noticeTimeNear, noticeTime, distance / Mathf.Max(0.1f, viewDistance));
+        if (alarm.isWatchOut) time *= watchOutNoticeMultiplier;
+        return Mathf.Max(0.05f, time);
+    }
+
+    /// <summary>Bond is seen after this many seconds, if nothing changes.</summary>
+    public float NoticeSecondsLeft
+    {
+        get { return Mathf.Clamp01(1f - notice) * CurrentNoticeTime(); }
     }
 
     private bool CanSeeBond()
@@ -750,7 +764,26 @@ public class EnemyGuard : MonoBehaviour
         alarm.PlayFrom(this, alarm.shotSounds);
         float distance = Vector3.Distance(transform.position, bond.position);
         float chance = Mathf.Lerp(hitChanceNear, hitChanceFar, distance / Mathf.Max(0.1f, viewDistance * alertViewMultiplier));
-        if (Random.value <= chance) alarm.HurtBond(damage);
+        bool isHit = Random.value <= chance;
+        if (tracer != null) tracer.Fire(isHit ? BondChest() : MissPlace());
+        if (isHit) alarm.HurtBond(damage);
+    }
+
+    private Vector3 BondChest()
+    {
+        return alarm.player.transform.position + Vector3.up * (alarm.player.controller.height * alarm.player.transform.localScale.y * 0.7f);
+    }
+
+    // Close past Bond, on to the next wall.
+    private Vector3 MissPlace()
+    {
+        Vector3 eyes = transform.position + Vector3.up * eyeHeight;
+        Vector3 side = Vector3.Cross(Vector3.up, BondChest() - eyes).normalized * (Random.value < 0.5f ? -1f : 1f);
+        Vector3 beside = BondChest() + side * Random.Range(0.5f, 1.1f) + Vector3.up * Random.Range(-0.2f, 0.5f);
+        Vector3 way = (beside - eyes).normalized;
+        RaycastHit hit;
+        if (Physics.Raycast(beside, way, out hit, 20f, sightLayers, QueryTriggerInteraction.Ignore)) return hit.point;
+        return beside + way * 20f;
     }
 
     // ---------- Movement ----------
