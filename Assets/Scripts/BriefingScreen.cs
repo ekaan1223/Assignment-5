@@ -21,6 +21,7 @@ public class Briefing
 /// <summary>
 /// M talks to Bond over the radio, like in Star Fox: a square picture on the left, the text next to it.
 /// SkydiveIntro plays one briefing in the plane and one after the landing. A briefing with no voice, text or picture is skipped.
+/// The video is made ready long before it is needed, and voice and text start together with its first picture.
 /// </summary>
 public class BriefingScreen : MonoBehaviour
 {
@@ -35,6 +36,8 @@ public class BriefingScreen : MonoBehaviour
     public float secondsPerLetter = 0.07f;
     [Tooltip("Ses veya yazı bitince ekranın ne kadar daha durduğu (saniye).")]
     public float endPause = 0.8f;
+    [Tooltip("Video hazır değilse ses ve yazı onu en fazla bu kadar bekler (saniye).")]
+    public float longestVideoWait = 2f;
     [Tooltip("Brief'i geçme tuşu.")]
     public Key skipKey = Key.Enter;
 
@@ -52,10 +55,13 @@ public class BriefingScreen : MonoBehaviour
 
     [Header("State (oyun sırasında izlemek için)")]
     public bool isPlaying;
+    [Tooltip("Açık: videonun ilk karesi bekleniyor, ses ve yazı onunla başlayacak.")]
+    public bool isWaiting;
     public float timer;
     public float length;
 
     private Briefing current;
+    private AudioClip currentVoice;
 
     private void Awake()
     {
@@ -66,7 +72,16 @@ public class BriefingScreen : MonoBehaviour
             return;
         }
         if (sounds == null) Debug.LogWarning("BriefingScreen: Sounds boş, brief sessiz oynar.", this);
-        if (!isPlaying) panel.SetActive(false);
+        if (isPlaying) return;
+        panel.SetActive(false);
+        PrepareVideo(planeBriefing.video != null ? planeBriefing.video : landingBriefing.video);
+    }
+
+    // Opening a video takes a moment. Doing it early means it can start at once.
+    private void PrepareVideo(VideoClip video)
+    {
+        if (videoPlayer.clip != video) videoPlayer.clip = video;
+        if (video != null && !videoPlayer.isPrepared) videoPlayer.Prepare();
     }
 
     /// <summary>Starts a briefing. Returns false when it is empty, so nobody waits for it.</summary>
@@ -81,21 +96,31 @@ public class BriefingScreen : MonoBehaviour
         }
 
         current = briefing;
+        currentVoice = voice;
         timer = 0f;
         length = voice != null ? voice.length : Mathf.Max(3f, letters * secondsPerLetter);
         isPlaying = true;
-        panel.SetActive(true);
         speakerText.text = briefing.speaker;
         bodyText.text = "";
         letterText.text = briefing.speaker != "" ? briefing.speaker.Substring(0, 1) : "";
 
         picture.texture = briefing.picture;
         picture.uvRect = SquarePart(briefing.picture);
-        videoPlayer.clip = briefing.video;
-        if (briefing.video != null) videoPlayer.Play();
-        if (sounds != null) sounds.PlayVoice(voice);
-        ShowPicture();
+        PrepareVideo(briefing.video);
+        isWaiting = briefing.video != null;
+        if (isWaiting) videoPlayer.Play();
+        else ShowScreen();
         return true;
+    }
+
+    // The picture, the voice and the text all start here.
+    private void ShowScreen()
+    {
+        isWaiting = false;
+        timer = 0f;
+        panel.SetActive(true);
+        if (sounds != null) sounds.PlayVoice(currentVoice);
+        ShowPicture();
     }
 
     public void Stop()
@@ -103,8 +128,10 @@ public class BriefingScreen : MonoBehaviour
         if (!isPlaying) return;
 
         isPlaying = false;
+        isWaiting = false;
         panel.SetActive(false);
         videoPlayer.Stop();
+        PrepareVideo(landingBriefing.video); // the next one
         if (sounds != null) sounds.StopVoice();
     }
 
@@ -114,6 +141,11 @@ public class BriefingScreen : MonoBehaviour
 
         // Real time, because the voice does not slow down in slow motion.
         timer += Time.unscaledDeltaTime;
+        if (isWaiting)
+        {
+            if (HasVideoPicture() || timer > longestVideoWait) ShowScreen();
+            return;
+        }
         bool skip = Keyboard.current != null && Keyboard.current[skipKey].wasPressedThisFrame;
         if (skip || timer > length + endPause)
         {
@@ -124,9 +156,15 @@ public class BriefingScreen : MonoBehaviour
         ShowText();
     }
 
+    // Frame -1 = nothing is shown yet.
+    private bool HasVideoPicture()
+    {
+        return videoPlayer.texture != null && videoPlayer.frame >= 0;
+    }
+
     private void ShowPicture()
     {
-        if (current.video != null && videoPlayer.texture != null)
+        if (current.video != null && HasVideoPicture())
         {
             picture.texture = videoPlayer.texture;
             picture.uvRect = SquarePart(videoPlayer.texture);
