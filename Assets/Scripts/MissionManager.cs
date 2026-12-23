@@ -15,7 +15,8 @@ public enum MissionState
 /// The mission: reach the castle, take the intel, rescue the prisoners. It starts when Bond has landed.
 /// No health left (DeathScreen) or all hostages dead: it fails and starts again at the castle entrance, not in the plane.
 /// Before Bond has reached the castle it starts again where he landed.
-/// The first hostage at a drop point completes it; the player can still go back for the others.
+/// Bond gathers hostages at the drop points and calls the rope for each of them (PlayerPickUp). The mission is complete when
+/// he has extracted at least one and then extracts himself; the last screen shows how many are out.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class MissionManager : MonoBehaviour
@@ -46,8 +47,6 @@ public class MissionManager : MonoBehaviour
 
     [Header("Keys")]
     public Key continueKey = Key.Enter;
-    [Tooltip("Görev tamam ekranında: kalan rehineler için oyuna dön.")]
-    public Key rescueMoreKey = Key.Space;
 
     [Header("Texts")]
     public string objectiveText = "REACH THE CASTLE. GET THE INTEL. RESCUE THE PRISONERS.";
@@ -59,7 +58,8 @@ public class MissionManager : MonoBehaviour
     public string restartHint = "ENTER to try again from the castle entrance";
     public string forestRestartHint = "ENTER to try again from the landing place";
     public string playAgainHint = "ENTER to play again";
-    public string rescueMoreHint = "SPACE to go back for the other hostages";
+    [Tooltip("Kurtarılacak rehine kalmayınca çıkan hedef.")]
+    public string leaveText = "NOBODY IS LEFT TO RESCUE. GO TO AN EXIT AND EXTRACT YOURSELF.";
     public string hostagesText = "Hostages rescued";
     public string intelText = "Intel collected";
 
@@ -78,7 +78,6 @@ public class MissionManager : MonoBehaviour
     public int intelCollected;
     public int intelLeft;
 
-    private int rescuedAtEndScreen;
     private float objectiveLeft;
     private string title = "";
     private GUIStyle textStyle;
@@ -118,8 +117,8 @@ public class MissionManager : MonoBehaviour
             objectiveLeft = Mathf.Max(0f, objectiveLeft - Time.deltaTime);
             if (!reachedCastle) reachedCastle = Vector3.Dot(player.transform.position - castleLine.position, castleLine.forward) > 0f;
             if (health.isDead) End(MissionState.Failed, deadTitle);
-            else if (hostagesRescued > rescuedAtEndScreen) End(MissionState.Complete, completeTitle);
-            else if (hostagesAlive == 0) End(hostagesRescued > 0 ? MissionState.Complete : MissionState.Failed, hostagesRescued > 0 ? completeTitle : hostagesDeadTitle);
+            else if (pickUp.wantsToLeave) End(MissionState.Complete, completeTitle);
+            else if (hostagesAlive == 0 && hostagesRescued == 0) End(MissionState.Failed, hostagesDeadTitle);
             return;
         }
 
@@ -134,10 +133,6 @@ public class MissionManager : MonoBehaviour
         {
             if (state == MissionState.Failed) Restart();
             else SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-        }
-        else if (state == MissionState.Complete && hostagesAlive > 0 && keyboard[rescueMoreKey].wasPressedThisFrame)
-        {
-            GoOn();
         }
     }
 
@@ -179,7 +174,6 @@ public class MissionManager : MonoBehaviour
     {
         state = result;
         title = text;
-        rescuedAtEndScreen = hostagesRescued;
         alarm.isRunning = false; // the soldiers stop
         if (alarm.sounds != null) alarm.sounds.SetAlarm(false);
         interaction.StopEverything();
@@ -201,6 +195,7 @@ public class MissionManager : MonoBehaviour
     public void Restart()
     {
         pickUp.PutDown();
+        pickUp.ResetExtraction();
         foreach (Hostage hostage in alarm.hostages)
         {
             if (hostage != null) hostage.ResetHostage();
@@ -216,7 +211,6 @@ public class MissionManager : MonoBehaviour
         alarm.ResetAlarm();
         if (weapons != null) weapons.ResetWeapons();
         health.Heal();
-        rescuedAtEndScreen = 0;
 
         // The Character Controller would undo a jump to another place while it is on.
         player.controller.enabled = false;
@@ -248,7 +242,7 @@ public class MissionManager : MonoBehaviour
             DrawText(corner, hostages, 18, Color.white, TextAnchor.UpperRight);
             corner.y += 26f;
             DrawText(corner, intel, 18, Color.white, TextAnchor.UpperRight);
-            if (objectiveLeft > 0f && !alarm.isAlert) DrawText(new Rect(0f, 60f, Screen.width, textFontSize * 2f), objectiveText, textFontSize, completeColor, TextAnchor.UpperCenter);
+            if ((objectiveLeft > 0f || hostagesAlive == 0) && !alarm.isAlert) DrawText(new Rect(0f, 60f, Screen.width, textFontSize * 2f), hostagesAlive == 0 ? leaveText : objectiveText, textFontSize, completeColor, TextAnchor.UpperCenter);
             return;
         }
 
@@ -263,7 +257,6 @@ public class MissionManager : MonoBehaviour
         DrawLine(ref y, intel, Color.white);
         y += textFontSize;
         DrawLine(ref y, won ? playAgainHint : reachedCastle ? restartHint : forestRestartHint, completeColor);
-        if (won && hostagesAlive > 0) DrawLine(ref y, rescueMoreHint, completeColor);
     }
 
     private void DrawLine(ref float y, string text, Color color)

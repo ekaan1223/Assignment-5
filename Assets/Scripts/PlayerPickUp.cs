@@ -4,8 +4,9 @@ using UnityEngine.InputSystem;
 
 /// <summary>
 /// Bond's hands: E takes a document or lifts a hostage, G puts the hostage down. While he carries someone he stays crouched,
-/// walks slowly, cannot sprint, and has no grappling gun, so no weapon either; smoke bombs and stones still work (BondWeapons). At a drop point the hostage is safe.
-/// Put it on the Player. Every reference is assigned in the Inspector.
+/// walks slowly, cannot sprint, and has no grappling gun, so no weapon either; smoke bombs and stones still work (BondWeapons). At a drop point he puts the
+/// hostage down: E then calls the rope that pulls this hostage up, and with empty hands Bond can leave himself (another key,
+/// so nobody ends the mission by mistake). Put it on the Player. Every reference is assigned in the Inspector.
 /// </summary>
 [DefaultExecutionOrder(-40)] // after PlayerAnimation has moved the body, and before PlayerInteraction reads E
 public class PlayerPickUp : MonoBehaviour
@@ -22,27 +23,44 @@ public class PlayerPickUp : MonoBehaviour
     public Transform carryPoint;
     [Tooltip("Rehinelerin bırakıldığı yerler.")]
     public List<Transform> dropPoints = new List<Transform>();
+    [Tooltip("Rehineleri yukarı çeken ipler. Kaç ip varsa aynı anda o kadar rehine çekilir.")]
+    public List<ExtractionRope> ropes = new List<ExtractionRope>();
 
     [Header("Pick up")]
     public Key useKey = Key.E;
     public Key putDownKey = Key.G;
+    [Tooltip("Bond'un kendisi için EXTRACT: görevi bitirir. Eli boşken, bırakma noktasında.")]
+    public Key leaveKey = Key.T;
     [Tooltip("En fazla kaç metreden alınır.")]
     public float range = 2.2f;
     [Tooltip("Ekranın ortasından en fazla kaç derece uzaktaki şey alınır.")]
     public float aimAngle = 35f;
-    [Tooltip("Rehine, bırakma noktasına bu kadar yaklaşınca kurtulur (metre).")]
+    [Tooltip("Bond, bırakma noktasına bu kadar yaklaşınca rehineyi orada bırakır (metre).")]
     public float dropRange = 1.8f;
+    [Tooltip("Bırakılan rehineler noktanın etrafında bu uzaklıkta durur (metre).")]
+    public float waitDistance = 1.3f;
+    [Tooltip("Bond bırakma noktasına bu kadar yakınken kendisi çıkabilir (metre).")]
+    public float leaveRange = 3f;
 
     [Header("Texts")]
     public string intelPrompt = "E to take the document";
     public string hostagePrompt = "E to carry the hostage";
     public string carryHint = "Bring the hostage to the exit    G to put down";
+    public string extractPrompt = "E  EXTRACT THE HOSTAGE";
+    public string ropeBusyPrompt = "The rope is coming...";
+    public string leavePrompt = "T  EXTRACT YOURSELF (ends the mission)";
+    [Tooltip("Daha kimse kurtarılmadıysa.")]
+    public string cannotLeavePrompt = "Extract at least one hostage before you leave";
     public int fontSize = 22;
 
     [Header("State (oyun sırasında izlemek için)")]
     public Hostage carried;
     public Hostage nearHostage;
     public IntelItem nearIntel;
+    [Tooltip("Bond'un yanında durduğu bırakma noktası.")]
+    public Transform nearDropPoint;
+    [Tooltip("Bond EXTRACT dedi: MissionManager görevi bitirir.")]
+    public bool wantsToLeave;
 
     private bool hadGrappleGun;
     private GUIStyle style;
@@ -52,6 +70,7 @@ public class PlayerPickUp : MonoBehaviour
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         if (sounds == null) Debug.LogWarning("PlayerPickUp: Sounds boş, toplama sesi çalmaz.", this);
         if (dropPoints.Count == 0 || dropPoints.Contains(null)) Debug.LogWarning("PlayerPickUp: Drop Points listesi boş ya da içinde boş satır var.", this);
+        if (ropes.Count == 0 || ropes.Contains(null)) Debug.LogWarning("PlayerPickUp: Ropes listesi boş ya da içinde boş satır var, rehineler ipsiz kaybolur.", this);
         if (player != null && interaction != null && viewCamera != null && alarm != null && carryPoint != null) return;
         Debug.LogWarning("PlayerPickUp: Player, Interaction, View Camera, Alarm ve Carry Point Inspector'dan atanmalı. Toplama ve taşıma çalışmaz.", this);
         enabled = false;
@@ -61,8 +80,13 @@ public class PlayerPickUp : MonoBehaviour
     {
         nearHostage = null;
         nearIntel = null;
+        nearDropPoint = null;
         bool canUse = alarm.isRunning && interaction.state == InteractionState.Free && player.canMove;
-        if (canUse) FindNearest();
+        if (canUse)
+        {
+            FindNearest();
+            nearDropPoint = dropPoints.Find(point => point != null && Vector3.Distance(point.position, player.transform.position) <= leaveRange);
+        }
         interaction.isUseKeyTaken = nearHostage != null || nearIntel != null;
 
         Keyboard keyboard = Keyboard.current;
@@ -71,7 +95,12 @@ public class PlayerPickUp : MonoBehaviour
         if (keyboard[useKey].wasPressedThisFrame)
         {
             if (nearIntel != null) TakeIntel(nearIntel);
+            else if (nearHostage != null && nearHostage.state == HostageState.WaitingForRope) Extract(nearHostage);
             else if (nearHostage != null) PickUp(nearHostage);
+        }
+        else if (CanLeave && keyboard[leaveKey].wasPressedThisFrame)
+        {
+            wantsToLeave = true;
         }
         else if (carried != null && keyboard[putDownKey].wasPressedThisFrame && player.controller.isGrounded)
         {
@@ -88,10 +117,65 @@ public class PlayerPickUp : MonoBehaviour
         foreach (Transform point in dropPoints)
         {
             if (point == null || Vector3.Distance(point.position, player.transform.position) > dropRange) continue;
-            Hostage saved = carried;
+            Hostage waiting = carried;
             LetGo();
-            saved.Rescue();
+            waiting.WaitForRope(FreePlace(point), player.transform.eulerAngles.y);
+            if (sounds != null) sounds.PlayPickUp();
             return;
+        }
+    }
+
+    /// <summary>At a drop point, nobody on his shoulder, and somebody has been rescued.</summary>
+    private bool CanLeave
+    {
+        get { return nearDropPoint != null && carried == null && alarm.hostages.Exists(hostage => hostage != null && hostage.state == HostageState.Rescued); }
+    }
+
+    // The hostages stand in a circle around the point: the first place without a hostage or a wall.
+    private Vector3 FreePlace(Transform point)
+    {
+        Vector3 middle = GroundAt(point.position, player.transform.position.y);
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 way = Quaternion.Euler(0f, point.eulerAngles.y + i * 45f, 0f) * Vector3.forward;
+            Vector3 place = GroundAt(middle + way * waitDistance, middle.y);
+            if (Mathf.Abs(place.y - middle.y) > 0.6f) continue;
+            if (Physics.Raycast(middle + Vector3.up * 0.8f, way, waitDistance + 0.3f, ~0, QueryTriggerInteraction.Ignore)) continue;
+            if (alarm.hostages.Exists(other => other != null && other.state == HostageState.WaitingForRope && Vector3.Distance(other.transform.position, place + Vector3.up * other.middleHeight) < 0.7f)) continue;
+            return place;
+        }
+        return middle;
+    }
+
+    private Vector3 GroundAt(Vector3 place, float height)
+    {
+        place.y = height;
+        RaycastHit ground;
+        if (Physics.Raycast(place + Vector3.up * 0.8f, Vector3.down, out ground, 3f, ~0, QueryTriggerInteraction.Ignore)) place.y = ground.point.y;
+        return place;
+    }
+
+    private void Extract(Hostage hostage)
+    {
+        if (ropes.Count == 0)
+        {
+            hostage.Rescue();
+            hostage.Vanish();
+            return;
+        }
+        ExtractionRope free = ropes.Find(rope => rope != null && !rope.IsBusy);
+        if (free == null) return; // the prompt says that a rope is coming
+        free.Extract(hostage);
+        if (sounds != null) sounds.PlayPickUp();
+    }
+
+    /// <summary>MissionManager calls it when the mission starts again.</summary>
+    public void ResetExtraction()
+    {
+        wantsToLeave = false;
+        foreach (ExtractionRope rope in ropes)
+        {
+            if (rope != null) rope.Stop();
         }
     }
 
@@ -105,7 +189,7 @@ public class PlayerPickUp : MonoBehaviour
         if (nearIntel != null || carried != null) return;
         foreach (Hostage hostage in alarm.hostages)
         {
-            if (hostage != null && hostage.state == HostageState.Captive && IsInReach(hostage.transform.position, ref best)) nearHostage = hostage;
+            if (hostage != null && (hostage.state == HostageState.Captive || hostage.state == HostageState.WaitingForRope) && IsInReach(hostage.transform.position, ref best)) nearHostage = hostage;
         }
     }
 
@@ -171,18 +255,20 @@ public class PlayerPickUp : MonoBehaviour
     {
         string text = "";
         if (nearIntel != null) text = intelPrompt;
+        else if (nearHostage != null && nearHostage.state == HostageState.WaitingForRope) text = ropes.Count == 0 || ropes.Exists(rope => rope != null && !rope.IsBusy) ? extractPrompt : ropeBusyPrompt;
         else if (nearHostage != null) text = hostagePrompt;
         else if (carried != null && alarm.isRunning) text = carryHint;
+        if (alarm.isRunning && nearDropPoint != null && carried == null) text += (text == "" ? "" : "\n") + (CanLeave ? leavePrompt : cannotLeavePrompt);
         if (text == "") return;
 
         if (style == null)
         {
             style = new GUIStyle(GUI.skin.label);
-            style.alignment = TextAnchor.MiddleCenter;
+            style.alignment = TextAnchor.UpperCenter;
             style.fontStyle = FontStyle.Bold;
         }
         style.fontSize = fontSize;
-        Rect rect = new Rect(0f, Screen.height * 0.5f + 60f, Screen.width, fontSize * 2f);
+        Rect rect = new Rect(0f, Screen.height * 0.5f + 60f, Screen.width, fontSize * 3.5f);
         style.normal.textColor = Color.black;
         GUI.Label(new Rect(rect.x + 2f, rect.y + 2f, rect.width, rect.height), text, style);
         style.normal.textColor = Color.white;

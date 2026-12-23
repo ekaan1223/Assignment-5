@@ -5,11 +5,13 @@ public enum HostageState
     Captive,
     Carried,
     Rescued,
-    Dead
+    Dead,
+    WaitingForRope
 }
 
 /// <summary>
-/// A prisoner. Bond picks him up with E and carries him to a drop point (PlayerPickUp);
+/// A prisoner. Bond picks him up with E and carries him to a drop point (PlayerPickUp). There he is safe and waits until Bond
+/// calls the rope (ExtractionRope), which pulls him up: from then on he is rescued.
 /// the AlarmSystem kills him during the countdown, but not while Bond carries him.
 /// </summary>
 public class Hostage : MonoBehaviour
@@ -52,9 +54,23 @@ public class Hostage : MonoBehaviour
         if (body != null) body.enabled = true;
     }
 
+    /// <summary>At a drop point: nobody kills him any more, and Bond can call the rope for him.</summary>
+    public void WaitForRope(Vector3 ground, float yaw)
+    {
+        PutDown(ground, yaw);
+        state = HostageState.WaitingForRope;
+    }
+
+    /// <summary>The rope comes. ExtractionRope moves him from now on.</summary>
     public void Rescue()
     {
         state = HostageState.Rescued;
+        if (body != null) body.enabled = false;
+    }
+
+    /// <summary>He is up and away.</summary>
+    public void Vanish()
+    {
         if (visual != null) visual.SetActive(false);
     }
 
