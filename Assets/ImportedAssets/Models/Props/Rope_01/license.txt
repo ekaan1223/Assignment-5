@@ -1,0 +1,13 @@
+Model Information:
+* title:	Repeatable game ready rope segment
+* source:	https://sketchfab.com/3d-models/none-006daaddf35c4ed9b36aa44d7aa31ad4
+* author:	chopsuey (Sketchfab)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+Credit:
+"Repeatable game ready rope segment" by chopsuey, Sketchfab, CC BY 4.0, https://sketchfab.com/3d-models/none-006daaddf35c4ed9b36aa44d7aa31ad4
+
+Change: the piece "corde neutre.003" is repeated to straight ropes of 8 cm thickness (Assets/Environment/Meshes/SM_Prop_Rope_*.asset).
