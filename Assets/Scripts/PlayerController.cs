@@ -23,6 +23,8 @@ public class PlayerController : MonoBehaviour
     public float moveSpeed = 3.5f;
     [Tooltip("Shift basılıyken koşma hızı (metre/saniye).")]
     public float sprintSpeed = 6f;
+    [Tooltip("Rehine taşırken yürüme hızı (metre/saniye).")]
+    public float carrySpeed = 2.4f;
     [Tooltip("Hızın yürüme ile koşma arasında ne kadar çabuk değiştiği. 0 = anında.")]
     public float acceleration = 20f;
     [Tooltip("Karakterin dönüş hızı (derece/saniye).")]
@@ -76,6 +78,8 @@ public class PlayerController : MonoBehaviour
     public bool isSlowMotion;
     [Tooltip("Uçaktan düşerken SkydiveIntro açar: sağ tık yerden yükseklik ölçmeden oyunu yavaşlatır.")]
     public bool isSkydiving;
+    [Tooltip("Rehine taşıyor: yavaş yürür, koşamaz. PlayerPickUp ayarlar.")]
+    public bool isCarrying;
     public float currentSpeed;
 
     private float verticalSpeed;
@@ -150,7 +154,7 @@ public class PlayerController : MonoBehaviour
         UpdateCrouch();
 
         // Sprint: Shift + moving, not while crouching.
-        bool sprintNow = sprintAction.action.IsPressed() && input.sqrMagnitude > 0.01f && !isCrouching;
+        bool sprintNow = sprintAction.action.IsPressed() && input.sqrMagnitude > 0.01f && !isCrouching && !isCarrying;
         if (sprintNow && !isSprinting && controller.isGrounded)
         {
             Say(sprintWord, transform.position + Vector3.up * 1.6f);
@@ -158,6 +162,7 @@ public class PlayerController : MonoBehaviour
         isSprinting = sprintNow;
 
         float targetSpeed = isSprinting ? sprintSpeed : moveSpeed;
+        if (isCarrying) targetSpeed = carrySpeed;
         if (isCrouching) targetSpeed = crouchSpeed;
         if (acceleration > 0f)
         {

@@ -207,6 +207,8 @@ public class PlayerInteraction : MonoBehaviour
     public InteractionState state = InteractionState.Free;
     public Collider target;
     public Collider currentSpot;
+    [Tooltip("Açık: E şu an belge ya da rehine için. PlayerPickUp ayarlar.")]
+    public bool isUseKeyTaken;
     [Tooltip("-1 = tam sola, 1 = tam sağa eğik.")]
     public float lean;
     [Tooltip("Run: kutuya koşuyor. Over: üstünden atlıyor. Turn: arkada kutuya dönüyor.")]
@@ -301,13 +303,13 @@ public class PlayerInteraction : MonoBehaviour
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null) return;
 
-        bool interactPressed = keyboard[interactKey].wasPressedThisFrame;
+        bool interactPressed = keyboard[interactKey].wasPressedThisFrame && !isUseKeyTaken;
 
         // WASD leaves the cover only after the keys were let go once, so running into the box does not pop you out.
         float moveInput = player.GetMoveInput().sqrMagnitude;
         if (moveInput < 0.01f) moveReleased = true;
         bool busy = state == InteractionState.Dashing || state == InteractionState.Grappling || state == InteractionState.Climbing;
-        target = busy ? null : FindTarget();
+        target = busy || isUseKeyTaken ? null : FindTarget();
 
         // E was pressed while he still hung on the last hook: the gun is loaded again, so now it shoots.
         UpdateGun(hookIsOut);
@@ -802,6 +804,16 @@ public class PlayerInteraction : MonoBehaviour
         transform.localScale = normalScale;
         if (cameraRig != null) cameraRig.StopPeek();
         FreePlayer();
+    }
+
+    /// <summary>Ends hiding, hanging or any move at once. MissionManager uses it when the mission ends.</summary>
+    public void StopEverything()
+    {
+        vaultStep = VaultStep.None;
+        jumpsOverBox = false;
+        target = null;
+        if (sounds != null) sounds.isPulling = false;
+        LeaveHide();
     }
 
     private void Release()

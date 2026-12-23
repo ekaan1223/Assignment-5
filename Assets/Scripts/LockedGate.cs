@@ -76,7 +76,8 @@ public class LockedGate : MonoBehaviour
 
         // A purple spot in the middle of the screen uses E first.
         playerIsClose = !isOpen && sameFloor && toPlayer.magnitude <= useDistance
-            && interaction.state == InteractionState.Free && interaction.target == null;
+            && interaction.state == InteractionState.Free && interaction.target == null
+            && interaction.enabled && !interaction.isUseKeyTaken; // not in the pause menu or on the end screen, and a document or a hostage uses E first
         if (!playerIsClose || !CanOpen() || Keyboard.current == null) return;
 
         if (Keyboard.current[openKey].wasPressedThisFrame) Open();
