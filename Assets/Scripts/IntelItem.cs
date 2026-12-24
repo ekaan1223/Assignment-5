@@ -18,6 +18,8 @@ public class IntelItem : MonoBehaviour
     public Collider body;
     [Tooltip("Boşsa yanarken yazı çıkmaz.")]
     public ComicWords comicWords;
+    [Tooltip("Belgeyi casus görüşü olmadan da belli eden hafif ışık. Bir asker onu taşırken söner.")]
+    public Light glow;
 
     public string burnWord = "FWOOSH!";
 
@@ -42,6 +44,7 @@ public class IntelItem : MonoBehaviour
     private void Start()
     {
         if (visual == null) Debug.LogWarning("IntelItem: Visual Inspector'dan atanmalı, yoksa belge toplanınca kaybolmaz.", this);
+        if (glow == null) Debug.LogWarning("IntelItem: Glow Inspector'dan atanmalı, yoksa belge uzaktan belli olmaz.", this);
     }
 
     public void Collect()
@@ -66,6 +69,7 @@ public class IntelItem : MonoBehaviour
     public void GiveToGuard()
     {
         isWithGuard = true;
+        if (glow != null) glow.enabled = false;
         if (body != null) body.enabled = false;
     }
 
@@ -73,6 +77,7 @@ public class IntelItem : MonoBehaviour
     public void LeaveGuard(Vector3 place, Quaternion rotation)
     {
         isWithGuard = false;
+        if (glow != null) glow.enabled = true;
         if (body != null) body.enabled = true;
         transform.SetPositionAndRotation(place, rotation);
     }

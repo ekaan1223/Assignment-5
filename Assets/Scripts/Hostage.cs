@@ -35,6 +35,8 @@ public class Hostage : MonoBehaviour
     public bool isThing;
     [Tooltip("Ekran yazılarındaki adı. Sadece Is Thing açıkken.")]
     public string thingName = "typewriter";
+    [Tooltip("Eşyayı casus görüşü olmadan da belli eden hafif ışık. Taşınırken söner. İnsanda boş kalır.")]
+    public Light glow;
 
     [Header("Carrying")]
     [Tooltip("Taşınırken yeri, taşıyanın ayaklarından ölçülür (metre): X sağa, Y yukarı, Z öne. POW > Setup Carry kollarının üstüne koyar.")]
@@ -61,10 +63,12 @@ public class Hostage : MonoBehaviour
         homeRotation = transform.rotation;
         if (body == null || visual == null) Debug.LogWarning("Hostage: Body ve Visual Inspector'dan atanmalı.", this);
         if (animator == null && !isThing) Debug.LogWarning("Hostage: Animator boş, " + name + " taşınırken klip oynamaz.", this);
+        if (glow == null && isThing) Debug.LogWarning("Hostage: Glow boş, " + name + " uzaktan belli olmaz.", this);
     }
 
     private void Update()
     {
+        if (glow != null) glow.enabled = state == HostageState.Captive && !isWithGuard;
         if (animator != null && animator.isActiveAndEnabled) animator.SetInteger(poseParameter, state == HostageState.Carried || (isWithGuard && isLifted) ? 1 : 0);
     }
 
