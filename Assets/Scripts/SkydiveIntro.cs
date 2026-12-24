@@ -160,6 +160,12 @@ public class SkydiveIntro : MonoBehaviour
     public float pieceKnockSpeed = 35f;
     [Tooltip("Fırlayan parçanın yavaşlayıp durma süresi (saniye).")]
     public float pieceKnockTime = 2f;
+    [Tooltip("Space ile bırakınca Bond'un parçadan geriye sıçrama hızı (metre/saniye). 0 = sıçramaz.")]
+    public float kickSpeed = 16f;
+    [Tooltip("Sıçramanın süresi (saniye).")]
+    public float kickTime = 0.5f;
+    [Tooltip("Bond'un sıçradığı parçanın öbür yana itilme hızı (metre/saniye).")]
+    public float pieceKickSpeed = 10f;
 
     [Tooltip("Shift'siz yavaş düşerken üstten gelen enkaz Bond'un en az bu kadar yanından geçer (metre). Küçük = daha çok çarpar.")]
     public float rubbleGrazeDistance = 5f;
@@ -240,7 +246,11 @@ public class SkydiveIntro : MonoBehaviour
     public float crashTime = 1.2f;
     [Tooltip("Paraşüt kaçınca, Bond paraşütten bu kadar uzaklaşınca ekran kararır ve kamyonla son düşüş başlar (metre).")]
     public float missedDistance = 100f;
-    [Tooltip("Kamyonla son düşüşün iniş noktasına göre başladığı yükseklik (metre).")]
+    [Tooltip("CrashSite altındaki SM_Vhc_OpelBlitz_01a. Bond kamyona bağlı kalırsa gizlenir ve düşen kamyon tam onun yerine çakılır; yoksa sahnede durur.")]
+    public GameObject wreckTruck;
+    [Tooltip("Çakıldıktan sonra ekran kararmadan önce kamyonun ve Bond'un göründüğü süre (saniye).")]
+    public float crashShowTime = 2f;
+    [Tooltip("Kamyonla son düşüşün yerdeki kamyona göre başladığı yükseklik (metre).")]
     public float plungeHeight = 300f;
     [Tooltip("Kamyonla son düşüşün dikliği (derece). 90 = dümdüz aşağı.")]
     [Range(20f, 85f)] public float plungeAngle = 55f;
@@ -283,6 +293,9 @@ public class SkydiveIntro : MonoBehaviour
     private bool pressedInFreeze;
     private Vector3 knockDirection;
     private float knockLeft;
+    private float knockLength = 1f; // seconds of this push
+    private float knockPower;
+    private float flyingPower;
     private Transform flyingPiece;
     private Vector3 flyingDirection;
     private float flyingLeft;
@@ -319,6 +332,7 @@ public class SkydiveIntro : MonoBehaviour
     private bool parachuteMissed;
     private bool towFades;
     private bool towPlunges;
+    private float crashLeft;
 
     private void Start()
     {
@@ -335,6 +349,7 @@ public class SkydiveIntro : MonoBehaviour
         if (briefingScreen == null) Debug.LogWarning("SkydiveIntro: Briefing Screen boş, M'in brief'leri oynamaz.", this);
         if (debrisStorm == null) Debug.LogWarning("SkydiveIntro: Debris Storm boş, düşerken enkaz gelmez.", this);
         if (endlessShapes.Count != endlessPieces.Count) Debug.LogWarning("SkydiveIntro: Endless Shapes ile Endless Pieces aynı uzunlukta olmalı, eksik parçalar çarpmaz.", this);
+        if (wreckTruck == null) Debug.LogWarning("SkydiveIntro: Wreck Truck boş, paraşüt kaçınca kamyon yere çakılmadan ölüm ekranı gelir.", this);
         if (rockEscape == null) Debug.LogWarning("SkydiveIntro: Rock Escape boş, düşerken kayalar gelmez.", this);
         if (health == null) Debug.LogWarning("SkydiveIntro: Health boş, can bitince düşüş baştan başlamaz.", this);
         if (planeCrash == null)
@@ -432,6 +447,8 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
+        if (HasCrashed && state == SkydiveState.Restarting) return; // he stays on the ground while it turns black
+
         bool fast = player.sprintAction.action.IsPressed();
         if (blastLeft > 0f) blastLeft -= Time.deltaTime;
         else if (blastDiveLeft > 0f && state == SkydiveState.Falling)
@@ -490,6 +507,8 @@ public class SkydiveIntro : MonoBehaviour
         freezeLeft = hitFreezeTime;
         knockDirection = push;
         knockLeft = knockTime;
+        knockLength = Mathf.Max(0.01f, knockTime);
+        knockPower = knockSpeed;
         steerVelocity = Vector3.zero;
         fallSpeed = Mathf.Min(fallSpeed, noShiftFallSpeed);
         if (health == null || !health.isDead) Say(hitWord); // the last hit says K.O. instead
@@ -505,7 +524,18 @@ public class SkydiveIntro : MonoBehaviour
         flyingPiece = piece;
         flyingDirection = -push;
         flyingLeft = pieceKnockTime;
+        flyingPower = pieceKnockSpeed;
         ShowHit(push);
+    }
+
+    // Space: he pushes himself off, back and a little up.
+    private void KickOff(Vector3 away)
+    {
+        if (kickSpeed <= 0f) return;
+        knockDirection = (away.normalized + Vector3.up * 0.5f).normalized;
+        knockLeft = kickTime;
+        knockLength = Mathf.Max(0.01f, kickTime);
+        knockPower = kickSpeed;
     }
 
     private void MoveFlyingPiece()
@@ -519,8 +549,8 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
         float strength = flyingLeft / Mathf.Max(0.01f, pieceKnockTime);
-        flyingPiece.position += flyingDirection * (pieceKnockSpeed * strength * Time.deltaTime);
-        flyingPiece.Rotate(Vector3.Cross(flyingDirection, Vector3.up) + Vector3.one * 0.2f, 700f * strength * Time.deltaTime, Space.World);
+        flyingPiece.position += flyingDirection * (flyingPower * strength * Time.deltaTime);
+        flyingPiece.Rotate(Vector3.Cross(flyingDirection, Vector3.up) + Vector3.one * 0.2f, 20f * flyingPower * strength * Time.deltaTime, Space.World);
     }
 
     private bool InteractPressed()
@@ -609,6 +639,14 @@ public class SkydiveIntro : MonoBehaviour
         steerVelocity = Vector3.zero;
         isDiving = false;
         rubbleSafeLeft = 1f; // too fast to dodge anything
+        if (crashLeft > 0f)
+        {
+            // The truck lies there and burns, Bond next to it. Then it turns black and the death screen comes.
+            crashLeft -= dt;
+            cameraRig.shakeAmount = Mathf.MoveTowards(cameraRig.shakeAmount, 0f, dt);
+            if (crashLeft <= 0f) FailFall(deadWord);
+            return;
+        }
         bool flying = hookTimer < interaction.ropeShootTime;
         hookTimer += dt;
         bool ropeHolds = hookTimer >= interaction.ropeShootTime;
@@ -628,6 +666,7 @@ public class SkydiveIntro : MonoBehaviour
         if (!towFades && !towPlunges && player.JumpPressed())
         {
             LetGoOfTow();
+            KickOff(middle - rockEscape.towPiece.position);
             return;
         }
 
@@ -657,25 +696,33 @@ public class SkydiveIntro : MonoBehaviour
             towFades = true;
             if (fade >= 1f) StartPlunge();
         }
-        if (TowHitsGround())
+        if (towPlunges)
+        {
+            if (rockEscape.HasLanded) CrashOnWreck();
+        }
+        else if (TowHitsGround())
         {
             CrashWithTow();
         }
     }
 
-    // The last way down: the truck and Bond behind it, straight to the landing point.
+    // The last way down: the truck and Bond behind it, straight to the place of the wreck, which is hidden so long.
     private void StartPlunge()
     {
         towFades = false;
+        if (wreckTruck == null || rockEscape.towModel == null)
+        {
+            CrashWithTow(); // already black
+            return;
+        }
         towPlunges = true;
         rubbleSpeed = 0f; // the truck does not fall with the rubble any more
-        Vector3 way = rockEscape.towDirection;
-        float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
-        Vector3 down = Quaternion.Euler(plungeAngle, yaw, 0f) * Vector3.forward;
-        Vector3 start = landingPoint.position - down * (plungeHeight / Mathf.Sin(plungeAngle * Mathf.Deg2Rad));
-        rockEscape.StartPlunge(start, landingPoint.position);
+        wreckTruck.SetActive(false);
+        rockEscape.StartPlunge(wreckTruck.transform, plungeHeight, plungeAngle);
+        Vector3 down = rockEscape.towDirection;
+        float yaw = Mathf.Atan2(down.x, down.z) * Mathf.Rad2Deg;
         rubbleRoot.gameObject.SetActive(false);
-        middle = start - down * rockEscape.ropeLength;
+        middle = rockEscape.towPiece.position - down * rockEscape.ropeLength;
         bodyYaw = yaw;
         SetBody(Quaternion.Euler(0f, yaw, 0f));
         cameraRig.TurnTowards(yaw, plungeAngle * 0.6f, 360f);
@@ -684,6 +731,39 @@ public class SkydiveIntro : MonoBehaviour
         if (sounds != null) sounds.StopQuickTimeStart();
         height = body.position.y - landingPoint.position.y;
         UpdateRope();
+    }
+
+    public bool HasCrashed
+    {
+        get { return towPlunges && (crashLeft > 0f || state == SkydiveState.Restarting); }
+    }
+
+    // The truck lies where the wreck was. Bond is dead on the ground behind it; the flash hides the jump there.
+    private void CrashOnWreck()
+    {
+        KillBond();
+        if (sounds != null) sounds.PlayExplosion(1f);
+        flash = 1f;
+        Say(crashWord);
+        heldPiece = null;
+        UpdateRope();
+        SetWind(0f);
+
+        Vector3 behind = Quaternion.Euler(0f, bodyYaw, 0f) * Vector3.back;
+        Vector3 place = wreckTruck.transform.position + behind * 6f;
+        float ground = float.MaxValue; // the lowest hit, so he does not lie on a tree
+        foreach (RaycastHit hit in Physics.RaycastAll(place + Vector3.up * 10f, Vector3.down, 30f, Physics.AllLayers, QueryTriggerInteraction.Ignore))
+        {
+            bool own = hit.transform.IsChildOf(rockEscape.towPiece) || hit.transform.IsChildOf(body);
+            if (!own) ground = Mathf.Min(ground, hit.point.y);
+        }
+        if (ground == float.MaxValue) ground = place.y;
+        middle = new Vector3(place.x, ground + bodyMiddle, place.z);
+        SetBody(Quaternion.Euler(0f, bodyYaw, 0f));
+        cameraRig.TurnTowards(bodyYaw, 15f, 360f);
+        cameraRig.extraFieldOfView = 0f;
+        cameraRig.shakeAmount = fastShake;
+        crashLeft = Mathf.Max(0.01f, crashShowTime);
     }
 
     private bool TowHitsGround()
@@ -923,6 +1003,8 @@ public class SkydiveIntro : MonoBehaviour
         parachuteMissed = false;
         towFades = false;
         towPlunges = false;
+        crashLeft = 0f;
+        if (wreckTruck != null) wreckTruck.SetActive(true);
         rubbleSpeed = slowFallSpeed;
         letGoTimer = letGoTime;
 
@@ -1043,7 +1125,7 @@ public class SkydiveIntro : MonoBehaviour
         bool knocked = knockLeft > 0f;
         if (knocked)
         {
-            middle += knockDirection * (knockSpeed * knockLeft / knockTime * dt);
+            middle += knockDirection * (knockPower * knockLeft / knockLength * dt);
             knockLeft -= dt;
         }
 
@@ -1152,8 +1234,20 @@ public class SkydiveIntro : MonoBehaviour
         // WASD lets go only after the keys were released once, so keys held during the pull do not drop the player.
         bool steering = player.GetMoveInput().sqrMagnitude > 0.25f;
         if (!steering) steerReleased = true;
-        bool letGo = player.JumpPressed() || (steering && steerReleased && state == SkydiveState.Holding);
-        if (heldPiece != null && letGo) LetGo();
+        bool jump = player.JumpPressed();
+        bool letGo = jump || (steering && steerReleased && state == SkydiveState.Holding);
+        if (heldPiece == null || !letGo) return;
+
+        Transform piece = heldPiece;
+        bool kicks = jump && state == SkydiveState.Holding;
+        LetGo();
+        if (!kicks) return;
+        Vector3 away = middle - piece.position;
+        KickOff(away);
+        flyingPiece = piece;
+        flyingDirection = -away.normalized;
+        flyingLeft = pieceKnockTime;
+        flyingPower = pieceKickSpeed;
     }
 
     private bool CanPickUp(Transform box)

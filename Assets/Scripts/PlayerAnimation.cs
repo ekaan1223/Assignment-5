@@ -270,10 +270,10 @@ public class PlayerAnimation : MonoBehaviour
                 case SkydiveState.Pulling: return PlayerPose.AirHold;
                 case SkydiveState.Holding: return PlayerPose.AirHold;
                 case SkydiveState.RockComing: return PlayerPose.FreeFall;
-                case SkydiveState.Towed: return PlayerPose.AirHold;
+                case SkydiveState.Towed: return skydive.HasCrashed ? PlayerPose.Die : PlayerPose.AirHold;
                 case SkydiveState.OpeningParachute: return PlayerPose.FreeFall;
                 case SkydiveState.Parachute: return PlayerPose.Parachute;
-                case SkydiveState.Restarting: return PlayerPose.FreeFall;
+                case SkydiveState.Restarting: return skydive.HasCrashed ? PlayerPose.Die : PlayerPose.FreeFall;
                 case SkydiveState.LandingBriefing: return PlayerPose.Kneel;
             }
         }

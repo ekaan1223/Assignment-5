@@ -105,6 +105,8 @@ public class RockEscape : MonoBehaviour
     public float wallFlyTime = 5f;
     [Tooltip("Arkadan gelen, kanca atılınca Bond'u paraşüte çeken parça.")]
     public Transform towPiece;
+    [Tooltip("Tow Piece'in içindeki kamyon modeli. Son düşüşte tam yerdeki kamyonun yerine oturması için.")]
+    public Transform towModel;
     public string towText = "HOOK THE TRUCK!";
     [Tooltip("Parça Bond'un arkasında bu kadar uzakta başlar (metre).")]
     public float towStartDistance = 60f;
@@ -200,6 +202,9 @@ public class RockEscape : MonoBehaviour
     private float towFreeLeft;
     private bool grappleCame; // only once in every tow
     private bool plunges; // the last way down to the ground, straight
+    private float plungeLeft; // meters
+    private Vector3 plungeEnd;
+    private Quaternion plungeTurn;
     private Transform towParent;
     private Texture2D ringTexture;
     private Texture2D discTexture;
@@ -464,7 +469,10 @@ public class RockEscape : MonoBehaviour
         towEnd = parachute + Vector3.Cross(Vector3.up, ahead) * passSide + Vector3.up * 2.5f;
         if (plunges)
         {
-            towPiece.position += towDirection * (towSpeedNow * dt);
+            // On the last 60 m it turns to the pose of the wreck on the ground.
+            plungeLeft = Mathf.Max(0f, plungeLeft - towSpeedNow * dt);
+            towPiece.position = plungeEnd - towDirection * plungeLeft;
+            towPiece.rotation = Quaternion.Slerp(plungeTurn, Quaternion.LookRotation(towDirection), plungeLeft / 60f);
         }
         else if (towBends)
         {
@@ -489,14 +497,25 @@ public class RockEscape : MonoBehaviour
         return Vector3.Lerp(middle, towPiece.position + fromPiece.normalized * ropeLength, 1f - Mathf.Exp(-grip * dt));
     }
 
-    /// <summary>He missed the parachute: the piece goes straight from "start" to the ground at "goal". It leaves the rubble, which is hidden now.</summary>
-    public void StartPlunge(Vector3 start, Vector3 goal)
+    /// <summary>
+    /// He missed the parachute: the piece comes down straight, in the direction the wreck on the ground looks, and ends exactly in its place.
+    /// It leaves the rubble, which is hidden now.
+    /// </summary>
+    public void StartPlunge(Transform wreck, float height, float angle)
     {
         plunges = true;
         towPiece.SetParent(null, true);
         towSpeedNow = towSpeed;
-        towDirection = (goal - start).normalized;
-        towPiece.SetPositionAndRotation(start, Quaternion.LookRotation(towDirection, ahead));
+        towDirection = Quaternion.Euler(angle, Mathf.Atan2(wreck.forward.x, wreck.forward.z) * Mathf.Rad2Deg, 0f) * Vector3.forward;
+        plungeLeft = height / Mathf.Sin(angle * Mathf.Deg2Rad);
+        plungeTurn = wreck.rotation * Quaternion.Inverse(towModel.localRotation);
+        plungeEnd = wreck.position - plungeTurn * towModel.localPosition;
+        towPiece.SetPositionAndRotation(plungeEnd - towDirection * plungeLeft, Quaternion.LookRotation(towDirection));
+    }
+
+    public bool HasLanded
+    {
+        get { return plunges && plungeLeft <= 0f; }
     }
 
     /// <summary>True once, when he comes near the parachute. The key and the slow time are the same as at the rocks.</summary>
