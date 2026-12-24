@@ -146,7 +146,7 @@ public static class SetupMission
         if (guard.noticeTime == 1.2f) guard.noticeTime = 2.2f;
         if (guard.aimTime == 0.9f) guard.aimTime = 1.3f;
         if (guard.shootInterval == 1.6f) guard.shootInterval = 2f;
-        if (guard.damage == 20f) guard.damage = 12f;
+        if (guard.damage == 20f || guard.damage == 12f) guard.damage = 25f;
         if (guard.hitChanceNear == 0.8f) guard.hitChanceNear = 0.5f;
         if (guard.hitChanceFar == 0.3f) guard.hitChanceFar = 0.2f;
         if (alarm == null) return;

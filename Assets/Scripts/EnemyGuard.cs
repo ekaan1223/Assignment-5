@@ -142,8 +142,8 @@ public class EnemyGuard : MonoBehaviour
     public float aimTime = 1.3f;
     [Tooltip("İki ateş arasındaki süre (saniye).")]
     public float shootInterval = 2f;
-    [Tooltip("Bir kurşunun hasarı. Bond'un canı 100, yani 12 = dokuz isabet.")]
-    public float damage = 12f;
+    [Tooltip("Bir kurşunun hasarı. Bond'un canı 100, yani 25 = dördüncü isabette ölür.")]
+    public float damage = 25f;
     [Tooltip("Dibindeyken isabet ihtimali (0-1).")]
     public float hitChanceNear = 0.5f;
     [Tooltip("En uzaktayken isabet ihtimali (0-1).")]

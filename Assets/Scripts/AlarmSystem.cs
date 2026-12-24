@@ -62,7 +62,9 @@ public class AlarmSystem : MonoBehaviour
     public int maxListeners = 2;
 
     [Header("Chase")]
-    [Tooltip("Aynı anda en fazla kaç asker kovalar. Diğerleri nöbet yerinde bekler.")]
+    [Tooltip("Bond görülünce ona bu kadar yakın olan askerlerin hepsi saldırmaya gelir (metre).")]
+    public float helpRange = 15f;
+    [Tooltip("Yakında bundan az asker varsa daha uzaktakiler de (Chase Range içinde) gelir, toplam bu kadar olana dek. Diğerleri nöbet yerinde bekler.")]
     public int maxChasers = 3;
     [Tooltip("Bundan uzaktaki asker kovalamaya katılmaz (metre).")]
     public float chaseRange = 25f;
@@ -81,9 +83,10 @@ public class AlarmSystem : MonoBehaviour
     [Tooltip("Uyutulan asker uyanınca.")]
     public List<string> wakeUpShouts = new List<string>();
 
-    [Header("Sounds (boş bırakılabilir, klip sürükle)")]
-    [Tooltip("Askerin ateş sesi. Numaralı kayıtların hepsini ekle.")]
+    [Header("Enemy shooting sounds (düşman ateş sesi, klip sürükle)")]
+    [Tooltip("Askerin ateş sesi, askerin olduğu yerden gelir. Numaralı kayıtların hepsini ekle.")]
     public SoundSet shotSounds = new SoundSet();
+    [Header("Enemy voices (boş bırakılabilir, klip sürükle)")]
     [Tooltip("Bond'u ilk gören askerin bağırışı.")]
     public SoundSet alarmVoices = new SoundSet();
 
@@ -503,7 +506,12 @@ public class AlarmSystem : MonoBehaviour
     private void ChooseChasers()
     {
         chasers.Clear();
-        for (int i = 0; i < maxChasers; i++)
+        foreach (EnemyGuard guard in guards)
+        {
+            if (guard == null || !guard.isActiveAndEnabled || guard.IsDown) continue;
+            if (Vector3.Distance(guard.transform.position, lastSeenPosition) < helpRange) chasers.Add(guard);
+        }
+        while (chasers.Count < maxChasers)
         {
             EnemyGuard best = null;
             float bestDistance = chaseRange;
