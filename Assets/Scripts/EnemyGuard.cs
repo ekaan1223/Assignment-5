@@ -190,6 +190,7 @@ public class EnemyGuard : MonoBehaviour
     private float takedownTimer;
 
     private const float SightStep = 0.1f;
+    private const float ComradeSpace = 1.5f; // metres between two soldiers who wait at the same place
 
     /// <summary>He is free to talk: nothing is wrong and he is not talking already.</summary>
     public bool IsCalm
@@ -628,7 +629,7 @@ public class EnemyGuard : MonoBehaviour
 
     private void Patrol()
     {
-        if (carrier != null && carrier.Work()) return;
+        if (carrier != null && !alarm.isAlert && carrier.Work()) return;
         if (route == null)
         {
             if (!WalkTo(homePosition, PatrolSpeed())) return;
@@ -639,12 +640,26 @@ public class EnemyGuard : MonoBehaviour
             return;
         }
 
-        if (!WalkTo(route.points[pointIndex].position, PatrolSpeed())) return;
+        // Somebody stands there already: he waits next to him, not inside him.
+        Vector3 place = route.points[pointIndex].position;
+        if (IsTakenByOther(place)) Stop();
+        else if (!WalkTo(place, PatrolSpeed())) return;
 
         waitLeft += Time.deltaTime;
         if (waitLeft < route.waitTime) return;
         waitLeft = 0f;
         NextPoint();
+    }
+
+    private bool IsTakenByOther(Vector3 place)
+    {
+        if ((place - transform.position).sqrMagnitude > ComradeSpace * ComradeSpace) return false;
+        foreach (EnemyGuard other in alarm.guards)
+        {
+            if (other == null || other == this || !other.isActiveAndEnabled) continue;
+            if ((other.transform.position - place).sqrMagnitude < 0.8f * 0.8f && (other.transform.position - transform.position).sqrMagnitude < ComradeSpace * ComradeSpace) return true;
+        }
+        return false;
     }
 
     private float PatrolSpeed()

@@ -460,7 +460,7 @@ public class AlarmSystem : MonoBehaviour
         if (subtitles == null || secretLines.Count == 0) return;
         if (secretTeller == null)
         {
-            secretTeller = hostages.Find(hostage => hostage != null && hostage.state == HostageState.Carried);
+            secretTeller = hostages.Find(hostage => hostage != null && !hostage.isThing && hostage.state == HostageState.Carried);
             secretIndex = 0;
             secretWait = secretDelay;
             return;
@@ -529,7 +529,7 @@ public class AlarmSystem : MonoBehaviour
         documentQueue.Clear();
         foreach (Hostage hostage in hostages)
         {
-            if (hostage != null && hostage.state == HostageState.Captive) hostageQueue.Add(hostage);
+            if (hostage != null && !hostage.isThing && hostage.state == HostageState.Captive) hostageQueue.Add(hostage);
         }
         foreach (IntelItem document in documents)
         {

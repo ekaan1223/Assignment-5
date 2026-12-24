@@ -493,6 +493,7 @@ public class GameAudio : MonoBehaviour
     /// <summary>loudness 1 = full volume. FootstepSounds chooses the set by the ground.</summary>
     public void PlayStep(SoundSet steps, float loudness) { PlaySet(steps, loudness); }
     public void PlayClimb() { PlaySet(climb, 1f); }
+    public void PlayTakedown(SoundSet set) { PlaySet(set, 1f); }
 
     /// <summary>Starts or ends the castle's siren.</summary>
     public void SetAlarm(bool on) { isAlarm = on; }

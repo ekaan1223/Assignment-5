@@ -148,7 +148,7 @@ public class PrisonTruck : MonoBehaviour
 
     public bool CanLoad(Hostage hostage)
     {
-        return hostage != null && hostage.state == HostageState.Captive && !hostage.isOnTruck && !hostage.isWithGuard;
+        return hostage != null && !hostage.isThing && hostage.state == HostageState.Captive && !hostage.isOnTruck && !hostage.isWithGuard;
     }
 
     public bool CanLoad(IntelItem document)

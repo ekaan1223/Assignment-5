@@ -149,7 +149,6 @@ public static class SetupPrisonTruck
                     report.Add("BAD " + names[i] + " has no bone Spine2");
                     bone = soldier.transform;
                 }
-                carrier.hostagePoint = Hand(bone, "HostagePoint", soldier.transform, new Vector3(-0.42f, 1.62f, 0f), Quaternion.Euler(90f, 0f, 0f)); // the same as on Bond's shoulder
                 carrier.documentPoint = Hand(bone, "DocumentPoint", soldier.transform, new Vector3(0f, 1.12f, 0.38f), Quaternion.identity);
                 guard.carrier = carrier;
                 made.carriers.Add(carrier);

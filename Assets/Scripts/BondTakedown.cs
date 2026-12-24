@@ -33,6 +33,20 @@ public class BondTakedown : MonoBehaviour
     [Tooltip("Klipte Bond'un sağa gittiği yol (metre), zamana göre (saniye).")]
     public AnimationCurve moveRight = AnimationCurve.Constant(0f, 1f, 0f);
 
+    [Header("Sounds (numaralı kayıtlar, boş = sessiz)")]
+    [Tooltip("Bond askeri kapıp yere yatırırken.")]
+    public SoundSet tackleSounds = new SoundSet();
+    [Tooltip("Yatırma sesi, E'ye bastıktan kaç saniye sonra çalar.")]
+    public float tackleSoundTime = 1f;
+    [Tooltip("Asker yere çarpınca.")]
+    public SoundSet fallSounds = new SoundSet();
+    [Tooltip("Düşme sesi, E'ye bastıktan kaç saniye sonra çalar.")]
+    public float fallSoundTime = 1.85f;
+    [Tooltip("Bond yumruk atınca.")]
+    public SoundSet punchSounds = new SoundSet();
+    [Tooltip("Yumruk sesi, E'ye bastıktan kaç saniye sonra çalar.")]
+    public float punchSoundTime = 2.95f;
+
     [Header("State (oyun sırasında izlemek için)")]
     [Tooltip("Açık: takedown sürüyor, Player Animation Takedown pozunu oynatır.")]
     public bool isActive;
@@ -108,9 +122,18 @@ public class BondTakedown : MonoBehaviour
         float length = stopTime > 0f ? Mathf.Min(stopTime, clipLength) : clipLength;
         float before = timer;
         timer = Mathf.Min(timer + Time.deltaTime, length);
+        PlayAt(tackleSoundTime, before, tackleSounds);
+        PlayAt(fallSoundTime, before, fallSounds);
+        PlayAt(punchSoundTime, before, punchSounds);
         Vector3 step = new Vector3(moveRight.Evaluate(timer) - moveRight.Evaluate(before), 0f, moveForward.Evaluate(timer) - moveForward.Evaluate(before));
         Move(player.transform.rotation * step);
         if (timer >= length) End(true);
+    }
+
+    // Once, in the frame in which the clip reaches this time.
+    private void PlayAt(float time, float before, SoundSet set)
+    {
+        if (before < time && timer >= time && alarm.sounds != null) alarm.sounds.PlayTakedown(set);
     }
 
     // The clip does not know the walls: he stops in front of them.

@@ -19,8 +19,6 @@ public class PlayerPickUp : MonoBehaviour
     public AlarmSystem alarm;
     [Tooltip("Boşsa toplama sesi çalmaz.")]
     public GameAudio sounds;
-    [Tooltip("Rehinenin durduğu yer: omuz kemiğinin altında boş bir obje. Yerini ve yönünü bu objeden ayarla.")]
-    public Transform carryPoint;
     [Tooltip("Rehinelerin bırakıldığı yerler.")]
     public List<Transform> dropPoints = new List<Transform>();
     [Tooltip("Rehineleri yukarı çeken ipler. Kaç ip varsa aynı anda o kadar rehine çekilir.")]
@@ -45,12 +43,18 @@ public class PlayerPickUp : MonoBehaviour
     [Header("Texts")]
     public string intelPrompt = "E to take the document";
     public string hostagePrompt = "E to carry the hostage";
+    [Tooltip("{0} yerine eşyanın adı gelir (daktilo).")]
+    public string thingPrompt = "E to carry the {0}";
     public string carryHint = "Bring the hostage to the exit    G to put down";
+    public string thingCarryHint = "Bring the {0} to the exit    G to put down";
     public string extractPrompt = "E  EXTRACT THE HOSTAGE";
+    public string thingExtractPrompt = "E  EXTRACT THE {0}";
     public string ropeBusyPrompt = "The rope is coming...";
     public string leavePrompt = "T  EXTRACT YOURSELF (ends the mission)";
     [Tooltip("Daha kimse kurtarılmadıysa.")]
     public string cannotLeavePrompt = "Extract at least one hostage before you leave";
+    [Tooltip("Daktilo daha çıkarılmadıysa.")]
+    public string thingMissingPrompt = "Extract the {0} before you leave";
     public int fontSize = 22;
 
     [Header("State (oyun sırasında izlemek için)")]
@@ -73,8 +77,8 @@ public class PlayerPickUp : MonoBehaviour
         if (sounds == null) Debug.LogWarning("PlayerPickUp: Sounds boş, toplama sesi çalmaz.", this);
         if (dropPoints.Count == 0 || dropPoints.Contains(null)) Debug.LogWarning("PlayerPickUp: Drop Points listesi boş ya da içinde boş satır var.", this);
         if (ropes.Count == 0 || ropes.Contains(null)) Debug.LogWarning("PlayerPickUp: Ropes listesi boş ya da içinde boş satır var, rehineler ipsiz kaybolur.", this);
-        if (player != null && interaction != null && viewCamera != null && alarm != null && carryPoint != null) return;
-        Debug.LogWarning("PlayerPickUp: Player, Interaction, View Camera, Alarm ve Carry Point Inspector'dan atanmalı. Toplama ve taşıma çalışmaz.", this);
+        if (player != null && interaction != null && viewCamera != null && alarm != null) return;
+        Debug.LogWarning("PlayerPickUp: Player, Interaction, View Camera ve Alarm Inspector'dan atanmalı. Toplama ve taşıma çalışmaz.", this);
         enabled = false;
     }
 
@@ -110,12 +114,12 @@ public class PlayerPickUp : MonoBehaviour
         }
     }
 
-    // After the animation, so the hostage does not lag behind the shoulder.
+    // After the animation, so the hostage does not lag behind the arms.
     private void LateUpdate()
     {
         if (carried == null) return;
 
-        carried.transform.SetPositionAndRotation(carryPoint.position, carryPoint.rotation);
+        carried.FollowCarrier(player.transform, Vector3.zero);
         foreach (Transform point in dropPoints)
         {
             if (point == null || Vector3.Distance(point.position, player.transform.position) > dropRange) continue;
@@ -127,10 +131,16 @@ public class PlayerPickUp : MonoBehaviour
         }
     }
 
-    /// <summary>At a drop point, nobody on his shoulder, and somebody has been rescued.</summary>
+    /// <summary>What has to come out in any case (the typewriter) and is not out yet. null = nothing.</summary>
+    public Hostage MissingThing
+    {
+        get { return alarm.hostages.Find(hostage => hostage != null && hostage.isThing && hostage.state != HostageState.Rescued); }
+    }
+
+    /// <summary>At a drop point, nobody in his arms, somebody has been rescued and the typewriter is out.</summary>
     private bool CanLeave
     {
-        get { return nearDropPoint != null && carried == null && (canLeaveAlone || alarm.hostages.Exists(hostage => hostage != null && hostage.state == HostageState.Rescued)); }
+        get { return nearDropPoint != null && carried == null && (canLeaveAlone || (MissingThing == null && alarm.hostages.Exists(hostage => hostage != null && !hostage.isThing && hostage.state == HostageState.Rescued))); }
     }
 
     // The hostages stand in a circle around the point: the first place without a hostage or a wall.
@@ -255,14 +265,19 @@ public class PlayerPickUp : MonoBehaviour
         player.isCarrying = false;
     }
 
+    private static string TextFor(Hostage who, string person, string thing)
+    {
+        return who.isThing ? string.Format(thing, who.thingName) : person;
+    }
+
     private void OnGUI()
     {
         string text = "";
         if (nearIntel != null) text = intelPrompt;
-        else if (nearHostage != null && nearHostage.state == HostageState.WaitingForRope) text = ropes.Count == 0 || ropes.Exists(rope => rope != null && !rope.IsBusy) ? extractPrompt : ropeBusyPrompt;
-        else if (nearHostage != null) text = hostagePrompt;
-        else if (carried != null && alarm.isRunning) text = carryHint;
-        if (alarm.isRunning && nearDropPoint != null && carried == null) text += (text == "" ? "" : "\n") + (CanLeave ? leavePrompt : cannotLeavePrompt);
+        else if (nearHostage != null && nearHostage.state == HostageState.WaitingForRope) text = ropes.Count == 0 || ropes.Exists(rope => rope != null && !rope.IsBusy) ? TextFor(nearHostage, extractPrompt, thingExtractPrompt).ToUpperInvariant() : ropeBusyPrompt;
+        else if (nearHostage != null) text = TextFor(nearHostage, hostagePrompt, thingPrompt);
+        else if (carried != null && alarm.isRunning) text = TextFor(carried, carryHint, thingCarryHint);
+        if (alarm.isRunning && nearDropPoint != null && carried == null) text += (text == "" ? "" : "\n") + (CanLeave ? leavePrompt : MissingThing != null ? string.Format(thingMissingPrompt, MissingThing.thingName) : cannotLeavePrompt);
         if (text == "") return;
 
         if (style == null)

@@ -895,10 +895,12 @@ MonoBehaviour:
   guard: {fileID: 4487343229766042394}
   model: {fileID: 4199057357331386399}
   animator: {fileID: 7828981010066279013}
+  rifle: {fileID: 7273847345985665576}
   poseParameter: Pose
   speedParameter: MoveSpeed
   walkClipSpeed: 1.6789366
   runClipSpeed: 4.124438
+  carryClipSpeed: 0.8067779
   moveThreshold: 0.15
   runThreshold: 2.6
   hasDieClip: 1

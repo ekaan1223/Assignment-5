@@ -9,7 +9,9 @@ public enum GuardPose
     Aim = 3,
     TakedownVictim = 4,
     Sleep = 5,
-    Die = 6
+    Die = 6,
+    Carry = 7,
+    CarryWalk = 8
 }
 
 /// <summary>
@@ -25,6 +27,8 @@ public class GuardAnimation : MonoBehaviour
     public Transform model;
     [Tooltip("Modeldeki Animator, Controller'ı AC_Enemy_01a. Model kemiksizse boş kalır: klip oynamaz, asker yere düz yatar.")]
     public Animator animator;
+    [Tooltip("Elindeki tüfek. Kamyona bir şey taşırken görünmez. Boşsa tüfek hep elinde kalır.")]
+    public GameObject rifle;
 
     [Header("Animator parameters")]
     public string poseParameter = "Pose";
@@ -33,6 +37,8 @@ public class GuardAnimation : MonoBehaviour
     public float walkClipSpeed = 1.4f;
     [Tooltip("Koşma klibinin kendi hızı (metre/saniye).")]
     public float runClipSpeed = 4f;
+    [Tooltip("Taşıyarak yürüme klibinin kendi hızı (metre/saniye).")]
+    public float carryClipSpeed = 0.9f;
     [Tooltip("Bundan yavaşsa duruyor sayılır (metre/saniye).")]
     public float moveThreshold = 0.15f;
     [Tooltip("Bundan hızlıysa koşuyor sayılır (metre/saniye).")]
@@ -92,10 +98,12 @@ public class GuardAnimation : MonoBehaviour
             return;
         }
 
-        float clipSpeed = pose == GuardPose.Walk ? walkClipSpeed : pose == GuardPose.Run ? runClipSpeed : 0f;
+        float clipSpeed = pose == GuardPose.Walk ? walkClipSpeed : pose == GuardPose.Run ? runClipSpeed : pose == GuardPose.CarryWalk ? carryClipSpeed : 0f;
         animator.SetInteger(poseParameter, (int)pose);
         animator.SetFloat(speedParameter, clipSpeed > 0f ? Mathf.Clamp(speed / clipSpeed, 0.5f, 2f) : 1f);
         MoveToLyingPlace();
+        bool isCarrying = pose == GuardPose.Carry || pose == GuardPose.CarryWalk;
+        if (rifle != null && rifle.activeSelf == isCarrying) rifle.SetActive(!isCarrying);
     }
 
     private GuardPose ChoosePose(float speed)
@@ -104,6 +112,7 @@ public class GuardAnimation : MonoBehaviour
         if (guard.state == GuardState.Takedown) return GuardPose.Idle;
         if (guard.state == GuardState.Dead && hasDieClip) return GuardPose.Die;
         if (guard.IsLying) return GuardPose.Sleep;
+        if (guard.carrier != null && guard.carrier.isCarrying) return speed > moveThreshold ? GuardPose.CarryWalk : GuardPose.Carry;
         if (speed > runThreshold) return GuardPose.Run;
         if (speed > moveThreshold) return GuardPose.Walk;
         return guard.IsAiming ? GuardPose.Aim : GuardPose.Idle;

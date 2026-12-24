@@ -29,7 +29,9 @@ public enum PlayerPose
     Takedown = 23,
     CrouchDown = 24,
     StandUp = 25,
-    Blast = 26
+    Blast = 26,
+    Carry = 27,
+    CarryWalk = 28
 }
 
 /// <summary>One line of the list: who moves the bones in this pose, the clip or the old code.</summary>
@@ -328,6 +330,7 @@ public class PlayerAnimation : MonoBehaviour
 
         moveSpeed = new Vector2(velocity.x, velocity.z).magnitude;
         bool moving = moveSpeed > moveThreshold;
+        if (player.isCarrying) return moving ? PlayerPose.CarryWalk : PlayerPose.Carry;
         bool aiming = IsAiming();
         if (player.isCrouching)
         {

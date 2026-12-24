@@ -250,7 +250,7 @@ public class CodecScreen : MonoBehaviour
             case CodecMoment.AfterStart: return missionTime > afterStartTime;
             case CodecMoment.SoldierNear: return soldierDistance < nearDistance && !mission.player.isCrouching && bond == InteractionState.Free;
             case CodecMoment.SoldierVeryNear: return weapon == WeaponItem.SmokeBomb || (mission.reachedCastle && soldierDistance < veryNearDistance);
-            case CodecMoment.HostageCarried: return mission.pickUp.carried != null;
+            case CodecMoment.HostageCarried: return mission.pickUp.carried != null && !mission.pickUp.carried.isThing;
             case CodecMoment.HighUp: return bond == InteractionState.Hanging || bond == InteractionState.OnBranch;
             case CodecMoment.SilencerChosen: return weapon == WeaponItem.SilencedBullet;
             case CodecMoment.QuietTime: return missionTime > quietTime && soldierDistance > nearDistance;

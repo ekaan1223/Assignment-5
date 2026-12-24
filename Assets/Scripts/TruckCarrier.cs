@@ -14,12 +14,12 @@ public class TruckCarrier : MonoBehaviour
     [Header("References (Inspector'dan ata)")]
     public EnemyGuard guard;
     public PrisonTruck truck;
-    [Tooltip("Rehinenin durduğu yer: askerin omuz kemiğinin altında boş bir obje.")]
-    public Transform hostagePoint;
     [Tooltip("Belgenin durduğu yer: askerin göğsünün önünde boş bir obje.")]
     public Transform documentPoint;
 
     [Header("Carrying")]
+    [Tooltip("Rehine Bond'un kollarındaki yerinden bu kadar kayar (metre): asker daha uzun. POW > Setup Carry doldurur.")]
+    public Vector3 hostageLift = new Vector3(0f, 0.13f, 0f);
     [Tooltip("Açık: önce rehinelere gider. Kapalı: önce belgelere.")]
     public bool prefersHostages;
     [Tooltip("Boş giderken hızı (metre/saniye).")]
@@ -43,8 +43,8 @@ public class TruckCarrier : MonoBehaviour
 
     private void Start()
     {
-        if (guard != null && guard.alarm != null && truck != null && truck.unloadPlace != null && hostagePoint != null && documentPoint != null) return;
-        Debug.LogWarning("TruckCarrier: Guard (ve Alarm'ı), Truck (ve Unload Place'i), Hostage Point ve Document Point Inspector'dan atanmalı. Asker bir şey taşımaz.", this);
+        if (guard != null && guard.alarm != null && truck != null && truck.unloadPlace != null && documentPoint != null) return;
+        Debug.LogWarning("TruckCarrier: Guard (ve Alarm'ı), Truck (ve Unload Place'i) ve Document Point Inspector'dan atanmalı. Asker bir şey taşımaz.", this);
         enabled = false;
     }
 
@@ -114,7 +114,7 @@ public class TruckCarrier : MonoBehaviour
             Drop();
             return;
         }
-        if (hostage != null) hostage.transform.SetPositionAndRotation(hostagePoint.position, hostagePoint.rotation);
+        if (hostage != null) hostage.FollowCarrier(transform, hostageLift);
         else document.transform.SetPositionAndRotation(documentPoint.position, documentPoint.rotation);
     }
 

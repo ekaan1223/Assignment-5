@@ -416,6 +416,7 @@ public static class SetupMission
                 Save(hostage);
             }
         }
+        foreach (Hostage thing in Object.FindObjectsByType<Hostage>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (thing.isThing) alarm.hostages.Add(thing); // the typewriter
         alarm.documents.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
         alarm.hostages.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
         report.Add("Documents: " + alarm.documents.Count + ", hostages: " + alarm.hostages.Count);
@@ -436,20 +437,6 @@ public static class SetupMission
         }
         pickUp.dropPoints.Sort((a, b) => string.CompareOrdinal(a.name, b.name));
 
-        if (pickUp.carryPoint == null)
-        {
-            // On the highest spine bone, so it moves with every clip. It lies along the left shoulder; the camera is on the right.
-            Transform bone = player.transform;
-            foreach (Transform child in player.GetComponentsInChildren<Transform>(true))
-            {
-                if (child.name.EndsWith("Spine2") || child.name.EndsWith("UpperChest")) bone = child;
-            }
-            Transform point = FindOrMake("CarryPoint", bone);
-            point.position = player.transform.TransformPoint(new Vector3(-0.42f, 1.62f, 0f));
-            point.rotation = player.transform.rotation * Quaternion.Euler(90f, 0f, 0f);
-            pickUp.carryPoint = point;
-            report.Add("CarryPoint on " + bone.name);
-        }
         Save(pickUp);
 
         PauseMenu pause = Object.FindFirstObjectByType<PauseMenu>(FindObjectsInactive.Include);

@@ -14,6 +14,7 @@ public enum HostageState
 /// A prisoner. Bond picks him up with E and carries him to a drop point (PlayerPickUp). There he is safe and waits until Bond
 /// calls the rope (ExtractionRope), which pulls him up: from then on he is rescued. Soldiers can carry him to the truck
 /// (TruckCarrier). The AlarmSystem kills him during the countdown, but not while Bond carries him.
+/// The typewriter is carried and pulled up in the same way (Is Thing): nobody kills it and no soldier takes it.
 /// </summary>
 public class Hostage : MonoBehaviour
 {
@@ -29,6 +30,20 @@ public class Hostage : MonoBehaviour
     public float middleHeight = 0.825f;
     public string killWord = "BANG!";
 
+    [Header("Thing (daktilo)")]
+    [Tooltip("Açık: insan değil, taşınan bir eşya. Rehine sayılmaz, istihbarat sayılır ve Bond onu çıkarmadan görevden ayrılamaz.")]
+    public bool isThing;
+    [Tooltip("Ekran yazılarındaki adı. Sadece Is Thing açıkken.")]
+    public string thingName = "typewriter";
+
+    [Header("Carrying")]
+    [Tooltip("Taşınırken yeri, taşıyanın ayaklarından ölçülür (metre): X sağa, Y yukarı, Z öne. POW > Setup Carry kollarının üstüne koyar.")]
+    public Vector3 carryOffset = new Vector3(0f, 1.1f, 0.35f);
+    [Tooltip("Modeldeki Animator, Controller'ı AC_OldMan_01a. Eşyada boş kalır.")]
+    public Animator animator;
+    [Tooltip("Animator'daki sayı: 0 = ayakta, 1 = kucakta.")]
+    public string poseParameter = "Pose";
+
     [Header("State (oyun sırasında izlemek için)")]
     public HostageState state = HostageState.Captive;
     [Tooltip("Kamyona yüklendi (PrisonTruck). Bond onu kamyondan da alabilir.")]
@@ -38,12 +53,26 @@ public class Hostage : MonoBehaviour
 
     private Vector3 homePosition;
     private Quaternion homeRotation;
+    private bool isLifted;
 
     private void Awake()
     {
         homePosition = transform.position;
         homeRotation = transform.rotation;
         if (body == null || visual == null) Debug.LogWarning("Hostage: Body ve Visual Inspector'dan atanmalı.", this);
+        if (animator == null && !isThing) Debug.LogWarning("Hostage: Animator boş, " + name + " taşınırken klip oynamaz.", this);
+    }
+
+    private void Update()
+    {
+        if (animator != null && animator.isActiveAndEnabled) animator.SetInteger(poseParameter, state == HostageState.Carried || (isWithGuard && isLifted) ? 1 : 0);
+    }
+
+    /// <summary>In the arms of Bond or of a soldier. They call it every frame after their own animation.</summary>
+    public void FollowCarrier(Transform carrier, Vector3 lift)
+    {
+        isLifted = true;
+        transform.SetPositionAndRotation(carrier.position + carrier.rotation * (carryOffset + lift), carrier.rotation);
     }
 
     public void PickUp()
@@ -57,6 +86,7 @@ public class Hostage : MonoBehaviour
     {
         state = HostageState.Captive;
         isWithGuard = false;
+        isLifted = false;
         transform.SetPositionAndRotation(ground + Vector3.up * middleHeight, Quaternion.Euler(0f, yaw, 0f));
         if (body != null) body.enabled = true;
     }
@@ -108,7 +138,7 @@ public class Hostage : MonoBehaviour
     /// <summary>Returns false when Bond has him or he is already out.</summary>
     public bool Kill()
     {
-        if (state != HostageState.Captive) return false;
+        if (state != HostageState.Captive || isThing) return false;
         state = HostageState.Dead;
         isWithGuard = false;
         if (visual != null) visual.SetActive(false);
@@ -121,6 +151,7 @@ public class Hostage : MonoBehaviour
         state = HostageState.Captive;
         isOnTruck = false;
         isWithGuard = false;
+        isLifted = false;
         transform.SetPositionAndRotation(homePosition, homeRotation);
         if (body != null) body.enabled = true;
         if (visual != null) visual.SetActive(true);

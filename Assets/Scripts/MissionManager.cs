@@ -16,7 +16,7 @@ public enum MissionState
 /// No health left (DeathScreen) or all hostages dead: it fails and starts again at the castle entrance, not in the plane.
 /// Before Bond has reached the castle it starts again where he landed.
 /// Bond gathers hostages at the drop points and calls the rope for each of them (PlayerPickUp). The mission is complete when
-/// he has extracted at least one and then extracts himself: fully with all hostages and all documents, else partly. When the time is over and
+/// he has extracted at least one and the typewriter (Hostage, Is Thing; it counts as intel) and then extracts himself: fully with all hostages and all documents, else partly. When the time is over and
 /// the truck has left (PrisonTruck) he can still extract himself, but the mission has failed.
 /// Every reference is assigned in the Inspector.
 /// </summary>
@@ -75,6 +75,8 @@ public class MissionManager : MonoBehaviour
     public string leaveText = "NOBODY IS LEFT TO RESCUE. GO TO AN EXIT AND EXTRACT YOURSELF.";
     public string hostagesText = "Hostages rescued";
     public string intelText = "Intel collected";
+    [Tooltip("Daktilo çıkarılana kadar sayıların altında durur. {0} yerine adı gelir.")]
+    public string thingText = "Still to extract:  {0}";
 
     [Header("Look")]
     public int titleFontSize = 52;
@@ -160,7 +162,18 @@ public class MissionManager : MonoBehaviour
 
     private bool IsAllDone
     {
-        get { return hostagesRescued == alarm.hostages.Count && intelCollected == alarm.documents.Count; }
+        get { return hostagesRescued == HostageCount && intelCollected == IntelCount; }
+    }
+
+    private int HostageCount
+    {
+        get { return alarm.hostages.FindAll(hostage => hostage == null || !hostage.isThing).Count; }
+    }
+
+    // The documents and the typewriter.
+    private int IntelCount
+    {
+        get { return alarm.documents.Count + alarm.hostages.Count - HostageCount; }
     }
 
     private DeathScreen EndScreen
@@ -181,6 +194,12 @@ public class MissionManager : MonoBehaviour
         foreach (Hostage hostage in alarm.hostages)
         {
             if (hostage == null) continue;
+            if (hostage.isThing)
+            {
+                if (hostage.state == HostageState.Rescued) intelCollected++;
+                else if (hostage.state != HostageState.TakenAway) intelLeft++;
+                continue;
+            }
             if (hostage.state == HostageState.Rescued) hostagesRescued++;
             else if (hostage.state != HostageState.Dead && hostage.state != HostageState.TakenAway) hostagesAlive++;
         }
@@ -208,7 +227,7 @@ public class MissionManager : MonoBehaviour
         if (EndScreen != null && EndScreen != deathScreen)
         {
             EndScreen.title = text;
-            EndScreen.note = hostagesText + ":  " + hostagesRescued + " / " + alarm.hostages.Count + "     " + intelText + ":  " + intelCollected + " / " + alarm.documents.Count;
+            EndScreen.note = hostagesText + ":  " + hostagesRescued + " / " + HostageCount + "     " + intelText + ":  " + intelCollected + " / " + IntelCount;
         }
         alarm.isRunning = false; // the soldiers stop
         if (alarm.sounds != null) alarm.sounds.SetAlarm(false);
@@ -271,14 +290,20 @@ public class MissionManager : MonoBehaviour
             textStyle.fontStyle = FontStyle.Bold;
         }
 
-        string hostages = hostagesText + ":  " + hostagesRescued + " / " + alarm.hostages.Count;
-        string intel = intelText + ":  " + intelCollected + " / " + alarm.documents.Count;
+        string hostages = hostagesText + ":  " + hostagesRescued + " / " + HostageCount;
+        string intel = intelText + ":  " + intelCollected + " / " + IntelCount;
         if (state == MissionState.Running)
         {
             Rect corner = new Rect(Screen.width - 430f, 24f, 400f, 34f);
             DrawText(corner, hostages, 18, Color.white, TextAnchor.UpperRight);
             corner.y += 26f;
             DrawText(corner, intel, 18, Color.white, TextAnchor.UpperRight);
+            Hostage missing = pickUp.MissingThing;
+            if (missing != null && missing.state != HostageState.TakenAway)
+            {
+                corner.y += 52f; // under the time of the truck
+                DrawText(corner, string.Format(thingText, missing.thingName), 18, completeColor, TextAnchor.UpperRight);
+            }
             if ((objectiveLeft > 0f || hostagesAlive == 0 || IsTruckGone) && !alarm.isAlert && alarm.isRunning) DrawText(new Rect(0f, 60f, Screen.width, textFontSize * 2f), IsTruckGone ? truckGoneText : hostagesAlive == 0 ? leaveText : objectiveText, textFontSize, completeColor, TextAnchor.UpperCenter);
             return;
         }

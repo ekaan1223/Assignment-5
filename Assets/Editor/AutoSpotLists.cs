@@ -103,7 +103,7 @@ public static class AutoSpotLists
     /// <summary>
     /// Refills every spy vision group that has "Auto Fill Names". An object matches when its own name, or the name of the
     /// prefab it belongs to, has one of the words. The first matching group wins. Groups without names are left alone.
-    /// Everything under a Hostage counts as "Hostage" and everything under an IntelItem as "ValuableInfo", whatever model is there.
+    /// Everything under a Hostage counts as "Hostage" and everything under an IntelItem as "ValuableInfo", whatever model is there. A carried thing (typewriter) counts as intel.
     /// </summary>
     public static bool FillSpyGroups(SpyVision spy)
     {
@@ -124,7 +124,8 @@ public static class AutoSpotLists
             if (name.Contains("vision")) continue; // the enemies' view cones
             GameObject root = PrefabUtility.GetOutermostPrefabInstanceRoot(r);
             if (root != null) name += "|" + root.name.Replace(" ", "").ToLowerInvariant();
-            if (r.GetComponentInParent<Hostage>(true) != null) name += "|hostage";
+            Hostage hostage = r.GetComponentInParent<Hostage>(true);
+            if (hostage != null) name += hostage.isThing ? "|valuableinfo" : "|hostage"; // the typewriter is intel
             if (r.GetComponentInParent<IntelItem>(true) != null) name += "|valuableinfo";
 
             for (int i = 0; i < words.Count; i++)
