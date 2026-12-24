@@ -322800,7 +322800,7 @@ MonoBehaviour:
         gerekiyor."
       lineStarts:
       - 0
-      - 7.75
+      - 5.15
       strip:
       - photo: {fileID: 2800000, guid: be6ace2fb9157a54fbd0acaed7596abb, type: 3}
         second: 0
@@ -583394,7 +583394,7 @@ MonoBehaviour:
   grappleReloadVolume: 0.8
   masterVolume: 1
   pausedMusic: 0.35
-  loweredByVoice: 0.4
+  loweredByVoice: 0.2
   slowMotionPitch: 0.5
   quickTimeMusic: 0.35
   quickTimeCutoff: 600

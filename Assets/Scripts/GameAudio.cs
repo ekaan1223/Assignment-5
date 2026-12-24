@@ -151,7 +151,7 @@ public class GameAudio : MonoBehaviour
     [Tooltip("Pause Music boşken: oyunun müziği pause'da bununla çarpılır. 0 = susar.")]
     [Range(0f, 1f)] public float pausedMusic = 0.35f;
     [Tooltip("M konuşurken müziğin ve arıza sesinin yüksekliği bununla çarpılır, sesi duyulsun diye.")]
-    [Range(0f, 1f)] public float loweredByVoice = 0.4f;
+    [Range(0f, 1f)] public float loweredByVoice = 0.2f;
     [Tooltip("Yavaş çekimde müzik dışındaki seslerin kalınlığı. 1 = değişmez, küçük = daha kalın ve yavaş.")]
     [Range(0.1f, 1f)] public float slowMotionPitch = 0.5f;
     [Tooltip("Quick time event sırasında düşüş müziğinin yüksekliği bununla çarpılır. 0 = susar, 1 = kısılmaz.")]
@@ -323,7 +323,8 @@ public class GameAudio : MonoBehaviour
     private void Update()
     {
         float step = Time.unscaledDeltaTime / Mathf.Max(0.01f, loopFadeTime);
-        float voice = voiceSource.isPlaying ? loweredByVoice : 1f;
+        bool talks = voiceSource.isPlaying || (talkSource != null && talkSource.isPlaying); // the end screens use the second one
+        float voice = talks ? loweredByVoice : 1f;
         UpdateMusic(voice * masterVolume, step);
         bool inPlane = section == MusicSection.Plane;
         malfunctionSource.volume = Mathf.MoveTowards(malfunctionSource.volume, inPlane ? planeMalfunctionVolume * voice * masterVolume : 0f, step);
