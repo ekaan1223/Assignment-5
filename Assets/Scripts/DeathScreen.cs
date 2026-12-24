@@ -31,13 +31,13 @@ public class DeathScreen : MonoBehaviour
     public List<Texture2D> photos = new List<Texture2D>();
     [Tooltip("Fotoğrafı konuşma kutusundaki gibi çizgi roman yapan malzeme (M_UI_ComicPhoto_01a). Boşsa fotoğraf renkli çıkar.")]
     public Material photoMaterial;
-    [Tooltip("Fotoğrafın boyu, ekran yüksekliğine göre. 0.2 = beşte biri.")]
-    [Range(0.05f, 0.35f)] public float photoSize = 0.2f;
     public string speaker = "M";
     [Tooltip("Kan inmeye başladıktan kaç saniye sonra konuşur.")]
     public float voiceDelay = 1.2f;
     [Tooltip("Ses kaydı yokken yazının ekranda kaldığı süre (saniye).")]
     public float textTime = 5f;
+    [Tooltip("Yazı saniyede kaç harf gelir. Telsizdeki kutuyla aynı.")]
+    public float lettersPerSecond = 45f;
 
     [Header("Blood")]
     [Tooltip("Kapalı: kan inmez, ekran kararır (Mission Failed ekranı).")]
@@ -58,11 +58,12 @@ public class DeathScreen : MonoBehaviour
     public float menuDelay = 1.8f;
     public int titleFontSize = 60;
     public int buttonFontSize = 24;
-    public int subtitleFontSize = 26;
     public Vector2 buttonSize = new Vector2(280f, 56f);
     public Color titleColor = Color.white;
     public Color buttonColor = new Color(0.1f, 0.1f, 0.1f, 0.9f);
     public Color selectedColor = new Color(1f, 0.85f, 0.1f, 1f);
+    [Tooltip("M'in sözünün arkasındaki koyu kutu.")]
+    public Color boxColor = new Color(0.03f, 0.03f, 0.05f, 1f);
 
     [Header("State (oyun sırasında izlemek için)")]
     [Tooltip("Başlığın altındaki satır. Ekranı açan script yazar.")]
@@ -77,9 +78,11 @@ public class DeathScreen : MonoBehaviour
     private int lastVoice = -1;
     private string subtitle = "";
     private float subtitleLeft;
+    private float lettersShown;
     private RenderTexture comicPhoto; // the photo of this line, drawn with Photo Material
     private Vector2 lastMouse;
     private GUIStyle textStyle;
+    private GUIStyle boxStyle;
 
     private void Start()
     {
@@ -134,6 +137,7 @@ public class DeathScreen : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         timer += Time.unscaledDeltaTime;
         subtitleLeft -= Time.unscaledDeltaTime;
+        lettersShown += lettersPerSecond * Time.unscaledDeltaTime;
         if (!hasSpoken && timer >= voiceDelay) Speak();
         if (timer >= menuDelay) UpdateMenu();
     }
@@ -149,6 +153,7 @@ public class DeathScreen : MonoBehaviour
         MakeComicPhoto(number < photos.Count ? photos[number] : null);
         AudioClip voice = number < voices.clips.Count ? voices.clips[number] : null;
         subtitle = number < voiceTexts.Count ? voiceTexts[number] : "";
+        lettersShown = 0f;
         subtitleLeft = voice != null ? voice.length + 0.5f : textTime;
         if (voice != null && sounds != null) sounds.PlayTalk(voice, voices.volume);
     }
@@ -159,7 +164,7 @@ public class DeathScreen : MonoBehaviour
         if (comicPhoto != null) comicPhoto.Release();
         comicPhoto = null;
         if (photo == null || photoMaterial == null) return;
-        float scale = Screen.height * photoSize / Mathf.Min(photo.width, photo.height);
+        float scale = 288f * BoxScale / Mathf.Min(photo.width, photo.height);
         comicPhoto = new RenderTexture(Mathf.RoundToInt(photo.width * scale), Mathf.RoundToInt(photo.height * scale), 0);
         Graphics.Blit(photo, comicPhoto, photoMaterial);
     }
@@ -240,25 +245,60 @@ public class DeathScreen : MonoBehaviour
             DrawButton(0, replayText);
             DrawButton(1, quitText);
         }
-        if (hasSpoken && subtitleLeft > 0f && subtitle != "")
+        if (hasSpoken && subtitleLeft > 0f && subtitle != "") DrawTalkingBox();
+    }
+
+    // The talking box is 1240 x 300 on a screen 1080 high, like the one of Briefing Screen. On a small screen it stays below the buttons.
+    private float BoxScale
+    {
+        get
         {
-            Texture photo = lastVoice < photos.Count ? photos[lastVoice] : null;
-            if (comicPhoto != null) photo = comicPhoto;
-            float size = photo != null ? Mathf.Round(Screen.height * photoSize) : 0f;
-            float width = Screen.width * 0.7f - size;
-            float left = Mathf.Round((Screen.width - size - width) * 0.5f);
-            if (photo != null) DrawPhoto(new Rect(left, Mathf.Round(Screen.height * 0.96f - size), size, size), photo);
-            DrawText(new Rect(left + size, Screen.height * 0.8f, width, subtitleFontSize * 4.5f), speaker + ": " + subtitle, subtitleFontSize, Color.white);
+            float free = Screen.height - ButtonRect(1).yMax - 10f;
+            return Mathf.Max(0.1f, Mathf.Min(Screen.height / 1080f, free / 390f, Screen.width / 1300f));
         }
     }
 
-    // In a thin frame, like in the talking box.
-    private void DrawPhoto(Rect rect, Texture photo)
+    // The same places and sizes as the panel of Briefing Screen: M's photo, and right next to it his words in a dark box.
+    private void DrawTalkingBox()
+    {
+        if (boxStyle == null)
+        {
+            boxStyle = new GUIStyle(GUI.skin.label);
+            boxStyle.wordWrap = true;
+            boxStyle.padding = new RectOffset();
+        }
+        float scale = BoxScale;
+        float left = Mathf.Round((Screen.width - 1240f * scale) * 0.5f);
+        float top = Mathf.Round(Screen.height - 390f * scale);
+
+        Texture photo = lastVoice < photos.Count ? photos[lastVoice] : null;
+        if (comicPhoto != null) photo = comicPhoto;
+        if (photo != null)
+        {
+            DrawFrame(new Rect(left, top, 300f * scale, 300f * scale), 6f * scale);
+            GUI.DrawTexture(new Rect(left + 6f * scale, top + 6f * scale, 288f * scale, 288f * scale), photo, ScaleMode.ScaleAndCrop, false);
+        }
+        DrawFrame(new Rect(left + 310f * scale, top, 930f * scale, 300f * scale), 6f * scale);
+
+        boxStyle.fontSize = Mathf.RoundToInt(38f * scale);
+        boxStyle.fontStyle = FontStyle.Bold;
+        boxStyle.alignment = TextAnchor.MiddleLeft;
+        boxStyle.normal.textColor = selectedColor;
+        GUI.Label(new Rect(left + 345f * scale, top + 17f * scale, 860f * scale, 50f * scale), speaker, boxStyle);
+        boxStyle.fontStyle = FontStyle.Normal;
+        boxStyle.alignment = TextAnchor.UpperLeft;
+        boxStyle.normal.textColor = Color.white;
+        string text = subtitle.Substring(0, Mathf.Clamp(Mathf.FloorToInt(lettersShown), 0, subtitle.Length));
+        GUI.Label(new Rect(left + 345f * scale, top + 75f * scale, 860f * scale, 200f * scale), text, boxStyle);
+    }
+
+    private void DrawFrame(Rect rect, float thickness)
     {
         GUI.color = selectedColor;
-        GUI.DrawTexture(new Rect(rect.x - 4f, rect.y - 4f, rect.width + 8f, rect.height + 8f), Texture2D.whiteTexture);
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = boxColor;
+        GUI.DrawTexture(new Rect(rect.x + thickness, rect.y + thickness, rect.width - thickness * 2f, rect.height - thickness * 2f), Texture2D.whiteTexture);
         GUI.color = Color.white;
-        GUI.DrawTexture(rect, photo, ScaleMode.ScaleAndCrop, false);
     }
 
     // share 0 = above the screen, 1 = the whole screen is red. The drops get longer on their way.

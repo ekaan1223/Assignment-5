@@ -14546,8 +14546,8 @@ MonoBehaviour:
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
   voiceTexts:
-  - "BOND, LANET OLSUN, SANA D\u0130KKAT ET DEM\u0130\u015ET\u0130M!"
-  - BOND! BOOOOOND!
+  - "Bond, lanet olsun, sana dikkat et demi\u015Ftim!"
+  - Bond! Booooond!
   - "N\xFCkleer protokol\xFCn\xFC ba\u015Flat\u0131n, ba\u015Fka hi\xE7bir \u015Fans\u0131m\u0131z
     kalmad\u0131."
   photos:
@@ -14555,10 +14555,10 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 46f4bcb5a61ef004d94009cf6e9d5181, type: 3}
   - {fileID: 2800000, guid: eddd5331edd9c06479d98f7072d0338e, type: 3}
   photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
-  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
+  lettersPerSecond: 45
   hasBlood: 1
   darkColor: {r: 0, g: 0, b: 0, a: 0.85}
   bloodTime: 2.6
@@ -14570,11 +14570,11 @@ MonoBehaviour:
   menuDelay: 1.8
   titleFontSize: 60
   buttonFontSize: 24
-  subtitleFontSize: 26
   buttonSize: {x: 280, y: 56}
   titleColor: {r: 1, g: 1, b: 1, a: 1}
   buttonColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.9}
   selectedColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  boxColor: {r: 0.03, g: 0.03, b: 0.05, a: 1}
   note: 
   isOpen: 0
   timer: 0
@@ -149943,10 +149943,10 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 688bcc08d44ff6249a96211c23bc5312, type: 3}
   - {fileID: 2800000, guid: a172410d29732bd438090af871731945, type: 3}
   photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
-  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
+  lettersPerSecond: 45
   hasBlood: 0
   darkColor: {r: 0, g: 0, b: 0, a: 0.85}
   bloodTime: 2.6
@@ -149958,11 +149958,11 @@ MonoBehaviour:
   menuDelay: 1.8
   titleFontSize: 60
   buttonFontSize: 24
-  subtitleFontSize: 26
   buttonSize: {x: 280, y: 56}
   titleColor: {r: 1, g: 0.85, b: 0.1, a: 1}
   buttonColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.9}
   selectedColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  boxColor: {r: 0.03, g: 0.03, b: 0.05, a: 1}
   note: 
   isOpen: 0
   timer: 0
@@ -160181,10 +160181,10 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 0848d02482042ba45bd62b61cf2e7555, type: 3}
   - {fileID: 2800000, guid: 79fb33189af8fc249b30aae6c2b2dcdd, type: 3}
   photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
-  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
+  lettersPerSecond: 45
   hasBlood: 0
   darkColor: {r: 0, g: 0, b: 0, a: 0.85}
   bloodTime: 2.6
@@ -160196,11 +160196,11 @@ MonoBehaviour:
   menuDelay: 1.8
   titleFontSize: 60
   buttonFontSize: 24
-  subtitleFontSize: 26
   buttonSize: {x: 280, y: 56}
   titleColor: {r: 1, g: 0.2, b: 0.15, a: 1}
   buttonColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.9}
   selectedColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  boxColor: {r: 0.03, g: 0.03, b: 0.05, a: 1}
   note: 
   isOpen: 0
   timer: 0
@@ -788244,10 +788244,10 @@ MonoBehaviour:
   - {fileID: 2800000, guid: b09503439cca6ef48861f78d77720a8e, type: 3}
   - {fileID: 2800000, guid: ef5e8df5872f84b4298be1ad1adb0095, type: 3}
   photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
-  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
+  lettersPerSecond: 45
   hasBlood: 0
   darkColor: {r: 0, g: 0, b: 0, a: 0.85}
   bloodTime: 2.6
@@ -788259,11 +788259,11 @@ MonoBehaviour:
   menuDelay: 1.8
   titleFontSize: 60
   buttonFontSize: 24
-  subtitleFontSize: 26
   buttonSize: {x: 280, y: 56}
   titleColor: {r: 1, g: 0.85, b: 0.1, a: 1}
   buttonColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.9}
   selectedColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  boxColor: {r: 0.03, g: 0.03, b: 0.05, a: 1}
   note: 
   isOpen: 0
   timer: 0
