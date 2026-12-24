@@ -29,12 +29,21 @@ public class Briefing
     public Texture picture;
 }
 
+/// <summary>How a briefing ends.</summary>
+public enum BriefingEnd
+{
+    [Tooltip("Ses ve yazı bitince kendiliğinden kapanır. Tuşla erken geçilir.")] ByItself,
+    [Tooltip("Son yazı geldikten sonra tuşa basılana kadar açık kalır.")] WaitsForKey,
+    [Tooltip("Tuş çalışmaz.")] NoKey
+}
+
 /// <summary>
 /// M talks to Bond over the radio, like in Star Fox: a square picture on the left, the text next to it.
 /// SkydiveIntro plays one briefing in the plane and one after the landing. A briefing with no voice, text or picture is skipped.
 /// The video runs from the start of the game, unseen and silent, and jumps to its beginning when the briefing opens.
 /// The briefing never waits for it: until the jump is done, the picture that was there stays.
 /// A briefing with photos in its strip shows them in the place of M, one after another, and uses no video.
+/// The next key first shows the whole text of the screen, then goes to the next text, and closes the box after the last one.
 /// </summary>
 public class BriefingScreen : MonoBehaviour
 {
@@ -45,12 +54,16 @@ public class BriefingScreen : MonoBehaviour
     public Briefing landingBriefing = new Briefing();
 
     [Header("Timing")]
-    [Tooltip("Ses yoksa bir harfin okunma süresi (saniye).")]
+    [Tooltip("Yazının ekrana gelme hızı: saniyede kaç harf.")]
+    public float lettersPerSecond = 45f;
+    [Tooltip("Ses yoksa bir harfin okunma süresi (saniye). Birden fazla yazı varsa sıradakine ne zaman geçeceğini belirler.")]
     public float secondsPerLetter = 0.07f;
     [Tooltip("Ses veya yazı bitince ekranın ne kadar daha durduğu (saniye).")]
     public float endPause = 0.8f;
-    [Tooltip("Brief'i geçme tuşu.")]
-    public Key skipKey = Key.Enter;
+    [Tooltip("Yazı gelirken basınca hepsi birden gelir. Yazı gelmişse sıradakine geçer, sonuncuysa kutu kapanır.")]
+    public Key nextKey = Key.Space;
+    [Tooltip("Yazının hepsi gelince ismin yanında çıkan ipucu.")]
+    public string nextHint = "[SPACE]";
 
     [Header("Comic strip")]
     [Tooltip("Yeni fotoğraf karede biraz yakından başlar ve bu sürede yerine oturur (saniye).")]
@@ -76,8 +89,12 @@ public class BriefingScreen : MonoBehaviour
     public bool isVideoRunning;
     public float timer;
     public float length;
+    [Tooltip("Kaçıncı yazı ekranda (0 = ilki).")]
+    public int page;
+    public BriefingEnd end;
 
     private Briefing current;
+    private float lettersShown;
 
     private void Awake()
     {
@@ -134,7 +151,7 @@ public class BriefingScreen : MonoBehaviour
     }
 
     /// <summary>Starts a briefing. Returns false when it is empty, so nobody waits for it.</summary>
-    public bool Play(Briefing briefing, AudioClip voice)
+    public bool Play(Briefing briefing, AudioClip voice, BriefingEnd howItEnds = BriefingEnd.ByItself)
     {
         float letters = CountLetters(briefing);
         bool isEmpty = voice == null && letters == 0f && briefing.video == null && briefing.picture == null && CountPhotos(briefing) == 0;
@@ -145,6 +162,9 @@ public class BriefingScreen : MonoBehaviour
         }
 
         current = briefing;
+        end = howItEnds;
+        page = 0;
+        lettersShown = 0f;
         timer = 0f;
         length = voice != null ? voice.length : Mathf.Max(3f, letters * secondsPerLetter);
         isPlaying = true;
@@ -189,12 +209,19 @@ public class BriefingScreen : MonoBehaviour
 
         // Real time, because the voice does not slow down in slow motion.
         timer += Time.unscaledDeltaTime;
-        bool skip = Keyboard.current != null && Keyboard.current[skipKey].wasPressedThisFrame;
-        if (skip || timer > length + endPause)
+        lettersShown += lettersPerSecond * Time.unscaledDeltaTime;
+        bool pressed = end != BriefingEnd.NoKey && Keyboard.current != null && Keyboard.current[nextKey].wasPressedThisFrame;
+        bool isDone = IsLastPage && IsPageFull;
+        if (isDone && (pressed || (end != BriefingEnd.WaitsForKey && timer > length + endPause)))
         {
             Stop();
             return;
         }
+        if (!IsPageFull)
+        {
+            if (pressed) lettersShown = current.lines[page].Length;
+        }
+        else if (!IsLastPage && (pressed || timer > PageStart(page + 1))) NextPage();
         ShowPicture();
         ShowText();
     }
@@ -211,25 +238,47 @@ public class BriefingScreen : MonoBehaviour
         letterText.enabled = false; // Kaan never wants to see the letter
     }
 
-    // Longer lines stay longer. The letters of a line appear one after another.
+    // ---------- Text ----------
+
+    private bool IsLastPage
+    {
+        get { return page >= current.lines.Count - 1; }
+    }
+
+    private bool IsPageFull
+    {
+        get { return page >= current.lines.Count || lettersShown >= current.lines[page].Length; }
+    }
+
+    // Longer lines stay longer.
+    private float PageStart(int number)
+    {
+        float before = 0f;
+        for (int i = 0; i < number; i++) before += current.lines[i].Length;
+        return length * before / Mathf.Max(1f, CountLetters(current));
+    }
+
+    private void NextPage()
+    {
+        page++;
+        lettersShown = 0f;
+        float start = PageStart(page);
+        if (timer >= start) return;
+
+        // The key was faster than M, so his voice and the photos jump to this text too.
+        timer = start;
+        AudioSource voice = sounds != null ? sounds.voiceSource : null;
+        if (voice != null && voice.isPlaying && voice.clip != null && start < voice.clip.length) voice.time = start;
+    }
+
+    // The letters of a line appear one after another.
     private void ShowText()
     {
-        float letters = CountLetters(current);
-        if (letters == 0f) return;
-
-        float start = 0f;
-        for (int i = 0; i < current.lines.Count; i++)
-        {
-            float duration = length * current.lines[i].Length / letters;
-            bool isLast = i == current.lines.Count - 1;
-            if (timer < start + duration || isLast)
-            {
-                float shown = duration > 0f ? Mathf.Clamp01((timer - start) / (duration * 0.8f)) : 1f;
-                bodyText.text = current.lines[i].Substring(0, Mathf.RoundToInt(current.lines[i].Length * shown));
-                return;
-            }
-            start += duration;
-        }
+        bool showHint = end != BriefingEnd.NoKey && IsPageFull;
+        speakerText.text = showHint ? current.speaker + "   " + nextHint : current.speaker;
+        if (page >= current.lines.Count) return;
+        string line = current.lines[page];
+        bodyText.text = line.Substring(0, Mathf.Clamp(Mathf.FloorToInt(lettersShown), 0, line.Length));
     }
 
     // ---------- Comic strip ----------

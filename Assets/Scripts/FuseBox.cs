@@ -68,8 +68,8 @@ public class FuseBox : MonoBehaviour
     public float signRange = 60f;
 
     [Header("M's hint (bir kez)")]
-    [Tooltip("Brief'lerin konuşma kutusu.")]
-    public BriefingScreen briefingScreen;
+    [Tooltip("M'in telsizi. Bond kutuya bakınca çalar, oyuncu M'i arayınca aşağıdaki sözler gelir.")]
+    public CodecScreen codec;
     [Tooltip("M'in söyledikleri. Yazıyı buradan değiştir. Fotoğraf ya da resim koyarsan karede o görünür.")]
     public Briefing hint = new Briefing();
     [Tooltip("M'in sesi. Boşsa sadece yazı çıkar.")]
@@ -107,7 +107,7 @@ public class FuseBox : MonoBehaviour
     [Tooltip("Işıkların geri gelmesine kalan süre (saniye).")]
     public float darkLeft;
     public bool playerIsClose;
-    [Tooltip("M kutudan bahsetti.")]
+    [Tooltip("M kutu için aradı.")]
     public bool hintGiven;
 
     private Quaternion doorShut;
@@ -133,7 +133,7 @@ public class FuseBox : MonoBehaviour
         if (lamps.Contains(null)) Debug.LogWarning("FuseBox: Lamps listesinde boş satır var.", this);
         if (guards.Count == 0 || guards.Contains(null)) Debug.LogWarning("FuseBox: Guards listesi boş ya da içinde boş satır var.", this);
         if (spyVision == null || spyVision.viewCamera == null) Debug.LogWarning("FuseBox: Spy Vision boş (ya da onun View Camera'sı), ünlem çıkmaz ve M konuşmaz.", this);
-        if (briefingScreen == null) Debug.LogWarning("FuseBox: Briefing Screen boş, M kutudan bahsetmez.", this);
+        if (codec == null) Debug.LogWarning("FuseBox: Codec boş, M kutudan bahsetmez.", this);
 
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         if (door != null) doorShut = door.localRotation;
@@ -263,11 +263,11 @@ public class FuseBox : MonoBehaviour
         get { return !isOpen && alarm.isRunning && spyVision != null && spyVision.viewCamera != null && spyVision.amount > 0.5f; }
     }
 
-    // M speaks once, when Bond has looked at the box for a moment.
+    // M calls once, when Bond has looked at the box for a moment.
     private void UpdateHint()
     {
         signTimer = IsMarked ? signTimer + Time.unscaledDeltaTime : 0f;
-        if (hintGiven || !IsMarked || briefingScreen == null || briefingScreen.isPlaying || alarm.isAlert || !IsLookedAt())
+        if (hintGiven || !IsMarked || codec == null || !codec.CanRing || alarm.isAlert || !IsLookedAt())
         {
             lookTimer = 0f;
             return;
@@ -276,7 +276,7 @@ public class FuseBox : MonoBehaviour
         if (lookTimer < hintLookTime) return;
 
         hintGiven = true;
-        briefingScreen.Play(hint, hintVoice);
+        codec.Ring(hint, hintVoice);
     }
 
     private bool IsLookedAt()

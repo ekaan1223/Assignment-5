@@ -75,6 +75,8 @@ public class PlayerController : MonoBehaviour
     public bool canMove = true;
     public bool isSprinting;
     public bool isCrouching;
+    [Tooltip("Açık: Bond M'i dinliyor, eğik durur ve zıplamaz (Space konuşmayı geçer). Codec Screen açar.")]
+    public bool isListening;
     public bool isSlowMotion;
     [Tooltip("Uçaktan düşerken SkydiveIntro açar: sağ tık yerden yükseklik ölçmeden oyunu yavaşlatır.")]
     public bool isSkydiving;
@@ -125,7 +127,7 @@ public class PlayerController : MonoBehaviour
     /// <summary>True on the frame the Jump input was pressed. PlayerInteraction uses it to jump out of a hiding spot.</summary>
     public bool JumpPressed()
     {
-        return jumpAction.action.WasPressedThisFrame();
+        return !isListening && jumpAction.action.WasPressedThisFrame();
     }
 
     private void Update()
@@ -187,7 +189,7 @@ public class PlayerController : MonoBehaviour
 
         // Coyote time: a jump still works for a moment after walking off an edge.
         bool canJump = !jumpedSinceGrounded && Time.time - lastGroundedTime <= coyoteTime;
-        if (jumpQueued || (canJump && jumpAction.action.WasPressedThisFrame()))
+        if (jumpQueued || (canJump && JumpPressed()))
         {
             jumpQueued = false;
             verticalSpeed = Mathf.Sqrt(-2f * gravity * jumpHeight);
@@ -237,8 +239,8 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateCrouch()
     {
-        // With a hostage on his shoulder he always stays down.
-        bool wantCrouch = isCarrying || (Keyboard.current != null && Keyboard.current[crouchKey].isPressed);
+        // With a hostage on his shoulder, and while he listens to M, he always stays down.
+        bool wantCrouch = isCarrying || isListening || (Keyboard.current != null && Keyboard.current[crouchKey].isPressed);
 
         // Stay down if there is a ceiling right above the head.
         if (!wantCrouch && isCrouching)

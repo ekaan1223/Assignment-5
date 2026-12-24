@@ -410,7 +410,7 @@ public class PlayerInteraction : MonoBehaviour
         else if (state == InteractionState.Hanging)
         {
             if (interactPressed && target != null) TryGoTo(target);
-            else if (keyboard[climbKey].wasPressedThisFrame) StartClimb();
+            else if (keyboard[climbKey].wasPressedThisFrame && !player.isListening) StartClimb();
             else if (interactPressed || keyboard[dropKey].wasPressedThisFrame) Release();
         }
         else if (state == InteractionState.OnBranch)

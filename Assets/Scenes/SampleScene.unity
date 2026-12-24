@@ -147165,12 +147165,15 @@ MonoBehaviour:
   shakeAngle: 1.2
   shakeDistance: 0.08
   shakeFrequency: 12
-  recoilUp: 1.8
-  recoilSide: 0.5
-  recoilSpeed: 35
+  kickUp: 3.2
+  kickSide: 0.9
+  kickFieldOfView: 3
+  kickZoomed: 0.7
+  kickSpeed: 60
   recoilReturnSpeed: 9
-  recoilShake: 0.35
-  recoilShakeTime: 0.2
+  kickShake: 0.8
+  kickShakeTime: 0.3
+  kickShakeFrequency: 26
   collisionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -221133,6 +221136,7 @@ MonoBehaviour:
   redTime: 60
   state: 0
   timeLeft: 0
+  isTimeStopped: 0
   loaded: 0
 --- !u!1 &563578950
 GameObject:
@@ -321536,6 +321540,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 1
     talk:
       speaker: M
@@ -321553,6 +321558,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 2
     talk:
       speaker: M
@@ -321567,6 +321573,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 3
     talk:
       speaker: M
@@ -321582,6 +321589,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 4
     talk:
       speaker: M
@@ -321601,6 +321609,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 5
     talk:
       speaker: M
@@ -321619,6 +321628,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 6
     talk:
       speaker: M
@@ -321633,6 +321643,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 7
     talk:
       speaker: M
@@ -321654,6 +321665,7 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   - moment: 8
     talk:
       speaker: M
@@ -321668,10 +321680,13 @@ MonoBehaviour:
       picture: {fileID: 0}
     voice: {fileID: 0}
     isTold: 0
+    hasRung: 0
   speaker: M
   callingText: CALLING...
   callingPhoto: {fileID: 2800000, guid: 583b4abe38583934e85044021805b253, type: 3}
   callKey: 27
+  ringTime: 9
+  ringPause: 1.2
   callTime: 1.2
   startTime: 2
   afterStartTime: 25
@@ -321679,12 +321694,18 @@ MonoBehaviour:
   pauseBetween: 12
   nearDistance: 25
   veryNearDistance: 14
+  ringText: 'M IS CALLING   [M]'
+  ringFontSize: 26
+  ringColor: {r: 1, g: 0.85, b: 0.1, a: 1}
+  ringHeight: 120
   state: 0
   timer: 0
   length: 0
   missionTime: 0
   pauseLeft: 0
   soldierDistance: 0
+  ringLeft: 0
+  callsMissed: 0
 --- !u!1 &857936581
 GameObject:
   m_ObjectHideFlags: 0
@@ -395797,9 +395818,11 @@ MonoBehaviour:
       second: 0
     video: {fileID: 0}
     picture: {fileID: 0}
+  lettersPerSecond: 45
   secondsPerLetter: 0.07
   endPause: 0.8
-  skipKey: 2
+  nextKey: 1
+  nextHint: '[SPACE]'
   popTime: 0.18
   popZoom: 1.25
   sounds: {fileID: 1432325266}
@@ -395813,6 +395836,8 @@ MonoBehaviour:
   isVideoRunning: 0
   timer: 0
   length: 0
+  page: 0
+  end: 0
 --- !u!114 &1116957846
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -580967,7 +580992,7 @@ MonoBehaviour:
   landingVolume: 0.9
   landingBriefing: {fileID: 8300000, guid: 3615c687b5fd24c4d8efcc81180cccb5, type: 3}
   landingBriefingVolume: 1
-  codecCall: {fileID: 0}
+  codecCall: {fileID: 8300000, guid: 85b6a8ec930acca48a9391b13c276dee, type: 3}
   codecCallVolume: 0.8
   codecVolume: 1
   ambience: {fileID: 8300000, guid: 95afecd046bb8374f989543109642dde, type: 3}
@@ -683360,6 +683385,7 @@ MonoBehaviour:
   canMove: 1
   isSprinting: 0
   isCrouching: 0
+  isListening: 0
   isSlowMotion: 0
   isSkydiving: 0
   isCarrying: 0
@@ -684533,9 +684559,13 @@ MonoBehaviour:
   bulletRecoil: 1
   silencedRecoil: 0.7
   dartRecoil: 0.4
+  hitShake: 1.4
+  killShake: 2
   bulletWord: BANG!
   silencedWord: PFFT!
   dartWord: FWIP!
+  hitWord: THWACK!
+  headshotWord: HEADSHOT!
   silencerBreaksWord: CRACK!
   emptyWord: CLICK!
   bulletSounds:
@@ -684556,6 +684586,12 @@ MonoBehaviour:
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
+  reloadSounds:
+    clips: []
+    volume: 1
+    volumeRange: {x: 0.9, y: 1}
+    pitchRange: {x: 0.95, y: 1.05}
+    leftAndRight: 0
   silencerBreakSounds:
     clips: []
     volume: 1
@@ -684563,12 +684599,6 @@ MonoBehaviour:
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
   throwSounds:
-    clips: []
-    volume: 1
-    volumeRange: {x: 0.9, y: 1}
-    pitchRange: {x: 0.95, y: 1.05}
-    leftAndRight: 0
-  reloadSounds:
     clips: []
     volume: 1
     volumeRange: {x: 0.9, y: 1}
@@ -686010,10 +686040,11 @@ MonoBehaviour:
   reloadingText: RELOADING...
   silencerText: '{0} quiet shots left'
   emptyColor: {r: 1, g: 0.25, b: 0.2, a: 1}
-  hitTime: 0.25
-  hitLineLength: 10
-  hitLineThickness: 2.5
-  hitGap: 8
+  markTime: 0.35
+  markLength: 15
+  markThickness: 3.5
+  markGap: 9
+  markKillSize: 1.4
   hitColor: {r: 1, g: 1, b: 1, a: 1}
   killColor: {r: 1, g: 0.2, b: 0.15, a: 1}
   isOpen: 0
@@ -786579,7 +786610,7 @@ MonoBehaviour:
   signOutlineSize: 6
   signHeight: 1.1
   signRange: 60
-  briefingScreen: {fileID: 1116957845}
+  codec: {fileID: 857591261}
   hint:
     speaker: M
     lines:

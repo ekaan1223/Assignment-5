@@ -73,6 +73,8 @@ public class PrisonTruck : MonoBehaviour
     [Header("State (oyun sırasında izlemek için)")]
     public TruckState state = TruckState.Off;
     public float timeLeft;
+    [Tooltip("Açık: süre durur. Codec Screen, M ile konuşurken açar.")]
+    public bool isTimeStopped;
     public int loaded;
 
     private Vector3 homePosition;
@@ -131,7 +133,7 @@ public class PrisonTruck : MonoBehaviour
         }
         if (!alarm.isRunning || (state != TruckState.Waiting && state != TruckState.Loading)) return;
 
-        timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
+        if (!isTimeStopped) timeLeft = Mathf.Max(0f, timeLeft - Time.deltaTime);
         if (state == TruckState.Waiting && timeLeft <= timeLimit - loadDelay) state = TruckState.Loading;
         if (timeLeft <= 0f) StartScene();
     }
