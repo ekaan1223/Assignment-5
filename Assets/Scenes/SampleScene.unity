@@ -687759,14 +687759,14 @@ MonoBehaviour:
     leftAndRight: 0
   emptySounds:
     clips:
-    - {fileID: 8300000, guid: ccda5df6634dc29479f00363b596810a, type: 3}
+    - {fileID: 8300000, guid: 939c32e6208d4c1c86adbde210b73110, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
   hitSounds:
     clips:
-    - {fileID: 8300000, guid: d2f816967f801aa4493eda51926dca9a, type: 3}
+    - {fileID: 8300000, guid: 0bcb7bc2c5c5406e8a757c662888c83f, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
