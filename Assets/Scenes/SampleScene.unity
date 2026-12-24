@@ -11128,9 +11128,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!1 &44223161
 GameObject:
   m_ObjectHideFlags: 0
@@ -154225,9 +154230,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!4 &361577157
 Transform:
   m_ObjectHideFlags: 0
@@ -183513,9 +183523,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!43 &432606630
 Mesh:
   m_ObjectHideFlags: 0
@@ -352463,7 +352478,7 @@ MonoBehaviour:
   skyTarget: {fileID: 1612260961}
   groundCenter: {fileID: 1841151846}
   skyBeam: {fileID: 0}
-  groundBeam: {fileID: 0}
+  groundBeam: {fileID: 1732119570}
   groundLight: {fileID: 403334128}
   alarm: {fileID: 2129078232}
   skyAngle: 14
@@ -352479,9 +352494,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 3.2
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 0
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!1001 &970597021
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -515888,9 +515908,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!1 &1346427623
 GameObject:
   m_ObjectHideFlags: 0
@@ -520192,9 +520217,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!1 &1359066088
 GameObject:
   m_ObjectHideFlags: 0
@@ -580559,9 +580589,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!1 &1434072703
 GameObject:
   m_ObjectHideFlags: 0
@@ -639404,9 +639439,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!1 &1505397576
 GameObject:
   m_ObjectHideFlags: 0
@@ -884487,9 +884527,14 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   ignoreNear: 0.6
+  stopsAtWalls: 1
+  beamLength: 38.5
+  wallDepth: 0.3
+  roofHeight: 40
   searchSky: 1
   seesBond: 0
   notice: 0
+  isCut: 0
 --- !u!1001 &2077596955
 PrefabInstance:
   m_ObjectHideFlags: 0

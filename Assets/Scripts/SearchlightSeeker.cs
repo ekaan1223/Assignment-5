@@ -53,15 +53,32 @@ public class SearchlightSeeker : MonoBehaviour
     [Tooltip("Projektörün önündeki bu kadar metrede duran duvar görüşü kesmez (kendi camı, kuledekinin önündeki korkuluk).")]
     public float ignoreNear = 0.6f;
 
+    [Header("Walls (alarmda Bond içerideyken)")]
+    [Tooltip("Bond ile arada duvar ya da çatı varsa ışın ve ışık ilk çarptığı yerde biter, içeri sızmaz. Ağaçlar duvar sayılmaz.")]
+    public bool stopsAtWalls = true;
+    [Tooltip("Ground Beam meshinin uzunluğu (metre).")]
+    public float beamLength = 38.5f;
+    [Tooltip("Işık çarptığı yerden bu kadar sonra söner (metre).")]
+    public float wallDepth = 0.3f;
+    [Tooltip("Bond'un üstünde bu kadar metre içinde çatı varsa içeride sayılır.")]
+    public float roofHeight = 40f;
+
     [Header("State (oyun sırasında izlemek için)")]
     public bool searchSky = true;
     public bool seesBond;
     [Tooltip("0 = fark etmedi, 1 = gördü.")]
     public float notice;
+    [Tooltip("Açık: Bond ile arada duvar var, ışık duvarda bitiyor.")]
+    public bool isCut;
 
     private float sightTimer;
+    private float normalRange;
+    private float reach;
+    private Vector3 beamScale;
+    private readonly RaycastHit[] hits = new RaycastHit[32];
 
     private const float SightStep = 0.1f;
+    private const float ReachSpeed = 200f; // metres per second, when the way gets free again
 
     private void Start()
     {
@@ -73,6 +90,9 @@ public class SearchlightSeeker : MonoBehaviour
         }
         if (alarm == null || groundLight == null) Debug.LogWarning("SearchlightSeeker: Alarm ya da Ground Light boş, " + name + " Bond'u görmez.", this);
 
+        normalRange = groundLight != null ? groundLight.range : 0f;
+        reach = normalRange;
+        if (groundBeam != null) beamScale = groundBeam.transform.localScale;
         sightTimer = Random.Range(0f, SightStep); // not all of them look in the same frame
         SetSearchSky(searchSky);
     }
@@ -80,6 +100,7 @@ public class SearchlightSeeker : MonoBehaviour
     public void SetSearchSky(bool sky)
     {
         searchSky = sky;
+        isCut = false;
         if (skyBeam != null) skyBeam.SetActive(sky);
         if (groundBeam != null) groundBeam.SetActive(!sky);
         if (groundLight != null) groundLight.enabled = !sky;
@@ -158,11 +179,71 @@ public class SearchlightSeeker : MonoBehaviour
 
         Transform lens = groundLight.transform;
         Vector3 way = alarm.BondChest - lens.position;
-        if (way.magnitude > Mathf.Min(sightDistance, groundLight.range)) return false;
+        if (way.magnitude > Mathf.Min(sightDistance, normalRange)) return false;
         if (Vector3.Angle(lens.forward, way) > groundLight.spotAngle * 0.5f) return false;
 
         Vector3 eye = lens.position + way.normalized * ignoreNear; // in front of its own glass and of the wall it stands behind
         return alarm.HasClearLineToBond(eye, 0.9f, sightLayers) || alarm.HasClearLineToBond(eye, 0.55f, sightLayers);
+    }
+
+    // ---------- Walls ----------
+
+    // After the turning of this frame. Without shadows the light would shine through roofs, and the beam is only a mesh.
+    private void LateUpdate()
+    {
+        if (!stopsAtWalls || searchSky || groundLight == null || alarm == null) return;
+
+        // Inside nothing may come through, so the first wall anywhere in the cone counts. Outside the middle of the beam is enough.
+        bool isInside = WallDistance(alarm.BondChest, Vector3.up, roofHeight) < roofHeight;
+        isCut = alarm.isRunning && (isInside || alarm.isAlert) && IsBondBehindWall();
+        float wall = !isCut ? normalRange : isInside ? NearestWall() : RayFromLens(groundLight.transform.forward);
+        float wanted = Mathf.Min(normalRange, wall + wallDepth);
+        reach = wanted < reach ? wanted : Mathf.MoveTowards(reach, wanted, ReachSpeed * Time.deltaTime);
+        groundLight.range = Mathf.Max(0.1f, reach);
+        if (groundBeam != null) groundBeam.transform.localScale = beamScale * Mathf.Clamp(reach / beamLength, 0.01f, 1f); // all sides the same, so the cone keeps its angle
+    }
+
+    private bool IsBondBehindWall()
+    {
+        Vector3 chest = alarm.BondChest;
+        Vector3 way = chest - groundLight.transform.position;
+        float distance = way.magnitude;
+        return WallDistance(groundLight.transform.position + way.normalized * ignoreNear, way.normalized, distance) < distance - ignoreNear - 0.5f;
+    }
+
+    // The first wall in the cone: rays in the middle, halfway and at the rim.
+    private float NearestWall()
+    {
+        Transform lens = groundLight.transform;
+        float nearest = RayFromLens(lens.forward);
+        for (int i = 0; i < 12; i++)
+        {
+            float side = groundLight.spotAngle * (i < 8 ? 0.5f : 0.25f);
+            Quaternion turn = Quaternion.AngleAxis(i * (i < 8 ? 45f : 90f), Vector3.forward) * Quaternion.Euler(side, 0f, 0f);
+            nearest = Mathf.Min(nearest, RayFromLens(lens.rotation * turn * Vector3.forward));
+        }
+        return nearest;
+    }
+
+    private float RayFromLens(Vector3 direction)
+    {
+        return ignoreNear + WallDistance(groundLight.transform.position + direction * ignoreNear, direction, normalRange);
+    }
+
+    // Trees, Bond and soldiers do not stop it, they would make the light jump.
+    private float WallDistance(Vector3 from, Vector3 direction, float distance)
+    {
+        float nearest = distance;
+        int count = Physics.RaycastNonAlloc(from, direction, hits, distance, sightLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < count; i++)
+        {
+            Collider other = hits[i].collider;
+            if (hits[i].distance >= nearest || other is CapsuleCollider || other is CharacterController) continue;
+            if (other.transform.IsChildOf(alarm.player.transform)) continue;
+            if (alarm.interaction.forest != null && other.transform.IsChildOf(alarm.interaction.forest)) continue;
+            nearest = hits[i].distance;
+        }
+        return nearest;
     }
 
     // ---------- Turning ----------

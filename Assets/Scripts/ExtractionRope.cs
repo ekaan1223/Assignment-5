@@ -20,8 +20,8 @@ public class ExtractionRope : MonoBehaviour
     public float holdTime = 0.6f;
     [Tooltip("Yukarı çekilme süresi (saniye).")]
     public float upTime = 4f;
-    [Tooltip("İpin ucu rehinenin ortasından bu kadar yukarıda durur (metre).")]
-    public float gripHeight = 0.2f;
+    [Tooltip("İpin ucunun rehinedeki yeri, ortasından ölçülür (metre): X sağa, Y yukarı, Z öne. Göğsünün önü, başının yanından geçer.")]
+    public Vector3 gripPoint = new Vector3(0.14f, 0.33f, 0.14f);
 
     [Header("State (oyun sırasında izlemek için)")]
     [Tooltip("Çekilen rehine. Boşsa ip boşta.")]
@@ -80,7 +80,7 @@ public class ExtractionRope : MonoBehaviour
         float above = (1f - down) * (1f - down) * liftHeight; // slower near the hostage
         float lift = up * up * liftHeight;                    // slowly off the ground, then faster
 
-        if (rope != null) rope.position = start + Vector3.up * (gripHeight + above + lift);
+        if (rope != null) rope.position = start + hostage.transform.rotation * gripPoint + Vector3.up * (above + lift);
         hostage.transform.position = start + Vector3.up * lift;
         if (lift > freeHeight) hostage.Vanish();
         if (up < 1f) return;

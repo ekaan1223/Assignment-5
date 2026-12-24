@@ -49,6 +49,7 @@ public static class SetupSearchlights
         SearchlightSeeker old = tower.GetComponent<SearchlightSeeker>();
         if (old != null)
         {
+            if (old.groundBeam == null) old.groundBeam = tower.transform.Find("Head/SpotLight/Beam").gameObject;
             if (old.ignoreNear < 1f) old.ignoreNear = 3.2f; // it stands behind the wall of the tower
             return;
         }
@@ -61,6 +62,7 @@ public static class SetupSearchlights
         seeker.tiltParts = new List<Transform> { mesh, spot };
         seeker.skyTarget = alarm.player.transform;
         seeker.groundLight = spot.GetComponent<Light>();
+        seeker.groundBeam = spot.Find("Beam").gameObject;
         seeker.ignoreNear = 3.2f; // it stands behind the wall of the tower
         seeker.searchSky = false;
         seeker.groundRadius = 16f;
