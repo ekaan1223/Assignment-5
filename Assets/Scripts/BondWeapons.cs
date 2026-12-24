@@ -84,9 +84,11 @@ public class BondWeapons : MonoBehaviour
     [Tooltip("Tepmenin açısı ve sarsıntının gücü: Main Camera > Third Person Camera > Recoil.")]
     public float bulletRecoil = 1f;
     public float silencedRecoil = 0.7f;
-    public float dartRecoil = 0.4f;
+    public float dartRecoil = 0.1f;
     [Tooltip("Mermi askere değince ekranın ek sarsıntısı. 1 = Kick Shake'in tamamı.")]
     public float hitShake = 1.4f;
+    [Tooltip("Uyutucu dart askere değince ekranın ek sarsıntısı.")]
+    public float dartHitShake = 0.1f;
     [Tooltip("Mermi askeri öldürünce ekranın ek sarsıntısı.")]
     public float killShake = 2f;
 
@@ -117,7 +119,7 @@ public class BondWeapons : MonoBehaviour
     [Header("Other sounds (boş bırakılabilir, klip sürükle)")]
     public SoundSet silencerBreakSounds = new SoundSet();
     public SoundSet throwSounds = new SoundSet();
-    [Tooltip("Şarjör boşken tetiğe basınca çalar.")]
+    [Tooltip("Şarjörde mermi ya da dart yokken tetiğe basınca çalar. Şimdiki klip geçici, kendi sesinle değiştir.")]
     public SoundSet emptySounds = new SoundSet();
     [Tooltip("Mermi ya da dart askere değince çalar (Call of Duty'deki isabet sesi).")]
     public SoundSet hitSounds = new SoundSet();
@@ -351,7 +353,7 @@ public class BondWeapons : MonoBehaviour
             if (guard != null)
             {
                 guard.HitBySleepBullet();
-                ShowHit(guard, line, hitWord);
+                ShowHit(guard, line, hitWord, dartHitShake);
             }
             alarm.MakeNoise(bond, NoiseType.SleepShot);
             return;
@@ -361,7 +363,7 @@ public class BondWeapons : MonoBehaviour
         if (guard != null)
         {
             GuardHitZone zone = guard.HitByBullet(line);
-            ShowHit(guard, line, zone == GuardHitZone.Head ? headshotWord : hitWord);
+            ShowHit(guard, line, zone == GuardHitZone.Head ? headshotWord : hitWord, guard.state == GuardState.Dead ? killShake : hitShake);
         }
         if (selected == WeaponItem.Bullet)
         {
@@ -391,11 +393,10 @@ public class BondWeapons : MonoBehaviour
 
     // The X on the crosshair, a harder shake, a word where the bullet hit, and the sound.
     // The sound has its own 2D source, so it does not cut the shot.
-    private void ShowHit(EnemyGuard guard, Ray line, string word)
+    private void ShowHit(EnemyGuard guard, Ray line, string word, float shake)
     {
-        bool killed = guard.state == GuardState.Dead;
-        wheel.ShowHit(killed);
-        if (wheel.cameraRig != null) wheel.cameraRig.ShakeShortly(killed ? killShake : hitShake);
+        wheel.ShowHit(guard.state == GuardState.Dead);
+        if (wheel.cameraRig != null) wheel.cameraRig.ShakeShortly(shake);
         float distance = Mathf.Max(0f, Vector3.Dot(guard.transform.position - line.origin, line.direction));
         Say(word, line.GetPoint(distance) + Vector3.up * 0.3f);
         if (sounds != null) sounds.PlayStep(hitSounds, 1f);

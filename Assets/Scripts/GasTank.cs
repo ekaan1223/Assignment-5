@@ -19,6 +19,10 @@ public class GasTank : MonoBehaviour
     [Tooltip("Kanca kullanılmazken bir saniyede dolan gaz. 4 = beş saniyede bir kanca, 25 saniyede tam dolu.")]
     public float refillPerSecond = 4f;
 
+    [Header("Sound (boş bırakılabilir, klip sürükle)")]
+    [Tooltip("Bidonda bir kancalık gaz daha dolunca çalar (her çizgide bir kez). Sesi Player Interaction > Sounds çalar.")]
+    public SoundSet chargeSounds = new SoundSet();
+
     [Header("Look")]
     [Tooltip("Bidonun ekranın sol üstünden uzaklığı (piksel).")]
     public Vector2 canPosition = new Vector2(27f, 64f);
@@ -55,6 +59,7 @@ public class GasTank : MonoBehaviour
     {
         useGUILayout = false; // OnGUI uses fixed positions only, so Unity can skip its layout step every frame.
         if (interaction == null) Debug.LogWarning("GasTank: Interaction Inspector'dan atanmalı. Gaz göstergesi görünmez.", this);
+        if (chargeSounds.clips.Count == 0) Debug.LogWarning("GasTank: Charge Sounds boş, kanca şarjı dolunca ses çalmaz.", this);
         Fill();
     }
 
@@ -81,7 +86,15 @@ public class GasTank : MonoBehaviour
 
     public void Refill()
     {
+        int before = FullHooks();
         gas = Mathf.Min(maxGas, gas + refillPerSecond * Time.deltaTime);
+        if (FullHooks() > before && interaction != null && interaction.sounds != null) interaction.sounds.PlayStep(chargeSounds, 1f);
+    }
+
+    // How many hooks the gas is enough for.
+    private int FullHooks()
+    {
+        return gasPerHook > 0f ? Mathf.FloorToInt(gas / gasPerHook + 0.001f) : 0;
     }
 
     public void Fill()
