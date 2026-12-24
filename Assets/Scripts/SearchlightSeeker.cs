@@ -53,8 +53,8 @@ public class SearchlightSeeker : MonoBehaviour
     [Tooltip("Projektörün önündeki bu kadar metrede duran duvar görüşü kesmez (kendi camı, kuledekinin önündeki korkuluk).")]
     public float ignoreNear = 0.6f;
 
-    [Header("Walls (alarmda Bond içerideyken)")]
-    [Tooltip("Bond ile arada duvar ya da çatı varsa ışın ve ışık ilk çarptığı yerde biter, içeri sızmaz. Ağaçlar duvar sayılmaz.")]
+    [Header("Walls (Bond içerideyken)")]
+    [Tooltip("Bond bir çatının altındayken ışın ve ışık ilk çarptığı duvarda biter, içeri sızmaz. Bond açıktayken hepsi ona kadar uzanır. Ağaçlar duvar sayılmaz.")]
     public bool stopsAtWalls = true;
     [Tooltip("Ground Beam meshinin uzunluğu (metre).")]
     public float beamLength = 38.5f;
@@ -68,7 +68,7 @@ public class SearchlightSeeker : MonoBehaviour
     public bool seesBond;
     [Tooltip("0 = fark etmedi, 1 = gördü.")]
     public float notice;
-    [Tooltip("Açık: Bond ile arada duvar var, ışık duvarda bitiyor.")]
+    [Tooltip("Açık: Bond içeride, ışık duvarda bitiyor.")]
     public bool isCut;
 
     private float sightTimer;
@@ -193,11 +193,10 @@ public class SearchlightSeeker : MonoBehaviour
     {
         if (!stopsAtWalls || searchSky || groundLight == null || alarm == null) return;
 
-        // Inside nothing may come through, so the first wall anywhere in the cone counts. Outside the middle of the beam is enough.
-        bool isInside = WallDistance(alarm.BondChest, Vector3.up, roofHeight) < roofHeight;
-        isCut = alarm.isRunning && (isInside || alarm.isAlert) && IsBondBehindWall();
-        float wall = !isCut ? normalRange : isInside ? NearestWall() : RayFromLens(groundLight.transform.forward);
-        float wanted = Mathf.Min(normalRange, wall + wallDepth);
+        // Only under a roof: outside all the beams reach him, also those that have to come over the castle.
+        bool isInside = alarm.isRunning && WallDistance(alarm.BondChest, Vector3.up, roofHeight) < roofHeight;
+        isCut = isInside && IsBondBehindWall();
+        float wanted = isCut ? Mathf.Min(normalRange, NearestWall() + wallDepth) : normalRange;
         reach = wanted < reach ? wanted : Mathf.MoveTowards(reach, wanted, ReachSpeed * Time.deltaTime);
         groundLight.range = Mathf.Max(0.1f, reach);
         if (groundBeam != null) groundBeam.transform.localScale = beamScale * Mathf.Clamp(reach / beamLength, 0.01f, 1f); // all sides the same, so the cone keeps its angle
