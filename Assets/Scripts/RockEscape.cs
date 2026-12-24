@@ -199,6 +199,8 @@ public class RockEscape : MonoBehaviour
     private float curveWay;
     private float towFreeLeft;
     private bool grappleCame; // only once in every tow
+    private bool plunges; // the last way down to the ground, straight
+    private Transform towParent;
     private Texture2D ringTexture;
     private Texture2D discTexture;
     private GUIStyle textStyle;
@@ -217,6 +219,7 @@ public class RockEscape : MonoBehaviour
         if (sounds == null) Debug.LogWarning("RockEscape: Sounds boş, kamyonun duvara çarpma sesi çalmaz.", this);
         if (!HasWall()) Debug.LogWarning("RockEscape: Wall ya da Tow Piece boş, önü kapatan çöpler gelmez ve Bond paraşüte çekilmez.", this);
 
+        if (towPiece != null) towParent = towPiece.parent;
         wallHome = new Vector3[wallPieces.Count];
         wallHomeTurn = new Quaternion[wallPieces.Count];
         wallVelocity = new Vector3[wallPieces.Count];
@@ -265,6 +268,8 @@ public class RockEscape : MonoBehaviour
         if (!HasWall()) return;
         wall.gameObject.SetActive(false);
         towPiece.gameObject.SetActive(false);
+        plunges = false;
+        if (towPiece.parent != towParent) towPiece.SetParent(towParent, true);
     }
 
     /// <summary>Called every frame while he falls with the hook gun. True when the next danger comes.</summary>
@@ -457,7 +462,11 @@ public class RockEscape : MonoBehaviour
         float dt = Time.deltaTime;
         towTime += dt;
         towEnd = parachute + Vector3.Cross(Vector3.up, ahead) * passSide + Vector3.up * 2.5f;
-        if (towBends)
+        if (plunges)
+        {
+            towPiece.position += towDirection * (towSpeedNow * dt);
+        }
+        else if (towBends)
         {
             MoveOnBend(dt);
             if (Vector3.Dot(towEnd - towPiece.position, towDirection) < 0f) towArrived = true;
@@ -480,6 +489,16 @@ public class RockEscape : MonoBehaviour
         return Vector3.Lerp(middle, towPiece.position + fromPiece.normalized * ropeLength, 1f - Mathf.Exp(-grip * dt));
     }
 
+    /// <summary>He missed the parachute: the piece goes straight from "start" to the ground at "goal". It leaves the rubble, which is hidden now.</summary>
+    public void StartPlunge(Vector3 start, Vector3 goal)
+    {
+        plunges = true;
+        towPiece.SetParent(null, true);
+        towSpeedNow = towSpeed;
+        towDirection = (goal - start).normalized;
+        towPiece.SetPositionAndRotation(start, Quaternion.LookRotation(towDirection, ahead));
+    }
+
     /// <summary>True once, when he comes near the parachute. The key and the slow time are the same as at the rocks.</summary>
     public bool ShouldGrapple(Vector3 middle, Transform parachute)
     {
@@ -494,7 +513,7 @@ public class RockEscape : MonoBehaviour
         return true;
     }
 
-    /// <summary>Called every frame until it returns something else than Waiting. Hit = too late: it hurts, and the piece takes him past the parachute.</summary>
+    /// <summary>Called every frame until it returns something else than Waiting. Hit = too late: the piece takes him past the parachute.</summary>
     public RockResult MoveGrapple(Vector3 middle, bool pressed)
     {
         Time.timeScale = slowTime; // every frame, because the pause menu sets it back to 1

@@ -477,6 +477,15 @@ public class GameAudio : MonoBehaviour
         source.volume = quickTimeStartVolume * masterVolume;
         source.Play();
     }
+    /// <summary>The clip is longer than the event, so its rest is cut off when the parachute opens or Bond dies.</summary>
+    public void StopQuickTimeStart()
+    {
+        if (quickTimeStart == null) return;
+        foreach (AudioSource source in setSources)
+        {
+            if (source != null && source.clip == quickTimeStart) source.Stop();
+        }
+    }
     public void PlayParachutePickUp() { PlayOnce(parachutePickUp, parachutePickUpVolume); }
     public void PlayTruckCrash() { PlayOnce(truckCrash, truckCrashVolume); }
     public void PlayDebrisHit() { PlayOnce(debrisHit, debrisHitVolume); }

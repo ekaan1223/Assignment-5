@@ -238,6 +238,12 @@ public class SkydiveIntro : MonoBehaviour
     public string crashWord = "CRASH!";
     [Tooltip("Yere çakılınca oyunun donup karardığı süre (saniye). Sonra düşüş baştan başlar.")]
     public float crashTime = 1.2f;
+    [Tooltip("Paraşüt kaçınca, Bond paraşütten bu kadar uzaklaşınca ekran kararır ve kamyonla son düşüş başlar (metre).")]
+    public float missedDistance = 100f;
+    [Tooltip("Kamyonla son düşüşün iniş noktasına göre başladığı yükseklik (metre).")]
+    public float plungeHeight = 300f;
+    [Tooltip("Kamyonla son düşüşün dikliği (derece). 90 = dümdüz aşağı.")]
+    [Range(20f, 85f)] public float plungeAngle = 55f;
     public string tooLowWord = "TOO LOW!";
     public string hitWord = "OUCH!";
     public string deadWord = "K.O.!";
@@ -309,6 +315,11 @@ public class SkydiveIntro : MonoBehaviour
 
     private GUIStyle textStyle;
 
+    // Hanging on the truck after the parachute was missed: first the screen turns black, then the last way down.
+    private bool parachuteMissed;
+    private bool towFades;
+    private bool towPlunges;
+
     private void Start()
     {
         if (player == null || controller == null || interaction == null || cameraRig == null || viewCamera == null
@@ -376,7 +387,7 @@ public class SkydiveIntro : MonoBehaviour
         // Thin fog high up, the level's own fog near the ground.
         if (state != SkydiveState.Landed) RenderSettings.fogDensity = Mathf.Lerp(normalFog, skyFogDensity, Mathf.InverseLerp(20f, skyFogHeight, height));
 
-        bool fading = state == SkydiveState.OpeningParachute || state == SkydiveState.Restarting;
+        bool fading = state == SkydiveState.OpeningParachute || state == SkydiveState.Restarting || towFades;
         fade = Mathf.MoveTowards(fade, fading ? 1f : 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, fadeTime));
 
         flash = Mathf.MoveTowards(flash, 0f, Time.deltaTime / 0.5f);
@@ -434,7 +445,7 @@ public class SkydiveIntro : MonoBehaviour
             return;
         }
 
-        MoveRubble();
+        if (!towPlunges) MoveRubble();
         if (state == SkydiveState.RockComing)
         {
             UpdateRock();
@@ -575,6 +586,14 @@ public class SkydiveIntro : MonoBehaviour
             state = SkydiveState.Towed;
             return;
         }
+        if (rockEscape.index > rockEscape.rocks.Count)
+        {
+            // He missed the truck: that is the end.
+            KillBond();
+            ShowHit(rockEscape.hitDirection);
+            FailFall(deadWord);
+            return;
+        }
         letGoTimer = 0f;
         if (health != null) health.safeTimeLeft = 0f; // an older hit does not save him from the rock
         if (debrisStorm != null) debrisStorm.Hurt(rockEscape.damage);
@@ -606,7 +625,7 @@ public class SkydiveIntro : MonoBehaviour
         SetWind(Mathf.Lerp(0.6f, 1f, speed));
         UpdateRope();
         MoveEffects(middle);
-        if (player.JumpPressed())
+        if (!towFades && !towPlunges && player.JumpPressed())
         {
             LetGoOfTow();
             return;
@@ -628,17 +647,43 @@ public class SkydiveIntro : MonoBehaviour
             }
             if (result == RockResult.Hit)
             {
-                // Too late: it hurts like at the rocks, but it never kills. He still hangs on the rope and goes down with the truck.
-                if (health != null) health.safeTimeLeft = 0f;
-                if (debrisStorm != null && (health == null || health.health > rockEscape.damage)) debrisStorm.Hurt(rockEscape.damage);
-                freezeLeft = hitFreezeTime;
-                Say(hitWord);
+                // Too late: it costs no health. He still hangs on the rope and goes down with the truck.
+                parachuteMissed = true;
             }
+        }
+        if (parachuteMissed && !towPlunges && Vector3.Distance(middle, parachuteBox.position) > missedDistance)
+        {
+            // Black like when the parachute opens, but he still hangs on the truck.
+            towFades = true;
+            if (fade >= 1f) StartPlunge();
         }
         if (TowHitsGround())
         {
             CrashWithTow();
         }
+    }
+
+    // The last way down: the truck and Bond behind it, straight to the landing point.
+    private void StartPlunge()
+    {
+        towFades = false;
+        towPlunges = true;
+        rubbleSpeed = 0f; // the truck does not fall with the rubble any more
+        Vector3 way = rockEscape.towDirection;
+        float yaw = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+        Vector3 down = Quaternion.Euler(plungeAngle, yaw, 0f) * Vector3.forward;
+        Vector3 start = landingPoint.position - down * (plungeHeight / Mathf.Sin(plungeAngle * Mathf.Deg2Rad));
+        rockEscape.StartPlunge(start, landingPoint.position);
+        rubbleRoot.gameObject.SetActive(false);
+        middle = start - down * rockEscape.ropeLength;
+        bodyYaw = yaw;
+        SetBody(Quaternion.Euler(0f, yaw, 0f));
+        cameraRig.TurnTowards(yaw, plungeAngle * 0.6f, 360f);
+        // The clouds made up there would still hang here.
+        if (clouds != null) clouds.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (sounds != null) sounds.StopQuickTimeStart();
+        height = body.position.y - landingPoint.position.y;
+        UpdateRope();
     }
 
     private bool TowHitsGround()
@@ -650,7 +695,7 @@ public class SkydiveIntro : MonoBehaviour
         float distance = 4f + speed.magnitude * Time.deltaTime;
         foreach (RaycastHit hit in Physics.RaycastAll(rockEscape.towPiece.position, speed.normalized, distance, Physics.AllLayers, QueryTriggerInteraction.Ignore))
         {
-            if (!hit.transform.IsChildOf(rubbleRoot) && !hit.transform.IsChildOf(body)) return true;
+            if (!hit.transform.IsChildOf(rubbleRoot) && !hit.transform.IsChildOf(rockEscape.towPiece) && !hit.transform.IsChildOf(body)) return true;
         }
         return false;
     }
@@ -669,20 +714,22 @@ public class SkydiveIntro : MonoBehaviour
     // The place for the crash scene: he never let go. Until that scene is made: a blast, a black screen, and the fall starts again.
     private void CrashWithTow()
     {
+        KillBond();
+        if (sounds != null) sounds.PlayExplosion(1f);
+        flash = 1f;
+        FailFall(crashWord);
+        UpdateRope();
+        freezeLeft = crashTime; // the picture stands still while it turns black
+    }
+
+    private void KillBond()
+    {
         if (health != null)
         {
             health.safeTimeLeft = 0f;
             health.TakeDamage(health.maxHealth); // RestartFall heals him
         }
-        if (sounds != null)
-        {
-            sounds.PlayExplosion(1f);
-            sounds.PlayHurt(true);
-        }
-        flash = 1f;
-        FailFall(crashWord);
-        UpdateRope();
-        freezeLeft = crashTime; // the picture stands still while it turns black
+        if (sounds != null) sounds.PlayHurt(true);
     }
 
     // The screen goes black, then RestartFall.
@@ -691,6 +738,7 @@ public class SkydiveIntro : MonoBehaviour
         Say(word);
         LetGo();
         if (debrisStorm != null) debrisStorm.EndStorm();
+        if (sounds != null) sounds.StopQuickTimeStart();
         state = SkydiveState.Restarting;
     }
 
@@ -872,6 +920,9 @@ public class SkydiveIntro : MonoBehaviour
             middle = body.position + Vector3.up * bodyMiddle;
             bodyYaw = body.eulerAngles.y;
         }
+        parachuteMissed = false;
+        towFades = false;
+        towPlunges = false;
         rubbleSpeed = slowFallSpeed;
         letGoTimer = letGoTime;
 
@@ -1220,6 +1271,7 @@ public class SkydiveIntro : MonoBehaviour
         if (sounds != null)
         {
             sounds.section = MusicSection.Parachute;
+            sounds.StopQuickTimeStart();
             sounds.PlayParachutePickUp();
             sounds.PlayParachute();
         }
@@ -1417,7 +1469,7 @@ public class SkydiveIntro : MonoBehaviour
             textStyle.fontStyle = FontStyle.Bold;
         }
 
-        bool falling = state == SkydiveState.Falling || state == SkydiveState.Pulling || state == SkydiveState.Holding || state == SkydiveState.Towed;
+        bool falling = state == SkydiveState.Falling || state == SkydiveState.Pulling || state == SkydiveState.Holding || (state == SkydiveState.Towed && !towPlunges);
         if (state == SkydiveState.PlaneOpening || state == SkydiveState.OnPlane)
         {
             DrawObjective(planeWarning, Color.white);
@@ -1438,7 +1490,7 @@ public class SkydiveIntro : MonoBehaviour
             if (target != null && CanPickUp(target)) text = target == grappleGunBox ? gunPrompt : parachutePrompt;
             else if (target != null) text = grabPrompt;
             else if (state == SkydiveState.Holding) text = holdHint;
-            if (state == SkydiveState.Towed && rockEscape.step == RockStep.Off) text = rockEscape.towArrived ? plungeHint : towHint;
+            if (state == SkydiveState.Towed && rockEscape.step == RockStep.Off && !towFades) text = rockEscape.towArrived ? plungeHint : towHint;
             interaction.DrawCrosshair(target != null, text);
         }
 
