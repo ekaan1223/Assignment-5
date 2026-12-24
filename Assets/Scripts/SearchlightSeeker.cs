@@ -63,6 +63,15 @@ public class SearchlightSeeker : MonoBehaviour
     [Tooltip("Bond'un üstünde bu kadar metre içinde çatı varsa içeride sayılır.")]
     public float roofHeight = 40f;
 
+    [Header("Outline (ışığın yerdeki kenar çizgisi)")]
+    [Tooltip("Bond'u gördüğü alanın kenarını çizen Line Renderer. POW > Setup Searchlight Outlines doldurur. Boşsa çizgi yok.")]
+    public LineRenderer outline;
+    public Color outlineColor = new Color(1f, 0.95f, 0.55f, 1f);
+    [Tooltip("Bond'u fark ederken ve alarmda.")]
+    public Color outlineAlertColor = new Color(1f, 0.12f, 0.08f, 1f);
+    [Tooltip("Çizginin yerden yüksekliği (metre).")]
+    public float outlineLift = 0.15f;
+
     [Header("State (oyun sırasında izlemek için)")]
     public bool searchSky = true;
     public bool seesBond;
@@ -78,6 +87,11 @@ public class SearchlightSeeker : MonoBehaviour
     private readonly RaycastHit[] hits = new RaycastHit[32];
 
     private const float SightStep = 0.1f;
+    private const int OutlinePoints = 48;
+    private readonly Vector3[] outlinePlaces = new Vector3[OutlinePoints];
+    private readonly float[] outlineLengths = new float[OutlinePoints];
+    private readonly float[] sortedLengths = new float[OutlinePoints];
+    private MaterialPropertyBlock outlineBlock;
     private const float ReachSpeed = 200f; // metres per second, when the way gets free again
 
     private void Start()
@@ -89,6 +103,13 @@ public class SearchlightSeeker : MonoBehaviour
             return;
         }
         if (alarm == null || groundLight == null) Debug.LogWarning("SearchlightSeeker: Alarm ya da Ground Light boş, " + name + " Bond'u görmez.", this);
+
+        if (outline == null) Debug.LogWarning("SearchlightSeeker: Outline boş, " + name + " ışığının kenar çizgisi çizilmez.", this);
+        else
+        {
+            outlineBlock = new MaterialPropertyBlock();
+            outline.enabled = false;
+        }
 
         normalRange = groundLight != null ? groundLight.range : 0f;
         reach = normalRange;
@@ -191,6 +212,12 @@ public class SearchlightSeeker : MonoBehaviour
     // After the turning of this frame. Without shadows the light would shine through roofs, and the beam is only a mesh.
     private void LateUpdate()
     {
+        CutAtWalls();
+        DrawOutline();
+    }
+
+    private void CutAtWalls()
+    {
         if (!stopsAtWalls || searchSky || groundLight == null || alarm == null) return;
 
         // Only under a roof: outside all the beams reach him, also those that have to come over the castle.
@@ -243,6 +270,43 @@ public class SearchlightSeeker : MonoBehaviour
             nearest = hits[i].distance;
         }
         return nearest;
+    }
+
+    // ---------- Outline ----------
+
+    // The rim of the cone in which he sees Bond, laid on the ground and on the walls.
+    private void DrawOutline()
+    {
+        if (outline == null) return;
+        outline.enabled = !searchSky && !isCut && alarm != null && alarm.isRunning && groundLight != null && groundLight.isActiveAndEnabled && groundLight.intensity > 0f;
+        if (!outline.enabled) return;
+
+        Transform lens = groundLight.transform;
+        float distance = Mathf.Min(sightDistance, normalRange) - ignoreNear;
+        for (int i = 0; i < OutlinePoints; i++)
+        {
+            Vector3 direction = lens.rotation * Quaternion.AngleAxis(i * 360f / OutlinePoints, Vector3.forward) * Quaternion.Euler(groundLight.spotAngle * 0.5f, 0f, 0f) * Vector3.forward;
+            Vector3 from = lens.position + direction * ignoreNear;
+            float length = WallDistance(from, direction, distance);
+            Vector3 place = from + direction * Mathf.Max(0f, length - outlineLift);
+            // Further than he sees: the line lies on the ground under the end of the light.
+            if (length >= distance) place += Vector3.down * WallDistance(place, Vector3.down, 60f);
+            outlinePlaces[i] = place + Vector3.up * outlineLift;
+            outlineLengths[i] = length;
+            sortedLengths[i] = length;
+        }
+        // Where a wall near the lamp stops the light, the line goes straight on instead of jumping back to that wall.
+        System.Array.Sort(sortedLengths);
+        float shortest = sortedLengths[OutlinePoints / 2] * 0.6f;
+        int count = 0;
+        for (int i = 0; i < OutlinePoints; i++)
+        {
+            if (outlineLengths[i] >= shortest) outlinePlaces[count++] = outlinePlaces[i];
+        }
+        outline.positionCount = count;
+        outline.SetPositions(outlinePlaces);
+        outlineBlock.SetColor("_BaseColor", Color.Lerp(outlineColor, outlineAlertColor, alarm.isAlert ? 1f : notice));
+        outline.SetPropertyBlock(outlineBlock);
     }
 
     // ---------- Turning ----------

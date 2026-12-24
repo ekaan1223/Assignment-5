@@ -64,6 +64,8 @@ public class AlarmSystem : MonoBehaviour
     [Header("Chase")]
     [Tooltip("Bond görülünce ona bu kadar yakın olan askerlerin hepsi saldırmaya gelir (metre).")]
     public float helpRange = 15f;
+    [Tooltip("Bond'u bir projektör gördüyse, ona bu kadar yakın olan askerlerin hepsi gelir (metre). Alarm bitene kadar geçerli.")]
+    public float searchlightHelpRange = 20f;
     [Tooltip("Yakında bundan az asker varsa daha uzaktakiler de (Chase Range içinde) gelir, toplam bu kadar olana dek. Diğerleri nöbet yerinde bekler.")]
     public int maxChasers = 3;
     [Tooltip("Bundan uzaktaki asker kovalamaya katılmaz (metre).")]
@@ -166,6 +168,7 @@ public class AlarmSystem : MonoBehaviour
     private int lossesDone;
     private int hostagesPlanned;
     private float chaserTimer;
+    private bool isSearchlightAlarm;
     private string message = "";
     private Color messageColor;
     private float messageLeft;
@@ -230,6 +233,7 @@ public class AlarmSystem : MonoBehaviour
     {
         lastSeenPosition = player.transform.position;
         unseenTime = 0f;
+        if (guard == null && isRunning) isSearchlightAlarm = true;
         if (isAlert || !isRunning) return;
 
         isAlert = true;
@@ -412,6 +416,7 @@ public class AlarmSystem : MonoBehaviour
     private void EndAlarm()
     {
         isAlert = false;
+        isSearchlightAlarm = false;
         timeLeft = 0f;
         unseenTime = 0f;
         chasers.Clear();
@@ -506,10 +511,11 @@ public class AlarmSystem : MonoBehaviour
     private void ChooseChasers()
     {
         chasers.Clear();
+        float range = isSearchlightAlarm ? Mathf.Max(helpRange, searchlightHelpRange) : helpRange;
         foreach (EnemyGuard guard in guards)
         {
             if (guard == null || !guard.isActiveAndEnabled || guard.IsDown) continue;
-            if (Vector3.Distance(guard.transform.position, lastSeenPosition) < helpRange) chasers.Add(guard);
+            if (Vector3.Distance(guard.transform.position, lastSeenPosition) < range) chasers.Add(guard);
         }
         while (chasers.Count < maxChasers)
         {

@@ -9,6 +9,45 @@ using UnityEngine;
 /// </summary>
 public static class SetupSearchlights
 {
+    static string outlineMaterialPath = "Assets/Environment/Materials/M_Light_SearchlightOutline_01a.mat";
+
+    /// <summary>One line for every searchlight that draws the rim of its light. It can run again. Then save the scene.</summary>
+    [MenuItem("POW/Setup Searchlight Outlines")]
+    public static void SetupOutlines()
+    {
+        Material material = AssetDatabase.LoadAssetAtPath<Material>(outlineMaterialPath);
+        if (material == null)
+        {
+            material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(material, outlineMaterialPath);
+        }
+        int count = 0;
+        foreach (SearchlightSeeker seeker in Object.FindObjectsByType<SearchlightSeeker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (seeker.outline == null)
+            {
+                GameObject line = new GameObject("SearchlightOutline_01a");
+                line.transform.SetParent(seeker.transform, false);
+                seeker.outline = line.AddComponent<LineRenderer>();
+            }
+            LineRenderer outline = seeker.outline;
+            outline.sharedMaterial = material;
+            outline.useWorldSpace = true;
+            outline.loop = true;
+            outline.widthMultiplier = 0.3f;
+            outline.numCornerVertices = 2;
+            outline.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            outline.receiveShadows = false;
+            outline.enabled = false;
+            EditorUtility.SetDirty(outline);
+            EditorUtility.SetDirty(seeker);
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(seeker.gameObject.scene);
+            count++;
+        }
+        AssetDatabase.SaveAssets();
+        Debug.Log("POW searchlight outlines: " + count);
+    }
+
     [MenuItem("POW/Setup Searchlights")]
     public static void Run()
     {
