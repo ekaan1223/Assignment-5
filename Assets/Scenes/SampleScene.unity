@@ -14550,6 +14550,12 @@ MonoBehaviour:
   - BOND! BOOOOOND!
   - "N\xFCkleer protokol\xFCn\xFC ba\u015Flat\u0131n, ba\u015Fka hi\xE7bir \u015Fans\u0131m\u0131z
     kalmad\u0131."
+  photos:
+  - {fileID: 2800000, guid: 1d299c863e653234bb94ab1f4ce0b153, type: 3}
+  - {fileID: 2800000, guid: 46f4bcb5a61ef004d94009cf6e9d5181, type: 3}
+  - {fileID: 2800000, guid: eddd5331edd9c06479d98f7072d0338e, type: 3}
+  photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
+  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
@@ -149933,6 +149939,11 @@ MonoBehaviour:
   - "Bu sadece onlar\u0131 yava\u015Flatacak ama h\xE2l\xE2 i\u015Fimiz bitmedi.
     Bond, \xFCsse d\xF6n ve yeni emirlerini bekle."
   - "Bravo Bond, \xFCsse d\xF6n ve yeni emirlerini bekle."
+  photos:
+  - {fileID: 2800000, guid: 688bcc08d44ff6249a96211c23bc5312, type: 3}
+  - {fileID: 2800000, guid: a172410d29732bd438090af871731945, type: 3}
+  photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
+  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
@@ -160166,6 +160177,11 @@ MonoBehaviour:
   - "Senden bunu beklemenin fazla oldu\u011Funu biliyordum..."
   - "Ajan Lyra'y\u0131 \xF6n saflara g\xF6nderin, art\u0131k tek \u015Fans\u0131m\u0131z
     o..."
+  photos:
+  - {fileID: 2800000, guid: 0848d02482042ba45bd62b61cf2e7555, type: 3}
+  - {fileID: 2800000, guid: 79fb33189af8fc249b30aae6c2b2dcdd, type: 3}
+  photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
+  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
@@ -322858,7 +322874,7 @@ MonoBehaviour:
   callingText: CALLING...
   callingPhoto: {fileID: 2800000, guid: 583b4abe38583934e85044021805b253, type: 3}
   callKey: 27
-  ringTime: 9
+  ringCount: 3
   ringPause: 1.2
   callTime: 1.2
   startTime: 2
@@ -788213,6 +788229,11 @@ MonoBehaviour:
   voiceTexts:
   - "Etkilendim Bond, sonunda Almanlar\u0131n \xF6n\xFCne ge\xE7meyi ba\u015Fard\u0131k."
   - "Bravo Bond, t\xFCm d\xFCnyay\u0131 n\xFCkleer tehditten kurtard\u0131n."
+  photos:
+  - {fileID: 2800000, guid: b09503439cca6ef48861f78d77720a8e, type: 3}
+  - {fileID: 2800000, guid: ef5e8df5872f84b4298be1ad1adb0095, type: 3}
+  photoMaterial: {fileID: 2100000, guid: 69fed8b1646aa616e19c404224e86b7d, type: 2}
+  photoSize: 0.2
   speaker: M
   voiceDelay: 1.2
   textTime: 5
@@ -906227,6 +906248,7 @@ MonoBehaviour:
   stoneRange: 12
   wallMultiplier: 0.6
   maxListeners: 2
+  helpRange: 15
   maxChasers: 3
   chaseRange: 25
   coverDepth: 2.5

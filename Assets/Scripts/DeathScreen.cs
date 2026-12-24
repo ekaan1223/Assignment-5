@@ -27,6 +27,12 @@ public class DeathScreen : MonoBehaviour
     public SoundSet voices = new SoundSet();
     [Tooltip("M'in sözleri. Ekran her açıldığında rastgele biri gelir, iki kez üst üste aynısı gelmez.")]
     [TextArea(2, 5)] public List<string> voiceTexts = new List<string> { "Bond? Bond, cevap ver! BOOOND!" };
+    [Tooltip("M'in yüzü, sözün yanında. Sırası Voice Texts ile aynı: Element 0 ilk yazının fotoğrafı. Eksik olan yazı fotoğrafsız çıkar.")]
+    public List<Texture2D> photos = new List<Texture2D>();
+    [Tooltip("Fotoğrafı konuşma kutusundaki gibi çizgi roman yapan malzeme (M_UI_ComicPhoto_01a). Boşsa fotoğraf renkli çıkar.")]
+    public Material photoMaterial;
+    [Tooltip("Fotoğrafın boyu, ekran yüksekliğine göre. 0.2 = beşte biri.")]
+    [Range(0.05f, 0.35f)] public float photoSize = 0.2f;
     public string speaker = "M";
     [Tooltip("Kan inmeye başladıktan kaç saniye sonra konuşur.")]
     public float voiceDelay = 1.2f;
@@ -71,6 +77,7 @@ public class DeathScreen : MonoBehaviour
     private int lastVoice = -1;
     private string subtitle = "";
     private float subtitleLeft;
+    private RenderTexture comicPhoto; // the photo of this line, drawn with Photo Material
     private Vector2 lastMouse;
     private GUIStyle textStyle;
 
@@ -81,6 +88,8 @@ public class DeathScreen : MonoBehaviour
         if (hasBlood && bloodEdge == null) Debug.LogWarning("DeathScreen: Blood Edge boş, kan düz bir çizgi gibi iner.", this);
         if (sounds == null) Debug.LogWarning("DeathScreen: Sounds boş, M'in sesi çalmaz.", this);
         else if (voices.clips.Count == 0) Debug.LogWarning("DeathScreen: Voices boş, sadece alt yazı çıkar.", this);
+        if (photoMaterial == null) Debug.LogWarning("DeathScreen: Photo Material boş, M'in fotoğrafı renkli çıkar.", this);
+        if (photos.Count < voiceTexts.Count || photos.Contains(null)) Debug.LogWarning("DeathScreen: Photos eksik, bazı sözler M'in yüzü olmadan çıkar.", this);
     }
 
     /// <summary>Opens the screen if it is not open. Returns true once: the player wants to play again, and the screen is closed.</summary>
@@ -101,6 +110,11 @@ public class DeathScreen : MonoBehaviour
         selected = 0;
         subtitleLeft = 0f;
         if (briefingScreen != null) briefingScreen.Stop();
+    }
+
+    private void OnDestroy()
+    {
+        if (comicPhoto != null) comicPhoto.Release();
     }
 
     private void Close()
@@ -132,10 +146,22 @@ public class DeathScreen : MonoBehaviour
         int number = Random.Range(0, count);
         if (number == lastVoice) number = (number + 1) % count;
         lastVoice = number;
+        MakeComicPhoto(number < photos.Count ? photos[number] : null);
         AudioClip voice = number < voices.clips.Count ? voices.clips[number] : null;
         subtitle = number < voiceTexts.Count ? voiceTexts[number] : "";
         subtitleLeft = voice != null ? voice.length + 0.5f : textTime;
         if (voice != null && sounds != null) sounds.PlayTalk(voice, voices.volume);
+    }
+
+    // Once for each line, as large as it is on the screen, so the ink lines and the dots stay sharp.
+    private void MakeComicPhoto(Texture2D photo)
+    {
+        if (comicPhoto != null) comicPhoto.Release();
+        comicPhoto = null;
+        if (photo == null || photoMaterial == null) return;
+        float scale = Screen.height * photoSize / Mathf.Min(photo.width, photo.height);
+        comicPhoto = new RenderTexture(Mathf.RoundToInt(photo.width * scale), Mathf.RoundToInt(photo.height * scale), 0);
+        Graphics.Blit(photo, comicPhoto, photoMaterial);
     }
 
     private void UpdateMenu()
@@ -216,9 +242,23 @@ public class DeathScreen : MonoBehaviour
         }
         if (hasSpoken && subtitleLeft > 0f && subtitle != "")
         {
-            float width = Screen.width * 0.7f;
-            DrawText(new Rect((Screen.width - width) * 0.5f, Screen.height * 0.8f, width, subtitleFontSize * 4.5f), speaker + ": " + subtitle, subtitleFontSize, Color.white);
+            Texture photo = lastVoice < photos.Count ? photos[lastVoice] : null;
+            if (comicPhoto != null) photo = comicPhoto;
+            float size = photo != null ? Mathf.Round(Screen.height * photoSize) : 0f;
+            float width = Screen.width * 0.7f - size;
+            float left = Mathf.Round((Screen.width - size - width) * 0.5f);
+            if (photo != null) DrawPhoto(new Rect(left, Mathf.Round(Screen.height * 0.96f - size), size, size), photo);
+            DrawText(new Rect(left + size, Screen.height * 0.8f, width, subtitleFontSize * 4.5f), speaker + ": " + subtitle, subtitleFontSize, Color.white);
         }
+    }
+
+    // In a thin frame, like in the talking box.
+    private void DrawPhoto(Rect rect, Texture photo)
+    {
+        GUI.color = selectedColor;
+        GUI.DrawTexture(new Rect(rect.x - 4f, rect.y - 4f, rect.width + 8f, rect.height + 8f), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+        GUI.DrawTexture(rect, photo, ScaleMode.ScaleAndCrop, false);
     }
 
     // share 0 = above the screen, 1 = the whole screen is red. The drops get longer on their way.
