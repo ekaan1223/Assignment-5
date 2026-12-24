@@ -14540,7 +14540,10 @@ MonoBehaviour:
   briefingScreen: {fileID: 1116957845}
   bloodEdge: {fileID: 2800000, guid: 476d6d3c15e61c64581add5ccb78f52f, type: 3}
   voices:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: d39a2c6c8854fef4282d7408c5e45733, type: 3}
+    - {fileID: 8300000, guid: d194a8097cf15844c80ac1edc248a6c5, type: 3}
+    - {fileID: 8300000, guid: 017826edf4ae79349979c6c218c6e1a3, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
@@ -149930,7 +149933,9 @@ MonoBehaviour:
   briefingScreen: {fileID: 1116957845}
   bloodEdge: {fileID: 0}
   voices:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: a9829c20168a8bf42b01cbd764ae23fd, type: 3}
+    - {fileID: 8300000, guid: 301e53aa2bc9d0144a3f83192dc5065a, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
@@ -160168,7 +160173,9 @@ MonoBehaviour:
   briefingScreen: {fileID: 1116957845}
   bloodEdge: {fileID: 0}
   voices:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 3a3735c25c849e44f98a839ad7c40744, type: 3}
+    - {fileID: 8300000, guid: b355e4a461eb42b46860a36fdf068b49, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
@@ -322718,6 +322725,7 @@ MonoBehaviour:
       - "Sadece 10 dakikan var Bond. E\u011Fer o araban\u0131n tutsaklarla ve istihbaratla
         kalkmas\u0131na izin verirsen Almanlara kar\u015F\u0131 hi\xE7bir \u015Fans\u0131m\u0131z
         kalmayacak."
+      lineStarts: []
       strip:
       - photo: {fileID: 2800000, guid: f719eca85b7e2b341ac49a13a4ee4a63, type: 3}
         second: 0
@@ -322727,7 +322735,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 8940be962be7a354eb6e775084780a6e, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 1
@@ -322736,6 +322744,7 @@ MonoBehaviour:
       lines:
       - "Sol Alt butonuyla spy vision'\u0131n\u0131 a\xE7arsan kancayla gidebilece\u011Fin
         yerleri ve toplaman gereken istihbarat\u0131 kolayca g\xF6rebilirsin."
+      lineStarts: []
       strip:
       - photo: {fileID: 2800000, guid: 937995520a2cf864eb0ec13bc37594ac, type: 3}
         second: 0
@@ -322745,7 +322754,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 9b5207ab78929294e951c11df2486ff1, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 2
@@ -322753,6 +322762,7 @@ MonoBehaviour:
       speaker: M
       lines:
       - "Bond, e\u011Fer Ctrl kullanarak e\u011Filirsen rakibin seni g\xF6rmesi zorla\u015F\u0131r."
+      lineStarts: []
       strip:
       - photo: {fileID: 2800000, guid: a8e95b71563589449935f99e804caafd, type: 3}
         second: 0
@@ -322760,7 +322770,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: f7e6baa2166a84240bfbada591e80953, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 3
@@ -322769,6 +322779,7 @@ MonoBehaviour:
       lines:
       - "Sis bombas\u0131n\u0131 kullanarak rakibin arkas\u0131na yakla\u015F ve
         rakibini devir Bond."
+      lineStarts: []
       strip:
       - photo: {fileID: 2800000, guid: 4ca662c839c519b4e8b69ae54469f1d3, type: 3}
         second: 0
@@ -322776,7 +322787,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 0dd33e4904444284c8eaedac2e3e4649, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 4
@@ -322787,6 +322798,9 @@ MonoBehaviour:
         sinyal vermen yeterli."
       - "E\u011Fer sen geri d\xF6nmek istiyorsan elinde tutsak yokken sinyal vermen
         gerekiyor."
+      lineStarts:
+      - 0
+      - 7.75
       strip:
       - photo: {fileID: 2800000, guid: be6ace2fb9157a54fbd0acaed7596abb, type: 3}
         second: 0
@@ -322796,7 +322810,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 9ff0ebbef647b9443a7ff647190f41ba, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 5
@@ -322806,6 +322820,7 @@ MonoBehaviour:
       - "Bond, e\u011Fer havadayken sa\u011F t\u0131k ile ni\u015Fan al\u0131rsan
         kan\u0131na koydu\u011Fumuz reflektif h\u0131zland\u0131r\u0131c\u0131lar
         sayesinde zaman\u0131 yava\u015Flat\u0131lm\u0131\u015F \u015Fekilde g\xF6rebileceksin."
+      lineStarts: []
       strip:
       - photo: {fileID: 2800000, guid: a172410d29732bd438090af871731945, type: 3}
         second: 0
@@ -322815,7 +322830,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: d4cb9f49e2d2b14438137a039fd7f270, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 6
@@ -322823,6 +322838,7 @@ MonoBehaviour:
       speaker: M
       lines:
       - "Susturucunun s\u0131n\u0131rl\u0131 oldu\u011Funu unutma Bond."
+      lineStarts: []
       strip:
       - photo: {fileID: 2800000, guid: 0211a6fb328ddaf42be0488396382a66, type: 3}
         second: 0
@@ -322830,7 +322846,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 8b5ecee0acb301948923dd8a375e9adc, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 7
@@ -322841,6 +322857,9 @@ MonoBehaviour:
         miydim? Kendisi b\xFCy\xFCler ve bu b\xFCy\xFClerin birle\u015Fmesi konusunda
         ustala\u015Fm\u0131\u015F bir \xF6zel ajan."
       - "Belki bir sonraki g\xF6revinizi onunla birlikte yapars\u0131n\u0131z."
+      lineStarts:
+      - 0
+      - 10.2
       strip:
       - photo: {fileID: 2800000, guid: 182cee0c9bf04ac4eaa44c063c7de618, type: 3}
         second: 0
@@ -322852,7 +322871,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: 92e506baf4ad2d948b8a6e978eb287e5, type: 3}
     isTold: 0
     hasRung: 0
   - moment: 8
@@ -322860,6 +322879,7 @@ MonoBehaviour:
       speaker: M
       lines:
       - "Bond, konu\u015Fmak i\xE7in zaman yok, g\xF6reve odaklan."
+      lineStarts: []
       strip:
       - photo: {fileID: 2800000, guid: cfba70cf7ca44fb448b59df4c8fde92c, type: 3}
         second: 0
@@ -322867,7 +322887,7 @@ MonoBehaviour:
         second: 0
       video: {fileID: 0}
       picture: {fileID: 0}
-    voice: {fileID: 0}
+    voice: {fileID: 8300000, guid: b197624b810c68442b0f3bc74a5911d2, type: 3}
     isTold: 0
     hasRung: 0
   speaker: M
@@ -397577,11 +397597,12 @@ MonoBehaviour:
     lines:
     - "Lanet olsun Bond, fark edildik! \xC7ok ge\xE7 olmadan u\xE7aktan atla ve g\xF6reve
       devam et."
+    lineStarts: []
     strip:
     - photo: {fileID: 2800000, guid: c569e99822ed49f4fb9badbc5e29bd90, type: 3}
-      second: 2
+      second: 1.1600001
     - photo: {fileID: 2800000, guid: 46f4bcb5a61ef004d94009cf6e9d5181, type: 3}
-      second: 3
+      second: 2.16
     video: {fileID: 0}
     picture: {fileID: 0}
   landingBriefing:
@@ -397589,6 +397610,7 @@ MonoBehaviour:
     lines:
     - "Bond, tek yapman gereken \u015Fey kaleye ula\u015F\u0131p istihbaratla birlikte
       tutsaklar\u0131 kurtarmak."
+    lineStarts: []
     strip:
     - photo: {fileID: 2800000, guid: b5bc01f2fae69af4391d1a36dfc18d36, type: 3}
       second: 0
@@ -583270,7 +583292,7 @@ MonoBehaviour:
   pauseMusicVolume: 0.5
   planeMalfunction: {fileID: 8300000, guid: 12e95f45df77c20459b1a97fb12503fc, type: 3}
   planeMalfunctionVolume: 0.4
-  planeBriefing: {fileID: 8300000, guid: a6a894e5fab752c418654e359bb841f1, type: 3}
+  planeBriefing: {fileID: 8300000, guid: a027971983576eb40916ebd9216a00e6, type: 3}
   planeBriefingVolume: 1
   explosion: {fileID: 8300000, guid: dbbcb1f91c8a17a468e011ddbc00e517, type: 3}
   explosionVolume: 0.7
@@ -583341,7 +583363,7 @@ MonoBehaviour:
     leftAndRight: 0
   landing: {fileID: 0}
   landingVolume: 0.9
-  landingBriefing: {fileID: 8300000, guid: 3029dca820015a84c8903ccede7e14ef, type: 3}
+  landingBriefing: {fileID: 8300000, guid: 45560b23de8444b438aeb40ac7ae93cd, type: 3}
   landingBriefingVolume: 1
   codecCall: {fileID: 8300000, guid: 85b6a8ec930acca48a9391b13c276dee, type: 3}
   codecCallVolume: 0.8
@@ -788232,7 +788254,9 @@ MonoBehaviour:
   briefingScreen: {fileID: 1116957845}
   bloodEdge: {fileID: 0}
   voices:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 56dfa1ebf5dbe5347baaade7cb501cee, type: 3}
+    - {fileID: 8300000, guid: 0daa833f785edd248b6174f934fac297, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
@@ -790945,6 +790969,7 @@ MonoBehaviour:
       ona ba\u011Fl\u0131."
     - "Kapa\u011F\u0131n\u0131 a\xE7: kap\u0131 a\xE7\u0131l\u0131r, \u0131\u015F\u0131klar
       da bir s\xFCre s\xF6ner. Karanl\u0131kta seni zor g\xF6r\xFCrler."
+    lineStarts: []
     strip:
     - photo: {fileID: 2800000, guid: 79dd0585b2e3cef4394dc2d643e2477d, type: 3}
       second: 0

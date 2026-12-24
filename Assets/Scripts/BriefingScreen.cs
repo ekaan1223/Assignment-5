@@ -21,6 +21,8 @@ public class Briefing
     public string speaker = "M";
     [Tooltip("Ekranda sırayla çıkan yazılar. Her eleman ayrı bir ekran. Süreleri sese göre kendiliğinden bölünür.")]
     [TextArea(2, 5)] public List<string> lines = new List<string>();
+    [Tooltip("Her yazının sesin kaçıncı saniyesinde geldiği. Boşsa ses yazılara harf sayısına göre bölünür.")]
+    public List<float> lineStarts = new List<float>();
     [Tooltip("Çizgi roman şeridi: fotoğraflar sırayla soldaki karede, M'in yerinde çıkar. Doluysa video kullanılmaz.")]
     public List<ComicPanel> strip = new List<ComicPanel>();
     [Tooltip("Soldaki karede dönen video (MP4). GIF'i Unity oynatmaz, MP4'e çevrilmeli.")]
@@ -248,9 +250,10 @@ public class BriefingScreen : MonoBehaviour
         get { return page >= current.lines.Count || lettersShown >= current.lines[page].Length; }
     }
 
-    // Longer lines stay longer.
+    // Longer lines stay longer, if nobody has written down where they start in the voice.
     private float PageStart(int number)
     {
+        if (number < current.lineStarts.Count) return current.lineStarts[number];
         float before = 0f;
         for (int i = 0; i < number; i++) before += current.lines[i].Length;
         return length * before / Mathf.Max(1f, CountLetters(current));
