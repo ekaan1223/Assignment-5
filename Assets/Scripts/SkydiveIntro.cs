@@ -719,7 +719,7 @@ public class SkydiveIntro : MonoBehaviour
 
         if (state == SkydiveState.PlaneOpening)
         {
-            // First look at the opening ramp, then turn to the gear. The keyboard works after that and after M's briefing.
+            // First look at the opening ramp, then turn to the gear. The keyboard works after that, also while M still talks.
             if (openingTime == 0f)
             {
                 planeCrash.ramp.Open();
@@ -732,8 +732,7 @@ public class SkydiveIntro : MonoBehaviour
                 cameraRig.TurnTowards(gearYaw, 2f, cameraTurnSpeed * Time.deltaTime);
                 body.rotation = Quaternion.RotateTowards(body.rotation, Quaternion.Euler(0f, gearYaw, 0f), cameraTurnSpeed * Time.deltaTime);
             }
-            bool briefing = briefingScreen != null && briefingScreen.isPlaying;
-            if (openingTime > doorLookTime + gearLookTime && !briefing)
+            if (openingTime > doorLookTime + gearLookTime)
             {
                 state = SkydiveState.OnPlane;
                 player.canMove = true;

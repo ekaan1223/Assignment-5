@@ -62,8 +62,8 @@ public class CodecScreen : MonoBehaviour
 
     [Header("Key and timing (saniye)")]
     public Key callKey = Key.M;
-    [Tooltip("M'in telsizi bu kadar saniye çalar. Açılmazsa susar; oyuncu sonra arayınca yine o cümle gelir.")]
-    public float ringTime = 9f;
+    [Tooltip("M'in telsizi bu kadar kez çalar. Açılmazsa susar; oyuncu sonra arayınca yine o cümle gelir.")]
+    public int ringCount = 3;
     [Tooltip("İki çalış arasındaki sessizlik.")]
     public float ringPause = 1.2f;
     [Tooltip("M açana kadar geçen en kısa süre. Çağrı sesi daha uzunsa o bitene kadar beklenir.")]
@@ -256,7 +256,7 @@ public class CodecScreen : MonoBehaviour
         line.hasRung = true;
         waiting.Add(line);
         callsMissed = waiting.Count;
-        ringLeft = ringTime;
+        ringLeft = ringCount * (RingLength + ringPause) - ringPause; // it ends with the last ring
         nextRing = 0f;
     }
 
@@ -268,8 +268,13 @@ public class CodecScreen : MonoBehaviour
         else if (nextRing <= 0f)
         {
             sounds.PlayVoice(sounds.codecCall);
-            nextRing = ringPause + (sounds.codecCall != null ? sounds.codecCall.length : 0f);
+            nextRing = ringPause + RingLength;
         }
+    }
+
+    private float RingLength
+    {
+        get { return sounds.codecCall != null ? sounds.codecCall.length : 1f; }
     }
 
     private void StopRinging()

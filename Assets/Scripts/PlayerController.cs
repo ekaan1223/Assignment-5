@@ -75,7 +75,7 @@ public class PlayerController : MonoBehaviour
     public bool canMove = true;
     public bool isSprinting;
     public bool isCrouching;
-    [Tooltip("Açık: Bond M'i dinliyor, eğik durur ve zıplamaz (Space konuşmayı geçer). Codec Screen açar.")]
+    [Tooltip("Açık: M'in kutusu açık, Bond zıplamaz (Space konuşmayı geçer). Codec Screen açar.")]
     public bool isListening;
     public bool isSlowMotion;
     [Tooltip("Uçaktan düşerken SkydiveIntro açar: sağ tık yerden yükseklik ölçmeden oyunu yavaşlatır.")]
@@ -239,8 +239,8 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateCrouch()
     {
-        // With a hostage on his shoulder, and while he listens to M, he always stays down.
-        bool wantCrouch = isCarrying || isListening || (Keyboard.current != null && Keyboard.current[crouchKey].isPressed);
+        // With a hostage on his shoulder he always stays down.
+        bool wantCrouch = isCarrying || (Keyboard.current != null && Keyboard.current[crouchKey].isPressed);
 
         // Stay down if there is a ceiling right above the head.
         if (!wantCrouch && isCrouching)
