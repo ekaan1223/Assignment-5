@@ -684809,25 +684809,29 @@ MonoBehaviour:
   silencerBreaksWord: CRACK!
   emptyWord: CLICK!
   bulletSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: da29c621236647b2ab15341d7b7e9c47, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
   silencedSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: e00628187dd54362ba2fee96c4875620, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
   dartSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: e00628187dd54362ba2fee96c4875620, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
     leftAndRight: 0
   reloadSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: 46aadaf0e1ca4ff39c0b176e6faade32, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
