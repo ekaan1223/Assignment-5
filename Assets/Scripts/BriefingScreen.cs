@@ -62,8 +62,6 @@ public class BriefingScreen : MonoBehaviour
     public float endPause = 0.8f;
     [Tooltip("Yazı gelirken basınca hepsi birden gelir. Yazı gelmişse sıradakine geçer, sonuncuysa kutu kapanır.")]
     public Key nextKey = Key.Space;
-    [Tooltip("Yazının hepsi gelince ismin yanında çıkan ipucu.")]
-    public string nextHint = "[SPACE]";
 
     [Header("Comic strip")]
     [Tooltip("Yeni fotoğraf karede biraz yakından başlar ve bu sürede yerine oturur (saniye).")]
@@ -274,8 +272,6 @@ public class BriefingScreen : MonoBehaviour
     // The letters of a line appear one after another.
     private void ShowText()
     {
-        bool showHint = end != BriefingEnd.NoKey && IsPageFull;
-        speakerText.text = showHint ? current.speaker + "   " + nextHint : current.speaker;
         if (page >= current.lines.Count) return;
         string line = current.lines[page];
         bodyText.text = line.Substring(0, Mathf.Clamp(Mathf.FloorToInt(lettersShown), 0, line.Length));

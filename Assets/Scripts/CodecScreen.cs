@@ -36,7 +36,7 @@ public class CodecLine
 /// M's tips over the radio while the mission runs. At the moment a line is about, the radio rings once, and M says it when Bond answers with
 /// the call key, also when he calls later. Without such a call M says the next line that Bond has not heard yet; a line heard that way can
 /// still ring when its moment comes. It uses the same talking box as the briefings (BriefingScreen).
-/// While they talk the time of the truck stands still and Bond stays down. The call key ends the talk too.
+/// While they talk the whole game stands still, only the music, M and his box go on. The call key ends the talk too.
 /// Every reference is assigned in the Inspector.
 /// </summary>
 public class CodecScreen : MonoBehaviour
@@ -47,6 +47,10 @@ public class CodecScreen : MonoBehaviour
     public MissionManager mission;
     [Tooltip("Konuşma kutusu: briflerin kullandığı Briefing Screen.")]
     public BriefingScreen briefingScreen;
+    [Tooltip("M ile konuşurken fare kamerayı döndürmesin diye.")]
+    public ThirdPersonCamera cameraRig;
+    [Tooltip("M ile konuşurken kapanan scriptler: tuş ya da fare okuyan her şey. Pause Menu, kamera ve Spy Vision burada olmaz.")]
+    public List<MonoBehaviour> turnOffWhileTalking = new List<MonoBehaviour>();
 
     [Header("Talks (burayı doldur)")]
     [Tooltip("M'in konuşmaları. Her birinin kendi ses kutusu (Voice) var. M'ye basınca bu sırayla gelir.")]
@@ -98,9 +102,13 @@ public class CodecScreen : MonoBehaviour
     public float ringLeft;
     [Tooltip("M'in aradığı ama henüz söyleyemediği cümle sayısı.")]
     public int callsMissed;
+    [Tooltip("Açık: M ile konuşuluyor, oyun duruyor.")]
+    public bool isFrozen;
 
     private readonly Briefing calling = new Briefing();
     private readonly List<CodecLine> waiting = new List<CodecLine>(); // he rang for these, the newest is the last
+    private readonly List<MonoBehaviour> turnedOff = new List<MonoBehaviour>();
+    private bool wasLookLocked;
     private float nextRing;
     private GUIStyle style;
 
@@ -115,6 +123,10 @@ public class CodecScreen : MonoBehaviour
         }
         if (sounds.codecCall == null) Debug.LogWarning("CodecScreen: GameAudio > Codec Call boş, M arayınca ses çalmaz, sadece yazı çıkar.", this);
         if (mission.truck == null) Debug.LogWarning("CodecScreen: Mission Manager > Truck boş, konuşurken durduracak süre yok.", this);
+        if (cameraRig == null || turnOffWhileTalking.Count == 0)
+        {
+            Debug.LogWarning("CodecScreen: Camera Rig ya da Turn Off While Talking boş. M ile konuşurken bazı tuşlar yine çalışır.", this);
+        }
         if (lines.Count == 0) Debug.LogWarning("CodecScreen: Lines boş, M'in söyleyecek şeyi yok.", this);
         int silent = 0;
         foreach (CodecLine line in lines)
@@ -126,7 +138,7 @@ public class CodecScreen : MonoBehaviour
 
     private void Update()
     {
-        if (AudioListener.pause || Time.timeScale == 0f) return; // the pause menu or the map is open
+        if (AudioListener.pause || (Time.timeScale == 0f && !isFrozen)) return; // the pause menu or the map is open
 
         bool running = mission.state == MissionState.Running && mission.alarm.isRunning; // not in the scene of the truck
         if (running) missionTime += Time.deltaTime;
@@ -172,6 +184,46 @@ public class CodecScreen : MonoBehaviour
     private void LateUpdate()
     {
         SetListening(briefingScreen.isPlaying);
+        bool talks = state != CodecState.Closed && briefingScreen.isPlaying; // not the briefings of the opening
+        if (talks && !isFrozen) Freeze();
+        else if (!talks && isFrozen) Unfreeze();
+        if (isFrozen) Time.timeScale = 0f; // every frame, because the pause menu sets it back to 1
+    }
+
+    private void OnDestroy()
+    {
+        if (isFrozen) Time.timeScale = 1f; // Restart in the middle of a talk
+    }
+
+    private void Freeze()
+    {
+        isFrozen = true;
+        turnedOff.Clear();
+        foreach (MonoBehaviour script in turnOffWhileTalking)
+        {
+            if (script == null || !script.enabled) continue;
+            turnedOff.Add(script);
+            script.enabled = false;
+        }
+        sounds.PauseWorld(true);
+
+        // After the scripts: the weapon menu gives the camera back when it is turned off.
+        if (cameraRig == null) return;
+        wasLookLocked = cameraRig.isLookLocked;
+        cameraRig.isLookLocked = true;
+    }
+
+    private void Unfreeze()
+    {
+        isFrozen = false;
+        Time.timeScale = 1f;
+        if (cameraRig != null) cameraRig.isLookLocked = wasLookLocked;
+        sounds.PauseWorld(false);
+        foreach (MonoBehaviour script in turnedOff)
+        {
+            if (script != null) script.enabled = true;
+        }
+        turnedOff.Clear();
     }
 
     private void OnDisable()

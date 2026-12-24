@@ -321694,6 +321694,20 @@ MonoBehaviour:
   sounds: {fileID: 1432325266}
   mission: {fileID: 2129078231}
   briefingScreen: {fileID: 1116957845}
+  cameraRig: {fileID: 330585548}
+  turnOffWhileTalking:
+  - {fileID: 1612260957}
+  - {fileID: 1612260962}
+  - {fileID: 1347178129}
+  - {fileID: 1612260971}
+  - {fileID: 1612260972}
+  - {fileID: 1612260974}
+  - {fileID: 1612260973}
+  - {fileID: 1612260975}
+  - {fileID: 975011630}
+  - {fileID: 1329996968}
+  - {fileID: 775657722}
+  - {fileID: 340487824}
   lines:
   - moment: 0
     talk:
@@ -321879,6 +321893,7 @@ MonoBehaviour:
   soldierDistance: 0
   ringLeft: 0
   callsMissed: 0
+  isFrozen: 0
 --- !u!1 &857936581
 GameObject:
   m_ObjectHideFlags: 0
@@ -395710,7 +395725,6 @@ MonoBehaviour:
   secondsPerLetter: 0.07
   endPause: 0.8
   nextKey: 1
-  nextHint: '[SPACE]'
   popTime: 0.18
   popZoom: 1.25
   sounds: {fileID: 1432325266}
@@ -774641,7 +774655,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'ENTER: SKIP'
+  m_Text: 'SPACE: SKIP'
 --- !u!222 &1872844358
 CanvasRenderer:
   m_ObjectHideFlags: 0

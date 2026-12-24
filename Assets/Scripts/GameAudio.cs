@@ -565,6 +565,17 @@ public class GameAudio : MonoBehaviour
         if (clip != null) talkSource.Play();
     }
 
+    /// <summary>While Bond talks with M the others wait: a hostage stops in the middle of his sentence and goes on afterwards. The music plays on.</summary>
+    public void PauseWorld(bool on)
+    {
+        foreach (AudioSource source in new[] { talkSource, effectSource })
+        {
+            if (source == null) continue;
+            if (on) source.Pause();
+            else source.UnPause();
+        }
+    }
+
     public void StopTalk()
     {
         if (talkSource != null) talkSource.Stop();
