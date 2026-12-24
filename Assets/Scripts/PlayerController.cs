@@ -23,8 +23,8 @@ public class PlayerController : MonoBehaviour
     public float moveSpeed = 3.5f;
     [Tooltip("Shift basılıyken koşma hızı (metre/saniye).")]
     public float sprintSpeed = 6f;
-    [Tooltip("Rehine taşırken eğik yürüme hızı (metre/saniye).")]
-    public float carrySpeed = 2.4f;
+    [Tooltip("Rehine ya da daktilo taşırken yürüme hızı (metre/saniye). Animasyon da bu hıza göre oynar.")]
+    public float carrySpeed = 3f;
     [Tooltip("Hızın yürüme ile koşma arasında ne kadar çabuk değiştiği. 0 = anında.")]
     public float acceleration = 20f;
     [Tooltip("Karakterin dönüş hızı (derece/saniye).")]
@@ -239,8 +239,8 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateCrouch()
     {
-        // With a hostage on his shoulder he always stays down.
-        bool wantCrouch = isCarrying || (Keyboard.current != null && Keyboard.current[crouchKey].isPressed);
+        // With somebody in his arms he walks upright: the soldiers see him like a standing man.
+        bool wantCrouch = !isCarrying && (Keyboard.current != null && Keyboard.current[crouchKey].isPressed);
 
         // Stay down if there is a ceiling right above the head.
         if (!wantCrouch && isCrouching)

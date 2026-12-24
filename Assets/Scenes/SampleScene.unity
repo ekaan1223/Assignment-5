@@ -686497,7 +686497,7 @@ MonoBehaviour:
   cameraTransform: {fileID: 330585546}
   moveSpeed: 3.5
   sprintSpeed: 6
-  carrySpeed: 2.4
+  carrySpeed: 3
   acceleration: 20
   turnSpeed: 720
   crouchKey: 55
