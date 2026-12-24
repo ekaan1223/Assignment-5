@@ -583341,7 +583341,7 @@ MonoBehaviour:
     leftAndRight: 0
   landing: {fileID: 0}
   landingVolume: 0.9
-  landingBriefing: {fileID: 8300000, guid: 3615c687b5fd24c4d8efcc81180cccb5, type: 3}
+  landingBriefing: {fileID: 8300000, guid: 3029dca820015a84c8903ccede7e14ef, type: 3}
   landingBriefingVolume: 1
   codecCall: {fileID: 8300000, guid: 85b6a8ec930acca48a9391b13c276dee, type: 3}
   codecCallVolume: 0.8
