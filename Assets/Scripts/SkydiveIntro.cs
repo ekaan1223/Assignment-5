@@ -628,15 +628,9 @@ public class SkydiveIntro : MonoBehaviour
             }
             if (result == RockResult.Hit)
             {
-                // Too late: it hurts like at the rocks, but he still hangs on the rope.
+                // Too late: it hurts like at the rocks, but it never kills. He still hangs on the rope and goes down with the truck.
                 if (health != null) health.safeTimeLeft = 0f;
-                if (debrisStorm != null) debrisStorm.Hurt(rockEscape.damage);
-                if (health != null && health.isDead)
-                {
-                    rockEscape.EndTow(middle);
-                    FailFall(deadWord);
-                    return;
-                }
+                if (debrisStorm != null && (health == null || health.health > rockEscape.damage)) debrisStorm.Hurt(rockEscape.damage);
                 freezeLeft = hitFreezeTime;
                 Say(hitWord);
             }
@@ -1012,10 +1006,23 @@ public class SkydiveIntro : MonoBehaviour
             float pull = hookTimer >= interaction.ropeShootTime && !knocked ? pullSpeed : 0f;
 
             // Fall with the piece; the rope pulls the player to his place next to it.
-            fallSpeed = rubbleSpeed;
-            steerVelocity = Vector3.zero;
             Vector3 place = heldPiece.position + holdSide * holdDistance;
-            middle = Vector3.MoveTowards(middle + Vector3.down * (rubbleSpeed * dt), place, pull * dt);
+            if (heldPiece == parachuteBox)
+            {
+                // The parachute is light: the rope pulls it to him. He only loses the speed he still has from the truck.
+                float slower = 1f - Mathf.Exp(-4f * dt);
+                fallSpeed = Mathf.Lerp(fallSpeed, rubbleSpeed, slower);
+                steerVelocity = Vector3.Lerp(steerVelocity, Vector3.zero, slower);
+                middle += (steerVelocity + Vector3.down * fallSpeed) * dt;
+                parachuteBox.position = Vector3.MoveTowards(parachuteBox.position, middle - holdSide * holdDistance, pull * dt);
+                place = parachuteBox.position + holdSide * holdDistance;
+            }
+            else
+            {
+                fallSpeed = rubbleSpeed;
+                steerVelocity = Vector3.zero;
+                middle = Vector3.MoveTowards(middle + Vector3.down * (rubbleSpeed * dt), place, pull * dt);
+            }
             if (state == SkydiveState.Pulling && Vector3.Distance(middle, place) < 0.1f) state = SkydiveState.Holding;
         }
         else
