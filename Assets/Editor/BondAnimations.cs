@@ -18,6 +18,7 @@ public class BondAnimations : EditorWindow
     static string controllerPath = animationFolder + "/AC_MrBond_01a.controller";
     // Its import settings hold the real T-pose of the Mixamo skeleton; every other clip copies it (see CopyTPose).
     static string tPosePath = animationFolder + "/A_MrBond@PistolIdle.fbx";
+    static string deathClipPath = "Assets/ImportedAssets/Animations/Rifle Pack/death from the front.fbx";
     static int gunPoseNumber = 100; // the armed state of a pose has this much more in the "Pose" parameter
     static string sourceFolderKey = "POW.BondAnimations.SourceFolder";
 
@@ -69,6 +70,7 @@ public class BondAnimations : EditorWindow
             case PlayerPose.Parachute: return new[] { "floating", "hangingidle" };
             case PlayerPose.Blast: return new[] { "zombiedeath" };
             case PlayerPose.Takedown: return new[] { "doublelegtakedownattacker" };
+            case PlayerPose.Carry: case PlayerPose.CarryWalk: case PlayerPose.Die: return new string[0]; // clips of other folders: POW > Setup Carry, Setup Bond Death
         }
         return new[] { "idle", "breathingidle", "standingidle" };
     }
@@ -552,7 +554,7 @@ public class BondAnimations : EditorWindow
         foreach (string path in paths)
         {
             ModelImporter importer = AssetImporter.GetAtPath(path) as ModelImporter;
-            if (importer == null) continue;
+            if (importer == null || !path.StartsWith(animationFolder)) continue; // a clip of the soldiers or of the old man keeps its own settings
             ModelImporterClipAnimation[] clips = importer.clipAnimations;
             foreach (ModelImporterClipAnimation clip in clips)
             {
@@ -614,6 +616,40 @@ public class BondAnimations : EditorWindow
         EditorSceneManager.MarkSceneDirty(player.gameObject.scene);
         Debug.Log("Bond Animations: bağlandı, " + animation.bones.Count + " kemik. Sahne kaydedilmedi.", animation);
         return animation;
+    }
+
+    /// <summary>Bond dies with the clip of the soldiers (Rifle Pack, death from the front). A clip chosen by hand stays. Then save the scene.</summary>
+    [MenuItem("POW/Setup Bond Death")]
+    public static void SetupDeath()
+    {
+        PlayerAnimation bond = Object.FindFirstObjectByType<PlayerAnimation>(FindObjectsInactive.Include);
+        AnimationClip clip = LoadClip(deathClipPath);
+        if (bond == null || clip == null)
+        {
+            Debug.LogError("POW bond death: BAD no PlayerAnimation in the scene or no clip " + deathClipPath);
+            return;
+        }
+        AnimatorController controller = GetController();
+        foreach (bool armed in new[] { false, true })
+        {
+            AnimatorState state = FindState(controller, PlayerPose.Die, armed);
+            if (state.motion == null) state.motion = clip;
+            EditorUtility.SetDirty(state);
+            List<PoseRow> rows = armed ? bond.gunPoses : bond.poses;
+            PoseRow row = rows.Find(candidate => candidate.pose == PlayerPose.Die);
+            if (row == null)
+            {
+                row = new PoseRow();
+                row.pose = PlayerPose.Die;
+                rows.Add(row);
+            }
+            row.useClip = true;
+        }
+        if (bond.health == null) bond.health = bond.player.GetComponent<PlayerHealth>();
+        EditorUtility.SetDirty(bond);
+        EditorSceneManager.MarkSceneDirty(bond.gameObject.scene);
+        AssetDatabase.SaveAssets();
+        Debug.Log("POW bond death: " + clip.name + " " + clip.length.ToString("F2") + " s, health " + bond.health);
     }
 
     // A pose uses the clip when its state has one. The offsets typed by hand stay.

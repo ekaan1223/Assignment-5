@@ -78,6 +78,12 @@ public class MissionManager : MonoBehaviour
     [Tooltip("Daktilo çıkarılana kadar sayıların altında durur. {0} yerine adı gelir.")]
     public string thingText = "Still to extract:  {0}";
 
+    [Header("Bond dies")]
+    [Tooltip("Ölünce kan ekranı bu kadar saniye sonra iner. O zamana kadar ölme animasyonu görünür.")]
+    public float deathTime = 2.3f;
+    [Tooltip("Havada ölürse yere düşme hızlanması (metre/saniye²).")]
+    public float deathGravity = 20f;
+
     [Header("Look")]
     public int titleFontSize = 52;
     public int textFontSize = 24;
@@ -94,6 +100,8 @@ public class MissionManager : MonoBehaviour
     public int intelLeft;
 
     private float objectiveLeft;
+    private float deathLeft;
+    private float deathFallSpeed;
     private string title = "";
     private GUIStyle textStyle;
 
@@ -138,6 +146,15 @@ public class MissionManager : MonoBehaviour
             if (health.isDead) End(MissionState.Failed, deadTitle);
             else if (pickUp.wantsToLeave) End(IsTruckGone ? MissionState.Failed : MissionState.Complete, IsTruckGone ? failedTitle : IsAllDone ? completeTitle : partialTitle);
             else if (hostagesAlive == 0 && hostagesRescued == 0 && !IsTruckGone && !IsTruckLeaving) End(MissionState.Failed, hostagesDeadTitle);
+            return;
+        }
+
+        if (state == MissionState.Failed && deathLeft > 0f)
+        {
+            // The dying clip first. In the air he drops to the ground meanwhile.
+            deathLeft -= Time.deltaTime;
+            deathFallSpeed = player.controller.isGrounded ? 2f : deathFallSpeed + deathGravity * Time.deltaTime;
+            player.controller.Move(Vector3.down * deathFallSpeed * Time.deltaTime);
             return;
         }
 
@@ -231,6 +248,9 @@ public class MissionManager : MonoBehaviour
         }
         alarm.isRunning = false; // the soldiers stop
         if (alarm.sounds != null) alarm.sounds.SetAlarm(false);
+        if (health.isDead) pickUp.PutDown(); // his arms are empty before he falls
+        deathLeft = health.isDead ? deathTime : 0f;
+        deathFallSpeed = 0f;
         interaction.StopEverything();
         interaction.enabled = false;
         player.canMove = false;

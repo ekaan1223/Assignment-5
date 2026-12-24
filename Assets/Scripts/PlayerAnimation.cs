@@ -31,7 +31,8 @@ public enum PlayerPose
     StandUp = 25,
     Blast = 26,
     Carry = 27,
-    CarryWalk = 28
+    CarryWalk = 28,
+    Die = 29
 }
 
 /// <summary>One line of the list: who moves the bones in this pose, the clip or the old code.</summary>
@@ -73,6 +74,8 @@ public class PlayerAnimation : MonoBehaviour
     public BondWeapons weapons;
     [Tooltip("Player'daki Bond Takedown. Boşsa takedown klibi oynamaz.")]
     public BondTakedown takedown;
+    [Tooltip("Player'daki Player Health. Ölünce ölme klibi oynar, Bond yerde kalır. Boşsa ölünce ayakta durur.")]
+    public PlayerHealth health;
     [Tooltip("Animator'ın oynattığı bütün kemikler. Klipsiz bir poza geçince eski hallerine dönerler.")]
     public List<Transform> bones = new List<Transform>();
 
@@ -165,6 +168,7 @@ public class PlayerAnimation : MonoBehaviour
             if (FindRow(change, false) == null || FindRow(change, true) == null) Debug.LogWarning("PlayerAnimation: Poses ya da Gun Poses listesinde " + change + " satırı yok, eğilip kalkma klibi oynamaz.", this);
         }
         if (weapons == null || takedown == null) Debug.LogWarning("PlayerAnimation: Weapons ya da Takedown boş, ateş ve takedown animasyonu eksik kalır.", this);
+        if (health == null) Debug.LogWarning("PlayerAnimation: Health boş, Bond ölünce ölme klibi oynamaz.", this);
         if (gunPoses.Count == 0) Debug.LogWarning("PlayerAnimation: Gun Poses boş, silah eldeyken animasyon oynamaz.", this);
 
         standHeight = transform.localScale.y;
@@ -273,6 +277,8 @@ public class PlayerAnimation : MonoBehaviour
                 case SkydiveState.LandingBriefing: return PlayerPose.Kneel;
             }
         }
+
+        if (health != null && health.isDead) return PlayerPose.Die; // played once, he stays on the ground until he is healed
 
         if (takedown != null && takedown.isActive)
         {

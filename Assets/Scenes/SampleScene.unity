@@ -687182,6 +687182,7 @@ MonoBehaviour:
   skydive: {fileID: 1347178129}
   weapons: {fileID: 1612260972}
   takedown: {fileID: 1612260973}
+  health: {fileID: 1612260966}
   bones:
   - {fileID: 427745895}
   - {fileID: 427745887}
@@ -687378,6 +687379,11 @@ MonoBehaviour:
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 1.4117647
+  - pose: 29
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
   gunPoses:
   - pose: 0
     useClip: 1
@@ -687519,6 +687525,11 @@ MonoBehaviour:
     modelOffset: {x: 0, y: 0, z: 0}
     modelTurn: 0
     clipSpeed: 1.4117647
+  - pose: 29
+    useClip: 1
+    modelOffset: {x: 0, y: 0, z: 0}
+    modelTurn: 0
+    clipSpeed: 0
   poseParameter: Pose
   speedParameter: MoveSpeed
   vaultParameter: VaultTime
@@ -906104,6 +906115,8 @@ MonoBehaviour:
   hostagesText: Hostages rescued
   intelText: Intel collected
   thingText: 'Still to extract:  {0}'
+  deathTime: 2.3
+  deathGravity: 20
   titleFontSize: 52
   textFontSize: 24
   completeColor: {r: 1, g: 0.85, b: 0.1, a: 1}
@@ -906267,7 +906280,8 @@ MonoBehaviour:
   - "Biri beni uyuttu! Burada bir yabanc\u0131 var!"
   - "Ba\u015F\u0131m... Dikkat edin, i\xE7eride biri var!"
   shotSounds:
-    clips: []
+    clips:
+    - {fileID: 8300000, guid: d695b4a74673af845a8e13d7ae59e454, type: 3}
     volume: 1
     volumeRange: {x: 0.9, y: 1}
     pitchRange: {x: 0.95, y: 1.05}
