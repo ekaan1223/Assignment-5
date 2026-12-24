@@ -78,18 +78,24 @@ public class ThirdPersonCamera : MonoBehaviour
     public float shakeFrequency = 12f;
 
     [Header("Recoil (ateş edince, BondWeapons çağırır)")]
-    [Tooltip("Bir atışta kameranın yukarı tepme açısı (derece). Zoom'da Zoom Sensitivity Multiplier kadar azalır.")]
-    public float recoilUp = 1.8f;
+    [Tooltip("Bir atışta kameranın yukarı tepme açısı (derece).")]
+    public float kickUp = 3.2f;
     [Tooltip("Sağa ya da sola rastgele en fazla kayma (derece).")]
-    public float recoilSide = 0.5f;
+    public float kickSide = 0.9f;
+    [Tooltip("Bir atışta görüş açısının bir an genişlemesi (derece). 0 = yok.")]
+    public float kickFieldOfView = 3f;
+    [Tooltip("Zoom'dayken tepmenin ne kadarı kalır.")]
+    public float kickZoomed = 0.7f;
     [Tooltip("Tepmenin hızı. Büyük = daha sert.")]
-    public float recoilSpeed = 35f;
+    public float kickSpeed = 60f;
     [Tooltip("Nişanın eski yerine dönme hızı. Büyük = daha çabuk.")]
     public float recoilReturnSpeed = 9f;
     [Tooltip("Atıştaki ekran sarsıntısının gücü. 1 = Shake ayarlarının tamamı, 0 = yok.")]
-    public float recoilShake = 0.35f;
+    public float kickShake = 0.8f;
     [Tooltip("Atış sarsıntısının süresi (saniye).")]
-    public float recoilShakeTime = 0.2f;
+    public float kickShakeTime = 0.3f;
+    [Tooltip("Atış sarsıntısının hızı. Büyük = daha titrek.")]
+    public float kickShakeFrequency = 26f;
 
     [Header("Collision")]
     public LayerMask collisionLayers = ~0;
@@ -133,8 +139,8 @@ public class ThirdPersonCamera : MonoBehaviour
     private float currentShoulder;
     private float normalFieldOfView;
     private float zoomAmount;
-    private Vector2 recoilGoal; // x = up, y = to the side
-    private Vector2 recoil;
+    private Vector3 recoilGoal; // x = up, y = to the side, z = wider view
+    private Vector3 recoil;
     private float recoilShakeLeft; // 1 at the shot, then down to 0
     private Material[][] normalMaterials;
     private Material[][] fadeMaterials;
@@ -191,9 +197,15 @@ public class ThirdPersonCamera : MonoBehaviour
     /// <summary>A shot: the view jumps up, shakes shortly and comes back by itself. strength 1 = the full Recoil settings.</summary>
     public void Kick(float strength)
     {
-        float zoomed = Mathf.Lerp(1f, zoomSensitivityMultiplier, zoomAmount);
-        recoilGoal += new Vector2(recoilUp, Random.Range(-recoilSide, recoilSide)) * (strength * zoomed);
-        recoilShakeLeft = Mathf.Max(recoilShakeLeft, strength * zoomed);
+        strength *= Mathf.Lerp(1f, kickZoomed, zoomAmount);
+        recoilGoal += new Vector3(kickUp, Random.Range(-kickSide, kickSide), kickFieldOfView) * strength;
+        ShakeShortly(strength);
+    }
+
+    /// <summary>Only the short shake of a shot. strength 1 = Kick Shake.</summary>
+    public void ShakeShortly(float strength)
+    {
+        recoilShakeLeft = Mathf.Max(recoilShakeLeft, strength);
     }
 
     // Real time (unscaled) everywhere, so the camera and zoom stay at normal speed during slow motion.
@@ -250,18 +262,12 @@ public class ThirdPersonCamera : MonoBehaviour
         UpdateCharacterFade();
         Vector3 position = pivot + back * currentDistance;
         recoilGoal *= Mathf.Exp(-recoilReturnSpeed * Time.unscaledDeltaTime);
-        recoil = Vector2.Lerp(recoil, recoilGoal, 1f - Mathf.Exp(-recoilSpeed * Time.unscaledDeltaTime));
+        recoil = Vector3.Lerp(recoil, recoilGoal, 1f - Mathf.Exp(-kickSpeed * Time.unscaledDeltaTime));
+        if (viewCamera != null) viewCamera.fieldOfView += recoil.z;
         rotation *= Quaternion.Euler(-recoil.x, recoil.y, 0f);
-        recoilShakeLeft = Mathf.MoveTowards(recoilShakeLeft, 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, recoilShakeTime));
-        float shake = shakeAmount + recoilShakeLeft * recoilShake;
-        if (shake > 0f)
-        {
-            // Game time, so the shake also slows down in slow motion.
-            float t = Time.time * shakeFrequency;
-            Vector3 noise = new Vector3(Noise(t, 1f), Noise(t, 2f), Noise(t, 3f));
-            position += rotation * noise * (shakeDistance * shake);
-            rotation *= Quaternion.Euler(noise.y * shakeAngle * shake, noise.x * shakeAngle * shake, noise.z * shakeAngle * shake);
-        }
+        recoilShakeLeft = Mathf.MoveTowards(recoilShakeLeft, 0f, Time.unscaledDeltaTime / Mathf.Max(0.01f, kickShakeTime));
+        Shake(ref position, ref rotation, shakeAmount, shakeFrequency);
+        Shake(ref position, ref rotation, recoilShakeLeft * kickShake, kickShakeFrequency);
         if (shotAmount > 0f)
         {
             position = Vector3.Lerp(position, shotPosition, shotAmount);
@@ -269,6 +275,16 @@ public class ThirdPersonCamera : MonoBehaviour
         }
         transform.SetPositionAndRotation(position, rotation);
         SetCharacterHidden(currentDistance < hideCharacterDistance);
+    }
+
+    private void Shake(ref Vector3 position, ref Quaternion rotation, float amount, float frequency)
+    {
+        if (amount <= 0f) return;
+        // Game time, so the shake also slows down in slow motion.
+        float t = Time.time * frequency;
+        Vector3 noise = new Vector3(Noise(t, 1f), Noise(t, 2f), Noise(t, 3f));
+        position += rotation * noise * (shakeDistance * amount);
+        rotation *= Quaternion.Euler(noise.y * shakeAngle * amount, noise.x * shakeAngle * amount, noise.z * shakeAngle * amount);
     }
 
     // Smooth random value between -1 and 1.

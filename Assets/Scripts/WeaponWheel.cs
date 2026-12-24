@@ -56,11 +56,13 @@ public class WeaponWheel : MonoBehaviour
 
     [Header("Hit marker (mermi askere değince çıkan X)")]
     [Tooltip("X'in ekranda kalma süresi (saniye). 0 = X çıkmaz.")]
-    public float hitTime = 0.25f;
+    public float markTime = 0.35f;
     [Tooltip("Çizgilerin uzunluğu, kalınlığı ve ortadaki boşluk (1080p ekrana göre piksel).")]
-    public float hitLineLength = 10f;
-    public float hitLineThickness = 2.5f;
-    public float hitGap = 8f;
+    public float markLength = 15f;
+    public float markThickness = 3.5f;
+    public float markGap = 9f;
+    [Tooltip("Asker öldüyse X bununla büyür.")]
+    public float markKillSize = 1.4f;
     public Color hitColor = Color.white;
     [Tooltip("Asker bu mermiyle öldüyse X'in rengi.")]
     public Color killColor = new Color(1f, 0.2f, 0.15f, 1f);
@@ -97,7 +99,7 @@ public class WeaponWheel : MonoBehaviour
     /// <summary>Shows the X for a moment. BondWeapons calls it when a shot hits a soldier.</summary>
     public void ShowHit(bool killed)
     {
-        hitLeft = hitTime;
+        hitLeft = markTime;
         hitKilled = killed;
     }
 
@@ -182,11 +184,12 @@ public class WeaponWheel : MonoBehaviour
     // Four short lines around the crosshair. They start a little further out, close in and fade away.
     private void DrawHit(float size)
     {
-        float left = hitLeft / hitTime;
+        float left = hitLeft / markTime;
+        if (hitKilled) size *= markKillSize;
         Vector2 center = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
-        float start = hitGap * size * Mathf.Lerp(1f, 1.4f, left);
-        float length = hitLineLength * size;
-        float thickness = Mathf.Max(1f, hitLineThickness * size);
+        float start = markGap * size * Mathf.Lerp(1f, 1.8f, left * left);
+        float length = markLength * size;
+        float thickness = Mathf.Max(1f, markThickness * size);
         Color color = hitKilled ? killColor : hitColor;
         color.a *= Mathf.Clamp01(left * 2f);
 

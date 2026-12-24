@@ -85,11 +85,19 @@ public class BondWeapons : MonoBehaviour
     public float bulletRecoil = 1f;
     public float silencedRecoil = 0.7f;
     public float dartRecoil = 0.4f;
+    [Tooltip("Mermi askere değince ekranın ek sarsıntısı. 1 = Kick Shake'in tamamı.")]
+    public float hitShake = 1.4f;
+    [Tooltip("Mermi askeri öldürünce ekranın ek sarsıntısı.")]
+    public float killShake = 2f;
 
     [Header("Comic words (boş = kapalı)")]
     public string bulletWord = "BANG!";
     public string silencedWord = "PFFT!";
     public string dartWord = "FWIP!";
+    [Tooltip("Mermi askere değince, değdiği yerde.")]
+    public string hitWord = "THWACK!";
+    [Tooltip("Kafadan vurunca.")]
+    public string headshotWord = "HEADSHOT!";
     public string silencerBreaksWord = "CRACK!";
     [Tooltip("Şarjör boşken tetiğe basınca.")]
     public string emptyWord = "CLICK!";
@@ -102,11 +110,13 @@ public class BondWeapons : MonoBehaviour
     [Tooltip("Uyutucu mermi (dart).")]
     public SoundSet dartSounds = new SoundSet();
 
+    [Header("Reload sound (şarjör doldurma: Clips listesine klip sürükle)")]
+    [Tooltip("R'ye basınca çalar. Doldurma Reload Time kadar (1,5 sn) sürer, klip de o uzunlukta olursa iyi oturur.")]
+    public SoundSet reloadSounds = new SoundSet();
+
     [Header("Other sounds (boş bırakılabilir, klip sürükle)")]
     public SoundSet silencerBreakSounds = new SoundSet();
     public SoundSet throwSounds = new SoundSet();
-    [Tooltip("Şarjör doldurma, R'ye basınca çalar.")]
-    public SoundSet reloadSounds = new SoundSet();
     [Tooltip("Şarjör boşken tetiğe basınca çalar.")]
     public SoundSet emptySounds = new SoundSet();
     [Tooltip("Mermi ya da dart askere değince çalar (Call of Duty'deki isabet sesi).")]
@@ -341,7 +351,7 @@ public class BondWeapons : MonoBehaviour
             if (guard != null)
             {
                 guard.HitBySleepBullet();
-                ShowHit(guard);
+                ShowHit(guard, line, hitWord);
             }
             alarm.MakeNoise(bond, NoiseType.SleepShot);
             return;
@@ -350,8 +360,8 @@ public class BondWeapons : MonoBehaviour
         Recoil(selected == WeaponItem.Bullet ? bulletRecoil : silencedRecoil);
         if (guard != null)
         {
-            guard.HitByBullet(line);
-            ShowHit(guard);
+            GuardHitZone zone = guard.HitByBullet(line);
+            ShowHit(guard, line, zone == GuardHitZone.Head ? headshotWord : hitWord);
         }
         if (selected == WeaponItem.Bullet)
         {
@@ -379,10 +389,15 @@ public class BondWeapons : MonoBehaviour
         if (wheel.cameraRig != null) wheel.cameraRig.Kick(strength);
     }
 
-    // The small X on the crosshair and its sound. The sound has its own 2D source, so it does not cut the shot.
-    private void ShowHit(EnemyGuard guard)
+    // The X on the crosshair, a harder shake, a word where the bullet hit, and the sound.
+    // The sound has its own 2D source, so it does not cut the shot.
+    private void ShowHit(EnemyGuard guard, Ray line, string word)
     {
-        wheel.ShowHit(guard.state == GuardState.Dead);
+        bool killed = guard.state == GuardState.Dead;
+        wheel.ShowHit(killed);
+        if (wheel.cameraRig != null) wheel.cameraRig.ShakeShortly(killed ? killShake : hitShake);
+        float distance = Mathf.Max(0f, Vector3.Dot(guard.transform.position - line.origin, line.direction));
+        Say(word, line.GetPoint(distance) + Vector3.up * 0.3f);
         if (sounds != null) sounds.PlayStep(hitSounds, 1f);
     }
 
